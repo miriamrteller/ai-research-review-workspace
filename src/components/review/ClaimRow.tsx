@@ -1,0 +1,65 @@
+// ClaimRow — one grid row: the claim's margin (certainty, then its source cards, weakest
+// first) beside the claim text. Cards come first in the code so Tab and reading order go
+// card, claim, card, claim. Below the `lg` breakpoint the margin drops under the claim.
+import type { Claim, Reference, ReferenceId } from '../../api/reviewDocument'
+import { isEdited } from '../../api/reviewDocument'
+import type { ActiveLink } from '../../lib/linkedHighlight'
+import { isCardHighlighted, isClaimHighlighted } from '../../lib/linkedHighlight'
+import { weakestFirst } from '../../lib/sourceOrder'
+import { ClaimCertainty } from './ClaimCertainty'
+import { ClaimText } from './ClaimText'
+import { SourceCard } from './SourceCard'
+
+export type ClaimRowProps = {
+  claim: Claim
+  number: number
+  referenceById: ReadonlyMap<ReferenceId, Reference>
+  active: ActiveLink | null
+  openReferenceId: ReferenceId | null
+  onActiveChange: (active: ActiveLink | null) => void
+  onOpenSource: (referenceId: ReferenceId) => void
+}
+
+export function ClaimRow({
+  claim,
+  number,
+  referenceById,
+  active,
+  openReferenceId,
+  onActiveChange,
+  onOpenSource,
+}: ClaimRowProps) {
+  const sources = weakestFirst(claim.sources, referenceById)
+  const edited = isEdited(claim)
+  return (
+    <li className="grid gap-3 py-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6">
+      <div className="grid content-start gap-2 lg:order-first">
+        <ClaimCertainty certainty={claim.certainty} />
+        {sources.map((source) => {
+          const reference = referenceById.get(source.referenceId)
+          if (!reference) return null // the schema guarantees it exists; keep the type honest
+          return (
+            <SourceCard
+              key={source.referenceId}
+              reference={reference}
+              source={source}
+              edited={edited}
+              open={openReferenceId === source.referenceId}
+              highlighted={isCardHighlighted(active, claim, source.referenceId)}
+              onOpen={() => onOpenSource(source.referenceId)}
+              onHighlight={(on) =>
+                onActiveChange(on ? { claimId: claim.id, referenceId: source.referenceId } : null)
+              }
+            />
+          )
+        })}
+      </div>
+      <ClaimText
+        claim={claim}
+        number={number}
+        highlighted={isClaimHighlighted(active, claim)}
+        onHighlight={(on) => onActiveChange(on ? { claimId: claim.id } : null)}
+      />
+    </li>
+  )
+}
