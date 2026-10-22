@@ -1,6 +1,7 @@
 // SourcePanel — the right-hand side panel: an accordion with one item per source. Controlled
 // by the screen so a margin card can open an item; one item open at a time keeps "scrolled
-// to the passage" unambiguous.
+// to the passage" unambiguous. On wide screens it sticks to the viewport, vertically
+// centred, so it stays in the reviewer's line of sight while the claims scroll.
 import { Accordion } from '@base-ui/react/accordion'
 import type { Claim, Reference, ReferenceId } from '../../api/reviewDocument'
 import type { ActiveLink } from '../../lib/linkedHighlight'
@@ -27,7 +28,10 @@ export function SourcePanel({
   onOpenSourceChange,
 }: SourcePanelProps) {
   return (
-    <aside aria-labelledby="sources-heading" className="grid content-start gap-3">
+    <aside
+      aria-labelledby="sources-heading"
+      className="grid content-start gap-3 lg:sticky lg:top-0 lg:h-screen lg:content-center lg:overflow-y-auto lg:py-8"
+    >
       <h2 id="sources-heading" className="type-title-large text-on-surface">
         Sources
       </h2>

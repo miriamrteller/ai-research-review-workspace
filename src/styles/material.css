@@ -106,6 +106,42 @@
 }
 
 /* --------------------------------------------------------------------------
+   md.ext.color — extended colours: the trust-signal palette
+   --------------------------------------------------------------------------
+   M3 "custom colours", derived with the same HCT tonal palettes as the scheme
+   above (tones 40/80, 100/20, 90/30, 10/90). One hue per rung so every signal
+   value reads as its own colour, never red alone:
+     positive  blue    top value (verified, supported, high)
+     caution   amber   middle (unresolved, partial, moderate)
+     weak      orange  low certainty
+     contrast  purple  a source that disagrees with the claim
+   The lowest rung (retracted, unsupported, very low) uses the M3 error role.
+   Blue rather than green for the top rung: green reads as "approved", and the
+   reviewer's job is still to check. A brand may override these in its scope.
+   -------------------------------------------------------------------------- */
+:root {
+  --md-ext-color-positive: light-dark(#005cbd, #acc7ff);
+  --md-ext-color-on-positive: light-dark(#ffffff, #002f67);
+  --md-ext-color-positive-container: light-dark(#d7e2ff, #004591);
+  --md-ext-color-on-positive-container: light-dark(#001a40, #d7e2ff);
+
+  --md-ext-color-caution: light-dark(#795900, #f8bd26);
+  --md-ext-color-on-caution: light-dark(#ffffff, #402d00);
+  --md-ext-color-caution-container: light-dark(#ffdf9f, #5b4300);
+  --md-ext-color-on-caution-container: light-dark(#261a00, #ffdf9f);
+
+  --md-ext-color-weak: light-dark(#a23f00, #ffb695);
+  --md-ext-color-on-weak: light-dark(#ffffff, #571f00);
+  --md-ext-color-weak-container: light-dark(#ffdbcc, #7b2f00);
+  --md-ext-color-on-weak-container: light-dark(#351000, #ffdbcc);
+
+  --md-ext-color-contrast: light-dark(#8e32b2, #edb1ff);
+  --md-ext-color-on-contrast: light-dark(#ffffff, #530070);
+  --md-ext-color-contrast-container: light-dark(#f9d8ff, #730d98);
+  --md-ext-color-on-contrast-container: light-dark(#320046, #f9d8ff);
+}
+
+/* --------------------------------------------------------------------------
    md.sys.shape — corner radius scale
    -------------------------------------------------------------------------- */
 :root {

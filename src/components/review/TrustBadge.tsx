@@ -22,11 +22,14 @@ export type BadgeSignal = ReferenceCheck | ClaimSupport | Stance | Grade
 
 type Look = { icon: LucideIcon; tone: string; word: string }
 
-const good = 'bg-tertiary-container text-on-tertiary-container'
-const caution = 'bg-secondary-container text-on-secondary-container'
-const muted = 'bg-surface-container-highest text-on-surface-variant'
+// One colour per rung, read top to bottom: blue, amber, orange, red. Stance has its own
+// pair: purple for a source that disagrees, grey for one that only mentions the topic.
+const good = 'bg-positive-container text-on-positive-container'
+const caution = 'bg-caution-container text-on-caution-container'
+const weak = 'bg-weak-container text-on-weak-container'
 const bad = 'bg-error-container text-on-error-container'
-const contrast = 'bg-inverse-surface text-inverse-on-surface'
+const contrast = 'bg-contrast-container text-on-contrast-container'
+const muted = 'bg-surface-container-highest text-on-surface-variant'
 
 function lookOf(signal: BadgeSignal): Look {
   switch (signal.name) {
@@ -36,7 +39,7 @@ function lookOf(signal: BadgeSignal): Look {
         case 'verified':
           return { icon: CircleCheck, tone: good, word }
         case 'unresolved':
-          return { icon: CircleHelp, tone: bad, word }
+          return { icon: CircleHelp, tone: caution, word }
         case 'retracted':
           return { icon: CircleX, tone: bad, word }
       }
@@ -58,7 +61,7 @@ function lookOf(signal: BadgeSignal): Look {
       const word = stanceLabel[signal.value]
       switch (signal.value) {
         case 'supporting':
-          return { icon: ThumbsUp, tone: muted, word }
+          return { icon: ThumbsUp, tone: good, word }
         case 'contrasting':
           return { icon: ArrowLeftRight, tone: contrast, word }
         case 'mentioning':
@@ -74,7 +77,7 @@ function lookOf(signal: BadgeSignal): Look {
         case 'moderate':
           return { icon: Shield, tone: caution, word }
         case 'low':
-          return { icon: ShieldAlert, tone: muted, word }
+          return { icon: ShieldAlert, tone: weak, word }
         case 'very-low':
           return { icon: ShieldX, tone: bad, word }
       }

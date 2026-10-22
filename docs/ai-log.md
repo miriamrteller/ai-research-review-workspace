@@ -39,3 +39,11 @@ One line per commit: the piece, what the assistant produced, what the human chan
   found" because the second match overlapped the first. AI changed `markExcerpts` so one mark
   carries both excerpts and added the assertion to the screen test. AI-generated, awaiting
   Miriam's review.
+- Design pass (Miriam's instruction, 2026-10-22, after seeing the first screenshots): distinct
+  colour per signal value (red lowest, amber middle, blue top; purple for contrasting), the
+  claims on a paper that excludes the margin, much larger claim text with no dividing lines,
+  outlined cards, the Sources panel sticky and vertically centred, the question in quotation
+  marks on its own surface. AI implemented it as `--md-ext-color-*` tokens (M3 custom colours,
+  contrast-tested) and Tailwind utilities, and chose blue over green for the top rung so
+  "verified" does not read as "approved". Miriam specified the change; the token values and the
+  blue-not-green call await her review.

@@ -37,7 +37,7 @@ export function SourcePanelItem({
     0,
     excerpts.findIndex((e) => e.claimId === focusClaimId),
   )
-  const warning = reference.verification.value !== 'verified'
+  const check = reference.verification.value
 
   return (
     <Accordion.Item
@@ -57,7 +57,8 @@ export function SourcePanelItem({
         <Accordion.Trigger
           className={cn(
             'grid w-full gap-1 rounded-sm p-2 text-left hover:bg-on-surface/8',
-            warning && 'border-l-2 border-error',
+            check === 'unresolved' && 'border-l-2 border-caution',
+            check === 'retracted' && 'border-l-2 border-error',
           )}
         >
           <span className="flex items-start justify-between gap-2">

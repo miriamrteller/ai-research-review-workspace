@@ -25,7 +25,7 @@ export function SourceCard({
   onOpen,
   onHighlight,
 }: SourceCardProps) {
-  const warning = reference.verification.value !== 'verified'
+  const check = reference.verification.value
   return (
     <button
       type="button"
@@ -37,9 +37,11 @@ export function SourceCard({
       onBlur={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'grid w-full gap-2 rounded-md border-2 bg-surface-container-low p-3 text-left',
+        'grid w-full gap-2 rounded-md border-2 bg-surface-container-lowest p-3 text-left',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
-        warning ? 'border-error' : 'border-outline-variant',
+        check === 'verified' && 'border-outline',
+        check === 'unresolved' && 'border-caution',
+        check === 'retracted' && 'border-error',
         highlighted && 'border-primary bg-primary/8',
         open && 'bg-surface-container-high',
       )}

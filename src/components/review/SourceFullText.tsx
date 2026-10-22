@@ -43,7 +43,7 @@ export function SourceFullText({ title, fullText, excerpts, focusExcerpt }: Sour
                     else marks.current.delete(index)
                   }
                 }}
-                className="rounded-xs bg-tertiary-container text-on-tertiary-container underline decoration-2 underline-offset-2 outline-offset-2"
+                className="rounded-xs bg-primary-container text-on-primary-container underline decoration-2 underline-offset-2 outline-offset-2"
               >
                 <span className="sr-only">Start of cited passage. </span>
                 {segment.text}
