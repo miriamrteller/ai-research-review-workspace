@@ -116,6 +116,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
   `ClaimEditBar`, `ClaimField` (auto-grow, "Claim n of N"), `EditedDisclaimer`, the
   `useClaimDraft` draft (Save on the page, Discard/Escape, beforeunload) and the per-claim
   "Edited by … on …" line, and chose the copy and the tertiary tone. Awaiting review.
+- Edit flow tests: AI wrote journey tests by role (opens for editing, edits and sees the flag
+  and disclaimer, discards by button and Escape, empty claim refused, warned on leaving,
+  approves edited claims), contrast pairs for the new tones, and browser tests (tab order,
+  tree, keyboard Edit/Escape/Save, editing group, three new axe states). Awaiting review.
 
 ## Out of scope / known gaps
 

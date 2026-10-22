@@ -78,6 +78,12 @@ const textPairs: Array<[foreground: string, background: string]> = [
   ['error', 'surface-container-highest'],
   // The feedback dialog's inline "Add a rating, a topic or a comment" message.
   ['error', 'surface-container-high'],
+  // Claims open for editing sit on surface-container-lowest: labels, text and the empty-claim error.
+  ['on-surface-variant', 'surface-container-lowest'],
+  ['error', 'surface-container-lowest'],
+  // Edited claims: the paper is a 40% tertiary-container tint, so the full container is the worst case.
+  ['on-surface', 'tertiary-container'],
+  ['on-surface-variant', 'tertiary-container'],
 ]
 
 const nonTextPairs: Array<[foreground: string, background: string]> = [
@@ -88,6 +94,10 @@ const nonTextPairs: Array<[foreground: string, background: string]> = [
   ['secondary', 'surface'],
   ['secondary', 'surface-container-low'],
   ['secondary', 'surface-container-high'],
+  // Outline of the claim paper while editing (primary) and once edited (tertiary).
+  ['primary', 'surface-container-low'],
+  ['tertiary', 'surface-container-low'],
+  ['tertiary', 'surface-container-lowest'],
 ]
 
 describe.each(scopes)('$name', ({ palette, scheme }) => {
@@ -146,6 +156,14 @@ describe.each(['light', 'dark'] as const)('extended colours · %s', (scheme) => 
     'on-surface on %s-container ≥ 4.5:1 (claim text on the tinted paper)',
     (name) => {
       expect(ratio('on-surface', `${name}-container`)).toBeGreaterThanOrEqual(TEXT_MIN)
+    },
+  )
+
+  // An edited claim's "Edited by … on …" line stays on the decided paper.
+  it.each(['approved', 'caution'] as const)(
+    'on-surface-variant on %s-container ≥ 4.5:1 (edit byline on the tinted paper)',
+    (name) => {
+      expect(ratio('on-surface-variant', `${name}-container`)).toBeGreaterThanOrEqual(TEXT_MIN)
     },
   )
 
