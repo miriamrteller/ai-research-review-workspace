@@ -100,6 +100,14 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
+  test('badge key open', async ({ page, gotoApp, makeAxe }) => {
+    await gotoApp()
+    await page.getByRole('main').getByRole('button', { name: 'Badge key' }).click()
+    await page.getByRole('dialog', { name: 'Badge key' }).waitFor()
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
   test('theme menu open', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
     await page.getByRole('button', { name: /^Theme:/ }).click()
