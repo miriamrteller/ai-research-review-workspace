@@ -98,6 +98,16 @@ One line per commit: the piece, what the assistant produced, what the human chan
   reverted; cards stay aligned with their claim (Miriam chose full cards, aligned), rows are
   tighter, and claim text is one type step bigger (headline medium) so it fills each row. AI
   implemented; Miriam specified.
+- Approve and Revise (Miriam's instruction, 2026-10-22): AI generated `ReviewActions` (two
+  Base UI dialogs: Approve confirms; Revise asks for a reason and refuses an empty one; the
+  request's progress and error stay inside the dialog with the same button as the retry) and
+  wired it into `ReviewScreen`, which focuses the status line after a decision so who, when and
+  why are read out. Journey tests by role with axe on the dialogs and both read-only states;
+  browser suites gain the buttons in the tree and tab order, the dialogs and decided states in
+  the axe matrix. Miriam specified; AI implemented, awaiting her review.
+- README trade-off (Miriam's instruction, 2026-10-22): added that gating merges on CI slows
+  setup and development in a timebox but is worth the wait in real work to keep the code clean.
+  Miriam specified; AI wrote the line.
 - Badge key (Miriam's instruction, 2026-10-22): a "Badge key" button at the top right of the
   review screen opens a Base UI popover with one small table per signal (reference check,
   claim support, stance, GRADE certainty), each value as its TrustBadge beside a one-line

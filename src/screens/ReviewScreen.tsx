@@ -1,24 +1,34 @@
-// ReviewScreen — the container. Calls the document query, owns the two pieces of
-// interaction state (what is highlighted, which source is open) and lays out the
-// presentational pieces: question, caveat, claims with their margin cards, side panel.
+// ReviewScreen — the container. Calls the document query and the two decision mutations,
+// owns the interaction state (what is highlighted, which source is open) and lays out the
+// presentational pieces: question, caveat, claims with their margin cards, actions, side panel.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useReviewDocument, type Reference, type ReferenceId } from '../api/reviewDocument'
+import {
+  useApproveReviewDocument,
+  useReviewDocument,
+  useReviseReviewDocument,
+  type Reference,
+  type ReferenceId,
+} from '../api/reviewDocument'
 import { BadgeKey } from '../components/review/BadgeKey'
 import { ClaimList } from '../components/review/ClaimList'
 import { DocumentCaveat } from '../components/review/DocumentCaveat'
 import { DocumentLoadStatus } from '../components/review/DocumentLoadStatus'
 import { QuestionHeading } from '../components/review/QuestionHeading'
+import { ReviewActions } from '../components/review/ReviewActions'
 import { ReviewSkeleton } from '../components/review/ReviewSkeleton'
 import { SourcePanel, type OpenSource } from '../components/review/SourcePanel'
 import type { ActiveLink } from '../lib/linkedHighlight'
 
 export function ReviewScreen() {
   const { data, error, isPending, isError, failureCount, refetch } = useReviewDocument()
+  const approve = useApproveReviewDocument()
+  const revise = useReviseReviewDocument()
   const [active, setActive] = useState<ActiveLink | null>(null)
   const [openSource, setOpenSource] = useState<OpenSource | null>(null)
 
   const statusRef = useRef<HTMLOutputElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const decisionRef = useRef<HTMLParagraphElement>(null)
   const focusAfterRetry = useRef(false)
 
   // After Retry the alert (and its button) is gone: land focus on the status, then on the
@@ -32,6 +42,13 @@ export function ReviewScreen() {
     focusAfterRetry.current = false
     headingRef.current?.focus()
   }, [isPending, isError])
+
+  // After Approve or Revise the buttons and the dialog are gone: land focus on the status
+  // line so the outcome (who, when, why) is read out.
+  const status = data?.status
+  useEffect(() => {
+    if (status && status !== 'review') decisionRef.current?.focus()
+  }, [status])
 
   const referenceById = useMemo(
     () => new Map<ReferenceId, Reference>(data?.references.map((r) => [r.id, r]) ?? []),
@@ -65,7 +82,7 @@ export function ReviewScreen() {
       <article aria-labelledby="review-question" className="grid gap-6">
         <div className="flex flex-wrap items-start justify-end gap-4">
           <div className="min-w-0 flex-[1_1_18rem]">
-            <QuestionHeading document={data} ref={headingRef} />
+            <QuestionHeading document={data} ref={headingRef} statusRef={decisionRef} />
           </div>
           <BadgeKey />
         </div>
@@ -85,6 +102,17 @@ export function ReviewScreen() {
             )
           }
         />
+        {data.status === 'review' && (
+          <ReviewActions
+            pending={approve.isPending ? 'approve' : revise.isPending ? 'revise' : null}
+            error={approve.error ?? revise.error}
+            finalFocus={decisionRef}
+            onApprove={() =>
+              approve.mutate({ claims: data.claims.map(({ id, text }) => ({ id, text })) })
+            }
+            onRevise={(reason) => revise.mutate({ reason })}
+          />
+        )}
       </article>
       <SourcePanel
         references={data.references}
