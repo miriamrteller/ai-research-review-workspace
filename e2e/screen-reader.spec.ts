@@ -1,0 +1,290 @@
+import type { Page } from '@playwright/test'
+import { THEME_LABELS } from '../src/lib/theme'
+import { expect, test } from './fixtures'
+
+/**
+ * What a screen reader user gets — asserted from the accessibility tree, not the DOM.
+ *
+ * A screen reader reads the browser's accessibility tree: roles, accessible names,
+ * states, and live-region announcements, in tree order. These tests pin that tree,
+ * so they cover most of what a manual screen-reader pass checks:
+ *   1.1.1 Non-text Content (icons hidden, alt text meaningful)
+ *   1.3.1 Info and Relationships (landmarks, heading outline, groups, labels)
+ *   2.4.3 Focus Order after dynamic changes (menu, dialog, retry)
+ *   2.4.6 Headings and Labels · 4.1.2 Name, Role, Value · 4.1.3 Status Messages
+ * What still needs a human is listed in the README under "What remains manual".
+ */
+
+/** The tree a screen reader walks on the page at rest, in reading order. */
+function expectedTree(themeLabel: string): string {
+  return `
+    - banner:
+      - heading "AI Research Review Workspace" [level=1]
+      - status: /API ok/
+      - 'button "Theme: ${themeLabel}"'
+      - text: Scheme
+      - combobox "Scheme": System
+    - main:
+      - form "Project summary":
+        - heading "Project summary" [level=2]
+        - paragraph: /Draft/
+        - group "Document type":
+          - text: Document type
+          - button "Report" [pressed]
+          - button "Proposal"
+          - button "Specification"
+          - button "Notes"
+        - text: Summary
+        - textbox "Summary"
+        - paragraph: Plain language. Avoid personal or confidential information.
+        - group "Tags":
+          - text: Tags Internal
+          - button "Remove Internal"
+          - text: Research
+          - button "Remove Research"
+          - text: Follow-up
+          - button "Remove Follow-up"
+          - button "Add tag"
+        - button "Cancel"
+        - button "Submit"
+  `
+}
+
+async function waitForApi(page: Page) {
+  await expect(page.getByRole('status').filter({ hasText: 'API ok' })).toBeVisible()
+}
+
+/** Tag name and attributes of the focused element, for failure messages. */
+async function focusedDescription(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const el = document.activeElement
+    if (!el || el === document.body) return 'body'
+    const name = el.getAttribute('aria-label') ?? el.textContent?.trim() ?? ''
+    return `${el.tagName.toLowerCase()} "${name}"`
+  })
+}
+
+test.describe('screen reader experience', () => {
+  test('accessibility tree matches the expected reading order', async ({
+    page,
+    gotoApp,
+    theme,
+  }) => {
+    await gotoApp()
+    await waitForApi(page)
+    await expect(page.locator('body')).toMatchAriaSnapshot(expectedTree(THEME_LABELS[theme]))
+  })
+
+  test('landmarks and heading outline (WCAG 1.3.1, 2.4.6)', async ({ page, gotoApp }) => {
+    await gotoApp()
+    await expect(page.getByRole('banner')).toHaveCount(1)
+    await expect(page.getByRole('main')).toHaveCount(1)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+
+    // Heading levels may only step down by one at a time: h1 → h2 → h3, never h1 → h3.
+    const levels = await page
+      .getByRole('heading')
+      .evaluateAll((headings) =>
+        headings.map((heading) => Number(heading.getAttribute('aria-level') ?? heading.tagName[1])),
+      )
+    expect(levels[0], 'the first heading is the h1').toBe(1)
+    for (let i = 1; i < levels.length; i += 1) {
+      expect(levels[i], `heading #${i + 1} skips a level`).toBeLessThanOrEqual(levels[i - 1]! + 1)
+    }
+  })
+
+  test('every control exposes its name, role and state (WCAG 4.1.2)', async ({
+    page,
+    gotoApp,
+    theme,
+  }) => {
+    await gotoApp()
+    await waitForApi(page)
+
+    // Filter chips are toggles: the selection is in aria-pressed, not only in the colour.
+    await expect(page.getByRole('button', { name: 'Report' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    for (const name of ['Proposal', 'Specification', 'Notes']) {
+      await expect(page.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false')
+    }
+
+    // Icon-only remove buttons say what they remove.
+    for (const tag of ['Internal', 'Research', 'Follow-up']) {
+      await expect(page.getByRole('button', { name: `Remove ${tag}` })).toBeVisible()
+    }
+
+    // The text field has a label and its supporting text as the description.
+    const summary = page.getByRole('textbox', { name: 'Summary' })
+    await expect(summary).toHaveAccessibleName('Summary')
+    await expect(summary).toHaveAccessibleDescription(
+      'Plain language. Avoid personal or confidential information.',
+    )
+
+    // The scheme select is a combobox named by its visible label and reads its current value.
+    const scheme = page.getByRole('combobox', { name: 'Scheme' })
+    await expect(scheme).toHaveText('System')
+    await expect(scheme).toHaveAttribute('aria-haspopup', 'listbox')
+    await expect(scheme).toHaveAttribute('aria-expanded', 'false')
+    await scheme.click()
+    await expect(scheme).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('option', { name: 'System' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await expect(page.getByRole('option')).toHaveCount(3)
+    await page.keyboard.press('Escape')
+    await expect(scheme).toHaveAttribute('aria-expanded', 'false')
+
+    // The theme menu announces as a menu with the current theme checked.
+    const trigger = page.getByRole('button', { name: `Theme: ${THEME_LABELS[theme]}` })
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await trigger.click()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    const menu = page.getByRole('menu', { name: 'Choose theme' })
+    await expect(menu).toBeVisible()
+    await expect(menu.getByRole('menuitemradio', { name: THEME_LABELS[theme] })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+    await expect(menu.getByRole('menuitemradio', { checked: true })).toHaveCount(1)
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+  })
+
+  test('decorative icons are hidden and images have meaningful alt text (WCAG 1.1.1)', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    await waitForApi(page)
+
+    // Every inline SVG is either explicitly decorative or has a real name.
+    const unnamedIcons = await page
+      .locator('svg')
+      .evaluateAll((icons) =>
+        icons
+          .filter(
+            (icon) =>
+              icon.getAttribute('aria-hidden') !== 'true' &&
+              !icon.getAttribute('aria-label') &&
+              !icon.getAttribute('aria-labelledby') &&
+              !icon.querySelector('title'),
+          )
+          .map((icon) => icon.outerHTML.slice(0, 120)),
+      )
+    expect(unnamedIcons, 'SVGs that are neither aria-hidden nor named').toEqual([])
+
+    // axe only checks that alt exists; this checks that it says something useful.
+    const badAlts = await page.locator('img').evaluateAll((images) =>
+      images
+        .map((img) => ({ src: img.getAttribute('src') ?? '', alt: img.getAttribute('alt') }))
+        .filter(({ alt }) => {
+          if (alt === null) return true
+          if (alt === '') return false // explicitly decorative
+          const text = alt.trim().toLowerCase()
+          return (
+            text.length < 3 ||
+            text.length > 150 ||
+            /\.(png|jpe?g|gif|svg|webp)$/.test(text) ||
+            /^(image|picture|photo|icon|graphic|logo)$/.test(text) ||
+            /^(image|picture|photo) of\b/.test(text)
+          )
+        }),
+    )
+    expect(badAlts, 'images whose alt is missing, a filename or a generic word').toEqual([])
+  })
+
+  test('status updates are announced from a persistent polite live region (WCAG 4.1.3)', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp('/?mock=slow')
+    const status = page.getByRole('banner').getByRole('status')
+    await expect(status).toHaveText(/Checking API/)
+    await expect(status).toHaveAttribute('aria-busy', 'true')
+    await expect(status).not.toHaveAttribute('aria-live', 'assertive')
+
+    // A live region only announces changes to content that is already in the tree.
+    // The element that said "Checking API…" must be the one that later says "API ok".
+    const initial = await status.elementHandle()
+    await expect(status).toHaveText(/API ok/, { timeout: 15_000 })
+    await expect(status).toHaveAttribute('aria-busy', 'false')
+    expect(
+      await initial!.evaluate((el) => el.isConnected && /API ok/.test(el.textContent ?? '')),
+      'the status element was replaced instead of updated, so nothing was announced',
+    ).toBe(true)
+  })
+
+  test('errors are announced assertively and Retry does not strand focus (WCAG 4.1.3, 2.4.3)', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp('/?mock=down')
+    const alert = page.getByRole('banner').getByRole('alert')
+    await expect(alert).toContainText('API unavailable', { timeout: 15_000 })
+    await expect(page.getByRole('banner').getByRole('status')).toHaveCount(0)
+
+    // Retry from the keyboard. The alert (and the button under focus) is replaced by the
+    // polite status chip; focus must land somewhere a screen reader can follow, not on <body>.
+    const retry = page.getByRole('banner').getByRole('button', { name: 'Retry' })
+    await retry.focus()
+    await page.keyboard.press('Enter')
+
+    await expect(page.getByRole('banner').getByRole('status')).toHaveText(/Retrying/)
+    expect(
+      await focusedDescription(page),
+      'focus fell back to <body> after the Retry button disappeared',
+    ).not.toBe('body')
+  })
+
+  test('the dialog is modal: named, described, and the page behind it is hidden', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    await page.getByRole('button', { name: 'Submit' }).click()
+
+    const dialog = page.getByRole('dialog', { name: 'Submit for review?' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toHaveAccessibleDescription(
+      'The summary will be locked and sent to the review queue.',
+    )
+    await expect(dialog.getByRole('heading', { level: 2 })).toHaveText('Submit for review?')
+    await expect(dialog).toMatchAriaSnapshot(`
+      - dialog "Submit for review?":
+        - heading "Submit for review?" [level=2]
+        - paragraph: The summary will be locked and sent to the review queue.
+        - button "Cancel"
+        - button "Submit"
+    `)
+
+    // While the dialog is open a screen reader must not be able to wander into the page.
+    await expect(page.getByRole('main')).toHaveCount(0)
+    await expect(page.getByRole('banner')).toHaveCount(0)
+
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(page.getByRole('main')).toHaveCount(1)
+  })
+
+  test('choosing a theme from the menu returns focus to the trigger (WCAG 2.4.3)', async ({
+    page,
+    gotoApp,
+    theme,
+  }) => {
+    await gotoApp()
+    const other = theme === 'material' ? 'brand' : 'material'
+    const trigger = page.getByRole('button', { name: /^Theme:/ })
+
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await page.getByRole('menuitemradio', { name: THEME_LABELS[other] }).press('Enter')
+
+    await expect(page.getByRole('menu')).toBeHidden()
+    await expect(trigger).toHaveText(`Theme: ${THEME_LABELS[other]}`)
+    await expect(trigger).toBeFocused()
+  })
+})
