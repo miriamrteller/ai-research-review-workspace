@@ -35,3 +35,7 @@ One line per commit: the piece, what the assistant produced, what the human chan
   the research doc are not built.
 - Panel items keep document order; the research doc's "sort by risk" is not applied.
 - Edit flow, Approve and Send back: next task (ADR 002).
+- Shared passage fix: a screenshot showed a sentence quoted by two claims listed as "not
+  found" because the second match overlapped the first. AI changed `markExcerpts` so one mark
+  carries both excerpts and added the assertion to the screen test. AI-generated, awaiting
+  Miriam's review.

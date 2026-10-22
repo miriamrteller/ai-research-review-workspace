@@ -31,17 +31,17 @@ export function SourceFullText({ title, fullText, excerpts, focusExcerpt }: Sour
       >
         <p>
           {segments.map((segment, i) =>
-            segment.excerptIndex === undefined ? (
+            segment.excerptIndexes === undefined ? (
               <span key={i}>{segment.text}</span>
             ) : (
               <mark
                 key={i}
                 tabIndex={-1}
                 ref={(el) => {
-                  const index = segment.excerptIndex
-                  if (index === undefined) return
-                  if (el) marks.current.set(index, el)
-                  else marks.current.delete(index)
+                  for (const index of segment.excerptIndexes ?? []) {
+                    if (el) marks.current.set(index, el)
+                    else marks.current.delete(index)
+                  }
                 }}
                 className="rounded-xs bg-tertiary-container text-on-tertiary-container underline decoration-2 underline-offset-2 outline-offset-2"
               >

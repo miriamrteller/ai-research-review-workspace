@@ -90,6 +90,10 @@ describe('ReviewScreen · reviewing', () => {
     expect(mark).toHaveFocus()
     expect(mark).toHaveTextContent('Start of cited passage.')
 
+    // Claims 1 and 3 quote the same sentence: one mark, nothing reported as missing.
+    expect(within(region).getAllByText(/End of cited passage/)).toHaveLength(2)
+    expect(screen.queryByText('Quoted, but not found in this text')).not.toBeInTheDocument()
+
     // The panel also says which claims cite it and how well.
     const citedBy = within(panel).getByRole('list', { name: 'Cited by' })
     expect(within(citedBy).getByText('Claim 1')).toBeInTheDocument()
