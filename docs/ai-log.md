@@ -46,7 +46,8 @@ One line per commit: the piece, what the assistant produced, what the human chan
   moved inside each source card, no inner outlines; a claim with two sources repeats its
   certainty on both cards. AI implemented and updated the tests; Miriam specified.
 - README (Miriam's instruction, 2026-10-22): added "an on-screen key for every badge and value"
-  to the list of things to add with more time. Miriam specified; AI wrote the line.
+  to the list of things to add with more time. Miriam specified; AI wrote the line. Built the
+  same day (next entry), so the line moved into the Uncertainty section.
 - Side panel borders (Miriam's instruction, 2026-10-22): each source in the expandable list
   is its own outlined box, coloured by its reference check like the margin cards, with space
   between them. AI implemented; Miriam specified.
@@ -80,6 +81,13 @@ One line per commit: the piece, what the assistant produced, what the human chan
   colour reserved for approval, contrast-tested; amber was chosen over red (reads as rejected)
   and grey (reads as disabled). `?doc=approved|revision-needed` serves the decided fixtures.
   AI implemented and tested; Miriam specified.
+- Badge key (Miriam's instruction, 2026-10-22): a "Badge key" button at the top right of the
+  review screen opens a Base UI popover with one small table per signal (reference check,
+  claim support, stance, GRADE certainty), each value as its TrustBadge beside a one-line
+  meaning. Values are read from the Zod enums; words and meanings live in labels.ts. Click or
+  Enter opens it, hover is an extra, Escape closes it and focus returns. Miriam asked for a
+  compact table in the top right that enlarges on hover or click; AI chose click as the main
+  path with hover as an extra, wrote the meanings, the unit test and the e2e updates.
 
 ## Out of scope / known gaps
 
