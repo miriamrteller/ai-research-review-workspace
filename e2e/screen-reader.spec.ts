@@ -46,14 +46,14 @@ function expectedTree(themeLabel: string): string {
             - text: ${doc.caveat}
         - list "AI claims":
           - listitem:
-            - button /^Moderate certainty.*${quarterly.title}.*Verified.*Supported$/
+            - button /^High certainty.*${quarterly.title}.*Verified.*Supported$/
             - paragraph: Claim 1. ${claim1.text}
           - listitem:
-            - button /^Low certainty.*${naming.title}.*Verified.*Partial$/
+            - button /^Moderate certainty.*${naming.title}.*Verified.*Partial$/
             - paragraph: Claim 2. ${claim2.text}
           - listitem:
-            - button /^Very low certainty.*${checklist.title}.*Unresolved.*Supported$/
-            - button /^Very low certainty.*${quarterly.title}.*Verified.*Unsupported$/
+            - button /^Low certainty.*${checklist.title}.*Unresolved.*Supported$/
+            - button /^Low certainty.*${quarterly.title}.*Verified.*Unsupported$/
             - paragraph: Claim 3. ${claim3.text}
       - complementary "Sources":
         - heading "Sources" [level=2]

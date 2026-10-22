@@ -45,17 +45,22 @@ describe('ReviewScreen · reviewing', () => {
     for (const claim of doc.claims) expect(screen.getByText(claim.text)).toBeInTheDocument()
   })
 
-  it('sees a margin card per source with its trust badges as words, and certainty once per claim', async () => {
+  it('sees a margin card per source with its trust badges as words, and the claim certainty', async () => {
     renderWithProviders(<ReviewScreen />)
     await loaded()
     const claims = within(screen.getByRole('list', { name: 'AI claims' })).getAllByRole('listitem')
 
-    // Claim 1: one verified, supported source; moderate certainty with its reason.
+    // Claim 1: one verified, supported source; high certainty needs no reason.
     const first = within(claims[0]!)
-    expect(first.getByText('Moderate certainty')).toBeInTheDocument()
-    expect(
-      first.getByText(claim1.certainty.value === 'high' ? '' : claim1.certainty.reasonLowered),
-    ).toBeInTheDocument()
+    expect(first.getByText('High certainty')).toBeInTheDocument()
+    expect(claims[0]!.querySelectorAll('button')).toHaveLength(1)
+
+    // Claim 2: a lowered grade shows why it was lowered.
+    const second = within(claims[1]!)
+    expect(second.getByText('Moderate certainty')).toBeInTheDocument()
+    if (claim2.certainty.value === 'high') throw new Error('fixture: claim 2 should be lowered')
+    expect(second.getByText(claim2.certainty.reasonLowered)).toBeInTheDocument()
+
     const card = first.getByRole('button', { name: new RegExp(quarterlyReview.title) })
     expect(card).toHaveTextContent('Internal review · 2026')
     expect(card).toHaveTextContent('Verified')
@@ -65,9 +70,11 @@ describe('ReviewScreen · reviewing', () => {
     // Claim 3: two cards, weakest first; the unresolved source is visible without a click.
     const third = within(claims[2]!)
     const cards = third.getAllByRole('button')
-    for (const c of cards) expect(c).toHaveTextContent('Very low certainty')
+    for (const c of cards) expect(c).toHaveTextContent('Low certainty')
     expect(cards).toHaveLength(2)
     expect(cards[0]).toHaveTextContent('Unresolved') // a failed reference check is the gate
+    // The one lowest value in the fixtures sits beside a top value of another signal.
+    expect(cards[1]).toHaveTextContent('Verified')
     expect(cards[1]).toHaveTextContent('Unsupported')
   })
 

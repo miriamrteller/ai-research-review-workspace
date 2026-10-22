@@ -62,3 +62,6 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Text size floor (Miriam's instruction, 2026-10-22): no text below 11px. The smallest size in
   use is 12px; a new test fails if any type-scale size drops below 11px or a component sets
   its own font size. AI wrote the test; Miriam specified the rule.
+- Fixture signal variance (Miriam's instruction, 2026-10-22): certainty is now High, Moderate
+  and Low; the only lowest value left is Unsupported, on a source that is Verified. Unit,
+  keyboard and screen-reader tests updated. AI implemented; Miriam specified.
