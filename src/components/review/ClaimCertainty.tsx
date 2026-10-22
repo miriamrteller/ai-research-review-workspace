@@ -1,5 +1,5 @@
-// ClaimCertainty — the GRADE badge shown once per claim at the top of its margin,
-// with the reason a lowered grade was lowered.
+// ClaimCertainty — the claim's GRADE badge with the reason a lowered grade was lowered.
+// Spans only, so it can sit inside a SourceCard button.
 import type { Grade } from '../../api/reviewDocument'
 import { TrustBadge } from './TrustBadge'
 
@@ -7,13 +7,13 @@ export type ClaimCertaintyProps = { certainty: Grade }
 
 export function ClaimCertainty({ certainty }: ClaimCertaintyProps) {
   return (
-    <div className="grid gap-1">
-      <div>
+    <span className="grid gap-1">
+      <span>
         <TrustBadge signal={certainty} />
-      </div>
+      </span>
       {certainty.value === 'high' ? null : (
-        <p className="type-body-small text-on-surface-variant">{certainty.reasonLowered}</p>
+        <span className="type-body-small text-on-surface-variant">{certainty.reasonLowered}</span>
       )}
-    </div>
+    </span>
   )
 }

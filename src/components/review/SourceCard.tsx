@@ -1,13 +1,17 @@
-// SourceCard — one margin card: a button that opens its source in the side panel.
-// Title line carries type and year; trust badges are always visible (ADR 001).
-import type { ClaimSource, Reference } from '../../api/reviewDocument'
+// SourceCard — one margin card per source: a button that opens it in the side panel. Everything
+// the reviewer needs is inside the one outline: the claim's certainty and why it was lowered,
+// the title with type and year, and the trust badges, always visible (ADR 001).
+import type { ClaimSource, Grade, Reference } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
+import { ClaimCertainty } from './ClaimCertainty'
 import { TrustBadge } from './TrustBadge'
 import { publishedYear, studyDesignLabel } from './labels'
 
 export type SourceCardProps = {
   reference: Reference
   source: ClaimSource
+  /** Certainty of the claim this card belongs to (GRADE). */
+  certainty: Grade
   /** The claim was edited, so support and stance describe the original wording (ADR 002). */
   edited: boolean
   open: boolean
@@ -19,6 +23,7 @@ export type SourceCardProps = {
 export function SourceCard({
   reference,
   source,
+  certainty,
   edited,
   open,
   highlighted,
@@ -37,15 +42,16 @@ export function SourceCard({
       onBlur={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'grid w-full gap-2 rounded-sm border-2 bg-surface-container-low p-3 text-left',
+        'grid w-full gap-3 rounded-md border-2 bg-surface-container-lowest p-3 text-left',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
-        check === 'verified' && 'border-outline-variant',
+        check === 'verified' && 'border-outline',
         check === 'unresolved' && 'border-caution',
         check === 'retracted' && 'border-error',
         highlighted && 'border-primary bg-primary/8',
         open && 'bg-surface-container-high',
       )}
     >
+      <ClaimCertainty certainty={certainty} />
       <span className="grid gap-0.5">
         <span className="type-title-small text-on-surface">{reference.title}</span>
         <span className="type-body-small text-on-surface-variant">

@@ -51,3 +51,6 @@ One line per commit: the piece, what the assistant produced, what the human chan
   margin holding the certainty badge, its reason and the claim's source cards; the main column
   capped at 1400px so very wide screens keep the review centred at a readable size. AI
   implemented; Miriam specified.
+- One card per source (Miriam's instruction, 2026-10-22): the certainty badge and its reason
+  moved inside each source card, no inner outlines; a claim with two sources repeats its
+  certainty on both cards. AI implemented and updated the tests; Miriam specified.

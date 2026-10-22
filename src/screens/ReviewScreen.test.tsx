@@ -64,8 +64,8 @@ describe('ReviewScreen · reviewing', () => {
 
     // Claim 3: two cards, weakest first; the unresolved source is visible without a click.
     const third = within(claims[2]!)
-    expect(third.getByText('Very low certainty')).toBeInTheDocument()
     const cards = third.getAllByRole('button')
+    for (const c of cards) expect(c).toHaveTextContent('Very low certainty')
     expect(cards).toHaveLength(2)
     expect(cards[0]).toHaveTextContent('Unresolved') // a failed reference check is the gate
     expect(cards[1]).toHaveTextContent('Unsupported')

@@ -24,7 +24,8 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
 
 /**
  * The tree a screen reader walks on the page at rest, in reading order: question, caveat,
- * then per claim its certainty, its margin cards (weakest first) and the claim text; then
+ * then per claim its margin cards (weakest first, each naming the claim's certainty, the
+ * source and its badges) and the claim text; then
  * the Sources panel with one heading + button per source and a link where there is one.
  */
 function expectedTree(themeLabel: string): string {
@@ -45,20 +46,14 @@ function expectedTree(themeLabel: string): string {
             - text: ${doc.caveat}
         - list "AI claims":
           - listitem:
-            - text: Moderate certainty
-            - paragraph: ${claim1.certainty.value === 'high' ? '' : claim1.certainty.reasonLowered}
-            - button /^${quarterly.title}.*Verified.*Supported$/
+            - button /^Moderate certainty.*${quarterly.title}.*Verified.*Supported$/
             - paragraph: Claim 1. ${claim1.text}
           - listitem:
-            - text: Low certainty
-            - paragraph: ${claim2.certainty.value === 'high' ? '' : claim2.certainty.reasonLowered}
-            - button /^${naming.title}.*Verified.*Partial$/
+            - button /^Low certainty.*${naming.title}.*Verified.*Partial$/
             - paragraph: Claim 2. ${claim2.text}
           - listitem:
-            - text: Very low certainty
-            - paragraph: ${claim3.certainty.value === 'high' ? '' : claim3.certainty.reasonLowered}
-            - button /^${checklist.title}.*Unresolved.*Supported$/
-            - button /^${quarterly.title}.*Verified.*Unsupported$/
+            - button /^Very low certainty.*${checklist.title}.*Unresolved.*Supported$/
+            - button /^Very low certainty.*${quarterly.title}.*Verified.*Unsupported$/
             - paragraph: Claim 3. ${claim3.text}
       - complementary "Sources":
         - heading "Sources" [level=2]

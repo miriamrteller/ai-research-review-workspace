@@ -59,15 +59,16 @@ test.describe('keyboard operability', () => {
     await expect(page.getByRole('status').filter({ hasText: 'API ok' })).toBeVisible()
     await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
 
-    // Cards go claim by claim (weakest first inside a claim), then the panel: each source's
+    // Cards go claim by claim (weakest first inside a claim, each naming the claim's certainty
+    // first), then the panel: each source's
     // header button followed by its link when it has one.
     const expectedOrder: Array<string | RegExp> = [
       `Theme: ${THEME_LABELS[theme]}`,
       'Scheme',
-      new RegExp(`^${quarterly.title}.*Verified.*Supported$`),
-      new RegExp(`^${naming.title}.*Verified.*Partial$`),
-      new RegExp(`^${checklist.title}.*Unresolved.*Supported$`),
-      new RegExp(`^${quarterly.title}.*Verified.*Unsupported$`),
+      new RegExp(`Moderate certainty.*${quarterly.title}.*Verified.*Supported$`),
+      new RegExp(`Low certainty.*${naming.title}.*Verified.*Partial$`),
+      new RegExp(`Very low certainty.*${checklist.title}.*Unresolved.*Supported$`),
+      new RegExp(`Very low certainty.*${quarterly.title}.*Verified.*Unsupported$`),
       new RegExp(`^${quarterly.title}.*Verified$`),
       /^Open original/,
       new RegExp(`^${naming.title}.*Verified$`),
