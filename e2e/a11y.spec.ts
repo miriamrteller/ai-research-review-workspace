@@ -6,24 +6,28 @@ import { expect, formatViolations, test } from './fixtures'
  * Any violation fails the run. Best-practice rules are reported, not enforced.
  */
 
+const firstCard = (page: import('@playwright/test').Page) =>
+  page.getByRole('main').getByRole('list', { name: 'AI claims' }).getByRole('button').first()
+
 test.describe('WCAG 2.2 AA — automated scan', () => {
-  test('page at rest', async ({ gotoApp, makeAxe }) => {
+  test('page at rest', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
+    await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
-  test('text field focused (active indicator state)', async ({ page, gotoApp, makeAxe }) => {
+  test('margin card focused (highlighted claim line)', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
-    await page.getByRole('textbox', { name: 'Summary' }).focus()
+    await firstCard(page).focus()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
-  test('confirmation dialog open', async ({ page, gotoApp, makeAxe }) => {
+  test('source open in the side panel, passage highlighted', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
-    await page.getByRole('button', { name: 'Submit' }).click()
-    await page.getByRole('dialog').waitFor()
+    await firstCard(page).click()
+    await page.getByRole('region', { name: /^Full text:/ }).waitFor()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })
@@ -51,6 +55,14 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
+  test('review loading state (mock=slow&delay=4000)', async ({ page, gotoApp, makeAxe }) => {
+    await gotoApp('/?mock=slow&delay=4000')
+    const status = page.getByRole('main').getByRole('status')
+    await expect(status).toHaveText(/Loading the review/)
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
   test('API error state with retry (mock=down)', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp('/?mock=down')
     // 1 request + 3 retries honouring Retry-After: 1 → ~3 s before the alert appears.
@@ -58,6 +70,15 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
       timeout: 15_000,
     })
     await expect(page.getByRole('banner').getByRole('button', { name: 'Retry' })).toBeVisible()
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
+  test('review error state with retry (mock=down)', async ({ page, gotoApp, makeAxe }) => {
+    await gotoApp('/?mock=down')
+    const alert = page.getByRole('main').getByRole('alert')
+    await expect(alert).toContainText('Could not load the review', { timeout: 15_000 })
+    await expect(page.getByRole('main').getByRole('button', { name: 'Retry' })).toBeVisible()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })

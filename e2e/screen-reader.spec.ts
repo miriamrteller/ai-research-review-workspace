@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { THEME_LABELS } from '../src/lib/theme'
+import { reviewDocumentFixture } from '../src/mocks/fixtures/reviewDocument'
 import { expect, test } from './fixtures'
 
 /**
@@ -10,12 +11,22 @@ import { expect, test } from './fixtures'
  * so they cover most of what a manual screen-reader pass checks:
  *   1.1.1 Non-text Content (icons hidden, alt text meaningful)
  *   1.3.1 Info and Relationships (landmarks, heading outline, groups, labels)
- *   2.4.3 Focus Order after dynamic changes (menu, dialog, retry)
+ *   2.4.3 Focus Order after dynamic changes (menu, panel, retry)
  *   2.4.6 Headings and Labels · 4.1.2 Name, Role, Value · 4.1.3 Status Messages
  * What still needs a human is listed in the README under "What remains manual".
  */
 
-/** The tree a screen reader walks on the page at rest, in reading order. */
+const doc = reviewDocumentFixture
+const [claim1, claim2, claim3] = doc.claims
+const [quarterly, naming, checklist] = doc.references
+if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
+  throw new Error('fixture shape changed')
+
+/**
+ * The tree a screen reader walks on the page at rest, in reading order: question, caveat,
+ * then per claim its certainty, its margin cards (weakest first) and the claim text; then
+ * the Sources panel with one heading + button per source and a link where there is one.
+ */
 function expectedTree(themeLabel: string): string {
   return `
     - banner:
@@ -25,34 +36,56 @@ function expectedTree(themeLabel: string): string {
       - text: Scheme
       - combobox "Scheme": System
     - main:
-      - form "Project summary":
-        - heading "Project summary" [level=2]
-        - paragraph: /Draft/
-        - group "Document type":
-          - text: Document type
-          - button "Report" [pressed]
-          - button "Proposal"
-          - button "Specification"
-          - button "Notes"
-        - text: Summary
-        - textbox "Summary"
-        - paragraph: Plain language. Avoid personal or confidential information.
-        - group "Tags":
-          - text: Tags Internal
-          - button "Remove Internal"
-          - text: Research
-          - button "Remove Research"
-          - text: Follow-up
-          - button "Remove Follow-up"
-          - button "Add tag"
-        - button "Cancel"
-        - button "Submit"
+      - article "${doc.question}":
+        - heading "${doc.question}" [level=2]
+        - paragraph: In review
+        - note:
+          - paragraph:
+            - strong: AI-generated answer, needs human review.
+            - text: ${doc.caveat}
+        - list "AI claims":
+          - listitem:
+            - text: Moderate certainty
+            - paragraph: ${claim1.certainty.value === 'high' ? '' : claim1.certainty.reasonLowered}
+            - button /^${quarterly.title}.*Verified.*Supported$/
+            - paragraph: Claim 1. ${claim1.text}
+          - listitem:
+            - text: Low certainty
+            - paragraph: ${claim2.certainty.value === 'high' ? '' : claim2.certainty.reasonLowered}
+            - button /^${naming.title}.*Verified.*Partial$/
+            - paragraph: Claim 2. ${claim2.text}
+          - listitem:
+            - text: Very low certainty
+            - paragraph: ${claim3.certainty.value === 'high' ? '' : claim3.certainty.reasonLowered}
+            - button /^${checklist.title}.*Unresolved.*Supported$/
+            - button /^${quarterly.title}.*Verified.*Unsupported$/
+            - paragraph: Claim 3. ${claim3.text}
+      - complementary "Sources":
+        - heading "Sources" [level=2]
+        - heading /^${quarterly.title}.*Verified$/ [level=3]:
+          - button /^${quarterly.title}.*Verified$/
+        - paragraph:
+          - link "Open original (opens in a new tab)"
+        - heading /^${naming.title}.*Verified$/ [level=3]:
+          - button /^${naming.title}.*Verified$/
+        - paragraph:
+          - link "Open original (opens in a new tab)"
+        - heading /^${checklist.title}.*Unresolved$/ [level=3]:
+          - button /^${checklist.title}.*Unresolved$/
+        - paragraph: No link. This source could not be opened.
   `
 }
 
 async function waitForApi(page: Page) {
   await expect(page.getByRole('status').filter({ hasText: 'API ok' })).toBeVisible()
 }
+
+async function waitForDocument(page: Page) {
+  await expect(page.getByRole('heading', { level: 2, name: doc.question })).toBeVisible()
+}
+
+const firstCard = (page: Page) =>
+  page.getByRole('main').getByRole('list', { name: 'AI claims' }).getByRole('button').first()
 
 /** Tag name and attributes of the focused element, for failure messages. */
 async function focusedDescription(page: Page): Promise<string> {
@@ -72,13 +105,16 @@ test.describe('screen reader experience', () => {
   }) => {
     await gotoApp()
     await waitForApi(page)
+    await waitForDocument(page)
     await expect(page.locator('body')).toMatchAriaSnapshot(expectedTree(THEME_LABELS[theme]))
   })
 
   test('landmarks and heading outline (WCAG 1.3.1, 2.4.6)', async ({ page, gotoApp }) => {
     await gotoApp()
+    await waitForDocument(page)
     await expect(page.getByRole('banner')).toHaveCount(1)
     await expect(page.getByRole('main')).toHaveCount(1)
+    await expect(page.getByRole('complementary')).toHaveCount(1)
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 
     // Heading levels may only step down by one at a time: h1 → h2 → h3, never h1 → h3.
@@ -100,27 +136,29 @@ test.describe('screen reader experience', () => {
   }) => {
     await gotoApp()
     await waitForApi(page)
+    await waitForDocument(page)
 
-    // Filter chips are toggles: the selection is in aria-pressed, not only in the colour.
-    await expect(page.getByRole('button', { name: 'Report' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+    // Margin cards: the name carries the source and its trust words; the state says whether
+    // the source is open in the panel.
+    const card = firstCard(page)
+    await expect(card).toHaveAccessibleName(/Verified/)
+    await expect(card).toHaveAccessibleName(/Supported/)
+    await expect(card).toHaveAttribute('aria-expanded', 'false')
+    await card.click()
+    await expect(card).toHaveAttribute('aria-expanded', 'true')
+
+    // Panel items: an accordion button inside a heading, expanded together with the card.
+    const panel = page.getByRole('complementary', { name: 'Sources' })
+    const trigger = panel.getByRole('button', { name: new RegExp(quarterly.title) })
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await expect(panel.getByRole('button', { name: new RegExp(naming.title) })).toHaveAttribute(
+      'aria-expanded',
+      'false',
     )
-    for (const name of ['Proposal', 'Specification', 'Notes']) {
-      await expect(page.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false')
-    }
-
-    // Icon-only remove buttons say what they remove.
-    for (const tag of ['Internal', 'Research', 'Follow-up']) {
-      await expect(page.getByRole('button', { name: `Remove ${tag}` })).toBeVisible()
-    }
-
-    // The text field has a label and its supporting text as the description.
-    const summary = page.getByRole('textbox', { name: 'Summary' })
-    await expect(summary).toHaveAccessibleName('Summary')
-    await expect(summary).toHaveAccessibleDescription(
-      'Plain language. Avoid personal or confidential information.',
-    )
+    // Links say they leave the page.
+    await expect(
+      panel.getByRole('link', { name: 'Open original (opens in a new tab)' }),
+    ).toHaveCount(2)
 
     // The scheme select is a combobox named by its visible label and reads its current value.
     const scheme = page.getByRole('combobox', { name: 'Scheme' })
@@ -138,11 +176,11 @@ test.describe('screen reader experience', () => {
     await expect(scheme).toHaveAttribute('aria-expanded', 'false')
 
     // The theme menu announces as a menu with the current theme checked.
-    const trigger = page.getByRole('button', { name: `Theme: ${THEME_LABELS[theme]}` })
-    await expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
-    await trigger.click()
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    const menuTrigger = page.getByRole('button', { name: `Theme: ${THEME_LABELS[theme]}` })
+    await expect(menuTrigger).toHaveAttribute('aria-haspopup', 'menu')
+    await expect(menuTrigger).toHaveAttribute('aria-expanded', 'false')
+    await menuTrigger.click()
+    await expect(menuTrigger).toHaveAttribute('aria-expanded', 'true')
     const menu = page.getByRole('menu', { name: 'Choose theme' })
     await expect(menu).toBeVisible()
     await expect(menu.getByRole('menuitemradio', { name: THEME_LABELS[theme] })).toHaveAttribute(
@@ -160,6 +198,7 @@ test.describe('screen reader experience', () => {
   }) => {
     await gotoApp()
     await waitForApi(page)
+    await waitForDocument(page)
 
     // Every inline SVG is either explicitly decorative or has a real name.
     const unnamedIcons = await page
@@ -218,6 +257,19 @@ test.describe('screen reader experience', () => {
     ).toBe(true)
   })
 
+  test('the review loads behind a polite status and the question then takes over (WCAG 4.1.3)', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp('/?mock=slow')
+    const status = page.getByRole('main').getByRole('status')
+    await expect(status).toHaveText(/Loading the review/)
+    await expect(status).toHaveAttribute('aria-busy', 'true')
+    await expect(status).not.toHaveAttribute('aria-live', 'assertive')
+    await waitForDocument(page)
+    await expect(page.getByRole('main').getByRole('status')).toHaveCount(0)
+  })
+
   test('errors are announced assertively and Retry does not strand focus (WCAG 4.1.3, 2.4.3)', async ({
     page,
     gotoApp,
@@ -240,34 +292,43 @@ test.describe('screen reader experience', () => {
     ).not.toBe('body')
   })
 
-  test('the dialog is modal: named, described, and the page behind it is hidden', async ({
+  test('the review error is an alert with Retry, and Retry does not strand focus (WCAG 4.1.3, 2.4.3)', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp('/?mock=down')
+    const alert = page.getByRole('main').getByRole('alert')
+    await expect(alert).toContainText('Could not load the review', { timeout: 15_000 })
+    await expect(alert).toContainText('HTTP 503')
+
+    const retry = page.getByRole('main').getByRole('button', { name: 'Retry' })
+    await retry.focus()
+    await page.keyboard.press('Enter')
+
+    await expect(page.getByRole('main').getByRole('status')).toHaveText(/Retrying|Loading/)
+    expect(
+      await focusedDescription(page),
+      'focus fell back to <body> after the Retry button disappeared',
+    ).not.toBe('body')
+  })
+
+  test('opening a source puts the cited passage, marked start to end, under focus (WCAG 2.4.3)', async ({
     page,
     gotoApp,
   }) => {
     await gotoApp()
-    await page.getByRole('button', { name: 'Submit' }).click()
+    await waitForDocument(page)
+    await firstCard(page).click()
 
-    const dialog = page.getByRole('dialog', { name: 'Submit for review?' })
-    await expect(dialog).toBeVisible()
-    await expect(dialog).toHaveAccessibleDescription(
-      'The summary will be locked and sent to the review queue.',
-    )
-    await expect(dialog.getByRole('heading', { level: 2 })).toHaveText('Submit for review?')
-    await expect(dialog).toMatchAriaSnapshot(`
-      - dialog "Submit for review?":
-        - heading "Submit for review?" [level=2]
-        - paragraph: The summary will be locked and sent to the review queue.
-        - button "Cancel"
-        - button "Submit"
+    const region = page.getByRole('region', { name: `Full text: ${quarterly.title}` })
+    await expect(region).toBeVisible()
+    await expect(region).toMatchAriaSnapshot(`
+      - region /^Full text:/:
+        - paragraph:
+          - text: /Summary\\./
+          - mark: /Start of cited passage\\. Incomplete mandatory fields accounted for 42% of recorded data-quality issues\\. End of cited passage\\./
     `)
-
-    // While the dialog is open a screen reader must not be able to wander into the page.
-    await expect(page.getByRole('main')).toHaveCount(0)
-    await expect(page.getByRole('banner')).toHaveCount(0)
-
-    await page.keyboard.press('Escape')
-    await expect(dialog).toBeHidden()
-    await expect(page.getByRole('main')).toHaveCount(1)
+    expect(await focusedDescription(page)).toMatch(/^mark /)
   })
 
   test('choosing a theme from the menu returns focus to the trigger (WCAG 2.4.3)', async ({

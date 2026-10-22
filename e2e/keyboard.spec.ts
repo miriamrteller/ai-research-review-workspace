@@ -1,4 +1,5 @@
 import { THEME_LABELS } from '../src/lib/theme'
+import { reviewDocumentFixture } from '../src/mocks/fixtures/reviewDocument'
 import { expect, test } from './fixtures'
 
 /**
@@ -8,7 +9,12 @@ import { expect, test } from './fixtures'
  *   2.3.3 Animation from Interactions
  */
 
-async function focusedName(page: import('@playwright/test').Page): Promise<string> {
+type Page = import('@playwright/test').Page
+
+const [quarterly, naming, checklist] = reviewDocumentFixture.references
+if (!quarterly || !naming || !checklist) throw new Error('fixture shape changed')
+
+async function focusedName(page: Page): Promise<string> {
   return page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null
     if (!el) return ''
@@ -23,44 +29,25 @@ async function focusedName(page: import('@playwright/test').Page): Promise<strin
 }
 
 /**
- * M3 has two legitimate keyboard-focus indicators:
- *   ring         3px outline, 2px offset, on buttons / chips / menu triggers
- *   active-line  text fields: the bottom indicator thickens to 2px `primary`
- * Both are verified strictly; the field variant is opted into with
- * `data-focus-indicator="active-line"` on the field container.
+ * M3 keyboard-focus indicator: a 3px outline, 2px offset, on every stop. Text fields would
+ * use the `active-line` variant; the review screen has none yet.
  */
-async function focusIndicator(page: import('@playwright/test').Page) {
+async function focusIndicator(page: Page) {
   return page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null
     if (!el) return null
-    const matchesFocusVisible = el.matches(':focus-visible')
-
-    const probe = document.createElement('span')
-    probe.style.color = 'var(--md-sys-color-primary)'
-    document.body.append(probe)
-    const primary = getComputedStyle(probe).color
-    probe.remove()
-
-    const field = el.closest<HTMLElement>('[data-focus-indicator="active-line"]')
-    if (field) {
-      const style = getComputedStyle(field)
-      return {
-        kind: 'active-line' as const,
-        matchesFocusVisible,
-        width: parseFloat(style.borderBottomWidth),
-        isPrimary: style.borderBottomColor === primary,
-      }
-    }
     const style = getComputedStyle(el)
     return {
-      kind: 'ring' as const,
-      matchesFocusVisible,
+      matchesFocusVisible: el.matches(':focus-visible'),
       style: style.outlineStyle,
       width: parseFloat(style.outlineWidth),
       offset: parseFloat(style.outlineOffset),
     }
   })
 }
+
+const firstCard = (page: Page) =>
+  page.getByRole('main').getByRole('list', { name: 'AI claims' }).getByRole('button').first()
 
 test.describe('keyboard operability', () => {
   test('tab order follows reading order and every stop has a visible M3 focus ring', async ({
@@ -70,73 +57,73 @@ test.describe('keyboard operability', () => {
   }) => {
     await gotoApp()
     await expect(page.getByRole('status').filter({ hasText: 'API ok' })).toBeVisible()
+    await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
 
-    const expectedOrder = [
+    // Cards go claim by claim (weakest first inside a claim), then the panel: each source's
+    // header button followed by its link when it has one.
+    const expectedOrder: Array<string | RegExp> = [
       `Theme: ${THEME_LABELS[theme]}`,
       'Scheme',
-      'Report',
-      'Proposal',
-      'Specification',
-      'Notes',
-      'Summary',
-      'Remove Internal',
-      'Remove Research',
-      'Remove Follow-up',
-      'Add tag',
-      'Cancel',
-      'Submit',
+      new RegExp(`^${quarterly.title}.*Verified.*Supported$`),
+      new RegExp(`^${naming.title}.*Verified.*Partial$`),
+      new RegExp(`^${checklist.title}.*Unresolved.*Supported$`),
+      new RegExp(`^${quarterly.title}.*Verified.*Unsupported$`),
+      new RegExp(`^${quarterly.title}.*Verified$`),
+      /^Open original/,
+      new RegExp(`^${naming.title}.*Verified$`),
+      /^Open original/,
+      new RegExp(`^${checklist.title}.*Unresolved$`),
     ]
 
     for (const expected of expectedOrder) {
       await page.keyboard.press('Tab')
-      expect(await focusedName(page), `expected focus on "${expected}"`).toBe(expected)
+      const name = await focusedName(page)
+      if (typeof expected === 'string')
+        expect(name, `expected focus on "${expected}"`).toBe(expected)
+      else expect(name, `expected focus on ${expected}`).toMatch(expected)
 
       const indicator = await focusIndicator(page)
       expect(indicator?.matchesFocusVisible, `${expected}: should match :focus-visible`).toBe(true)
-      if (indicator?.kind === 'active-line') {
-        expect(indicator.width, `${expected}: active indicator ≥ 2px`).toBeGreaterThanOrEqual(2)
-        expect(indicator.isPrimary, `${expected}: active indicator uses primary`).toBe(true)
-      } else {
-        expect(indicator?.style, `${expected}: outline style`).toBe('solid')
-        expect(indicator?.width, `${expected}: outline width ≥ 3px`).toBeGreaterThanOrEqual(3)
-        expect(indicator?.offset, `${expected}: outline offset ≥ 2px`).toBeGreaterThanOrEqual(2)
-      }
+      expect(indicator?.style, `${expected}: outline style`).toBe('solid')
+      expect(indicator?.width, `${expected}: outline width ≥ 3px`).toBeGreaterThanOrEqual(3)
+      expect(indicator?.offset, `${expected}: outline offset ≥ 2px`).toBeGreaterThanOrEqual(2)
     }
   })
 
   test('pointer focus does not show the keyboard focus ring', async ({ page, gotoApp }) => {
     await gotoApp()
-    await page.getByRole('button', { name: 'Proposal' }).click()
+    // The unavailable source opens without moving focus, so focus stays on the clicked button.
+    await page
+      .getByRole('complementary', { name: 'Sources' })
+      .getByRole('button', { name: new RegExp(checklist.title) })
+      .click()
     const indicator = await focusIndicator(page)
     expect(indicator?.matchesFocusVisible).toBe(false)
   })
 
-  test('dialog traps focus, closes on Escape, and returns focus to its trigger', async ({
+  test('Enter on a margin card opens the source and moves focus to the cited passage', async ({
     page,
     gotoApp,
   }) => {
     await gotoApp()
-    const trigger = page.getByRole('button', { name: 'Submit' })
-    await trigger.focus()
+    const card = firstCard(page)
+    await card.focus()
+    await expect(card).toHaveAttribute('aria-expanded', 'false')
     await page.keyboard.press('Enter')
 
-    const dialog = page.getByRole('dialog', { name: 'Submit for review?' })
-    await expect(dialog).toBeVisible()
+    await expect(card).toHaveAttribute('aria-expanded', 'true')
+    const region = page.getByRole('region', { name: `Full text: ${quarterly.title}` })
+    await expect(region).toBeVisible()
+    const focused = await page.evaluate(() => ({
+      tag: document.activeElement?.tagName.toLowerCase(),
+      text: document.activeElement?.textContent ?? '',
+    }))
+    expect(focused.tag).toBe('mark')
+    expect(focused.text).toContain('Incomplete mandatory fields accounted for 42%')
 
-    // Cycle well past the number of focusable elements; focus must stay inside.
-    for (let i = 0; i < 6; i += 1) {
-      await page.keyboard.press('Tab')
-      await expect
-        .poll(
-          () => page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]'))),
-          { message: `Tab #${i + 1} escaped the dialog` },
-        )
-        .toBe(true)
-    }
-
-    await page.keyboard.press('Escape')
-    await expect(dialog).toBeHidden()
-    await expect(trigger).toBeFocused()
+    // The passage is inside the scrollable region and the region is not a focus trap.
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
   })
 
   test('theme menu is operable with arrow keys and applies the selection', async ({
@@ -161,7 +148,7 @@ test.describe('keyboard operability', () => {
   test('honours prefers-reduced-motion', async ({ page, gotoApp }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await gotoApp()
-    const durationMs = await page.getByRole('button', { name: 'Submit' }).evaluate((el) => {
+    const durationMs = await firstCard(page).evaluate((el) => {
       const raw = getComputedStyle(el).transitionDuration
       const value = parseFloat(raw)
       return raw.endsWith('ms') ? value : value * 1000
@@ -172,6 +159,7 @@ test.describe('keyboard operability', () => {
   test('reflows at 320px without horizontal scrolling (WCAG 1.4.10)', async ({ page, gotoApp }) => {
     await page.setViewportSize({ width: 320, height: 800 })
     await gotoApp()
+    await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
     const { scrollWidth, clientWidth } = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,

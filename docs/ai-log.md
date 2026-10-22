@@ -22,3 +22,16 @@ One line per commit: the piece, what the assistant produced, what the human chan
   claims; badges as words and certainty per claim; opens a card and lands on the passage; expands
   a panel item and finds the link; unresolved source has no link; loading; error and Retry) with
   axe on each state, and updated `App.test.tsx`. AI-generated, awaiting Miriam's review.
+- Browser tests: AI updated `e2e/a11y.spec.ts` (card focused, source open, review loading and
+  error states), `e2e/keyboard.spec.ts` (new tab order: cards then panel; Enter on a card
+  focuses the passage) and `e2e/screen-reader.spec.ts` (new page tree, card and panel states,
+  review status and alert, passage marked start to end). AI-generated, awaiting Miriam's review.
+
+## Out of scope / known gaps
+
+- Narrow screens (under the `lg` breakpoint, 1200px) stack margin under claim and the panel
+  under the text so Reflow passes; the real narrow design is a later pass (ADR 001).
+- Hover and focus highlight is in; the panel item's "Back to claim" button and skip links from
+  the research doc are not built.
+- Panel items keep document order; the research doc's "sort by risk" is not applied.
+- Edit flow, Approve and Send back: next task (ADR 002).
