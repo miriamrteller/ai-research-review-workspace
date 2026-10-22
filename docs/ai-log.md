@@ -68,6 +68,12 @@ One line per commit: the piece, what the assistant produced, what the human chan
   unavailable" on its margin card and, in the panel, a clear error with a faded placeholder and
   the quoted passages; a claim with no sources shows a "No sources" error in its margin. AI
   implemented and tested; Miriam specified.
+- Decision schema (Miriam's instruction, 2026-10-22): Miriam asked for Approve and Revise as
+  popups that leave the document read-only, with every user action recording an author and a
+  timestamp, shown in the UI. AI added `UserAction { by, at }`, the `revision-needed` status with
+  its reason, `ReviseInput`, the mock `POST /api/review-document/revise` handler, the
+  `useReviseReviewDocument` hook, the status line copy and a short schema test, and amended
+  ADR 002 with the Revise action. Miriam specified; AI implemented, awaiting her review.
 
 ## Out of scope / known gaps
 
@@ -76,4 +82,4 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Hover and focus highlight is in; the panel item's "Back to claim" button and skip links from
   the research doc are not built.
 - Panel items keep document order; the research doc's "sort by risk" is not applied.
-- Edit flow, Approve and Send back: next task (ADR 002).
+- Edit flow: next task (ADR 002). Approve and Revise are in.

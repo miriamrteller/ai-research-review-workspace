@@ -2,7 +2,7 @@
 // Data access goes through request() so timeouts, ApiError and the retry policy apply.
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { request } from '../client'
-import { ApproveInput, ReviewDocument } from './document'
+import { ApproveInput, ReviewDocument, ReviseInput } from './document'
 
 export const reviewDocumentKeys = {
   all: ['review-document'] as const,
@@ -24,6 +24,20 @@ export const useApproveReviewDocument = () => {
       request('/api/review-document/approve', {
         method: 'POST',
         body: ApproveInput.parse(input),
+        parse: ReviewDocument.parse,
+      }),
+    retry: false, // writes are never retried
+    onSuccess: (doc) => queryClient.setQueryData(reviewDocumentKeys.all, doc),
+  })
+}
+
+export const useReviseReviewDocument = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: ReviseInput) =>
+      request('/api/review-document/revise', {
+        method: 'POST',
+        body: ReviseInput.parse(input),
         parse: ReviewDocument.parse,
       }),
     retry: false, // writes are never retried

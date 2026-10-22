@@ -17,7 +17,9 @@ Attach sources to claims, not words. Edit all claims together as one block, keep
 - edited flag: when text !== originalText, the card shows 'edited, sources not re-checked'.
 - One edit block: a single Edit/Save button. Edit opens one form whose fieldset looks like one block, with a borderless, auto-growing textarea per claim, labelled 'Claim n of N' and described by its card. The focused claim gets a 10% focus tint plus a 2px primary line, with an outline in forced-colours mode. 'Discard changes' or Escape resets. No adding, deleting, splitting, merging or reordering.
 - Save stays on the page: the draft is in useState in the review screen. 'Changes not approved yet' shows beside Approve and the page warns before leaving. No undo/redo, no versions for this prototype.
-- Approve is the only write: POST /documents/:id/approve with { claims } sets the review state to approved with who and when. It is disabled while the form is open or the request is pending, asks for confirmation if any claim was edited and leaves the document read-only.
+- Approve is the only write of the claims: POST /documents/:id/approve with { claims } sets the review state to approved with who and when. It is disabled while the form is open or the request is pending, asks for confirmation and leaves the document read-only.
+- Revise (added 2026-10-22, Miriam's instruction): the reviewer can send the document back instead. POST /documents/:id/revise with { reason } sets the review state to revision-needed with who, when and the reason, and leaves the document read-only. The button opens a dialog that asks for the reason.
+- Every user action records an author and an ISO timestamp ({ by, at }), stored in the document and shown in the status line.
 - Highlighting: hovering or focusing a card highlights its whole claim.
 
 ## Alternatives considered
