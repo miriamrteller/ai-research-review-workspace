@@ -53,7 +53,7 @@ On a wide screen the sources are margin cards beside the text, showing the key i
 
 ### Uncertainty
 
-Each source shows its confidence as a badge: an icon, a colour, and a word. From research on what a reviewer needs in order to judge a claim, the scale has four measures of reliability, each with three or four values, and a fifth measure of the source itself with eight possible values. With that information marked on the page, the human-in-the-loop task stays the review.
+Each source shows its confidence as a badge: an icon, a colour, and a word. From research on what a reviewer needs in order to judge a claim, the scale has four measures of reliability, each with three or four values, and a fifth measure of the source itself with eight possible values. With that information marked on the page, the human-in-the-loop task stays the review. A "Badge key" button at the top right opens a key listing every badge with a one-line meaning, so a reviewer never has to remember the scale.
 
 ### Feedback
 
@@ -79,8 +79,6 @@ The mock API produces a clear error state, and errors are written so the reviewe
 - Encryption of data sent.
 - A custom design theme.
 - A visible record of which sources have been opened and which have not.
-- An on-screen key listing every trust and certainty badge, each of its possible values and a
-  short explanation of what it means, so a reviewer never has to remember the scale.
 
 ## Getting started
 
