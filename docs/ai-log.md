@@ -56,3 +56,6 @@ One line per commit: the piece, what the assistant produced, what the human chan
   certainty on both cards. AI implemented and updated the tests; Miriam specified.
 - README (Miriam's instruction, 2026-10-22): added "an on-screen key for every badge and value"
   to the list of things to add with more time. Miriam specified; AI wrote the line.
+- Side panel borders (Miriam's instruction, 2026-10-22): each source in the expandable list
+  is its own outlined box, coloured by its reference check like the margin cards, with space
+  between them. AI implemented; Miriam specified.

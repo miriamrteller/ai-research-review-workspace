@@ -48,19 +48,21 @@ export function SourcePanelItem({
       onBlur={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'grid gap-2 border-l-4 py-3 pl-3',
+        // One outlined box per source, like the margin cards: the border follows the
+        // reference check and turns primary while its claim is highlighted.
+        'grid gap-2 rounded-md border-2 bg-surface-container-lowest p-2',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
-        highlighted ? 'border-primary bg-primary/8' : 'border-transparent',
+        highlighted
+          ? 'border-primary bg-primary/8'
+          : {
+              verified: 'border-outline',
+              unresolved: 'border-caution',
+              retracted: 'border-error',
+            }[check],
       )}
     >
       <Accordion.Header className="m-0">
-        <Accordion.Trigger
-          className={cn(
-            'grid w-full gap-1 rounded-sm p-2 text-left hover:bg-on-surface/8',
-            check === 'unresolved' && 'border-l-2 border-caution',
-            check === 'retracted' && 'border-l-2 border-error',
-          )}
-        >
+        <Accordion.Trigger className="grid w-full gap-1 rounded-sm p-2 text-left hover:bg-on-surface/8">
           <span className="flex items-start justify-between gap-2">
             <span className="type-title-small text-on-surface">{reference.title}</span>
             <ChevronDown

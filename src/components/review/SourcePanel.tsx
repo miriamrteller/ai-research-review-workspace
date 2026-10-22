@@ -42,7 +42,7 @@ export function SourcePanel({
           const [referenceId] = value
           onOpenSourceChange(referenceId ? { referenceId, claimId: null } : null)
         }}
-        className="divide-y divide-outline-variant rounded-md bg-surface-container-low"
+        className="grid gap-3"
       >
         {references.map((reference) => (
           <SourcePanelItem
