@@ -57,7 +57,7 @@ describe('ReviewScreen · reviewing', () => {
 
     // Claim 2: a lowered grade shows why it was lowered.
     const second = within(claims[1]!)
-    expect(second.getByText('Moderate certainty')).toBeInTheDocument()
+    expect(second.getByText('Low certainty')).toBeInTheDocument()
     if (claim2.certainty.value === 'high') throw new Error('fixture: claim 2 should be lowered')
     expect(second.getByText(claim2.certainty.reasonLowered)).toBeInTheDocument()
 
@@ -70,7 +70,7 @@ describe('ReviewScreen · reviewing', () => {
     // Claim 3: two cards, weakest first; the unresolved source is visible without a click.
     const third = within(claims[2]!)
     const cards = third.getAllByRole('button')
-    for (const c of cards) expect(c).toHaveTextContent('Low certainty')
+    for (const c of cards) expect(c).toHaveTextContent('Moderate certainty')
     expect(cards).toHaveLength(2)
     expect(cards[0]).toHaveTextContent('Unresolved') // a failed reference check is the gate
     // The one lowest value in the fixtures sits beside a top value of another signal.

@@ -49,11 +49,11 @@ function expectedTree(themeLabel: string): string {
             - button /^High certainty.*${quarterly.title}.*Verified.*Supported$/
             - paragraph: Claim 1. ${claim1.text}
           - listitem:
-            - button /^Moderate certainty.*${naming.title}.*Verified.*Partial$/
+            - button /^Low certainty.*${naming.title}.*Verified.*Partial$/
             - paragraph: Claim 2. ${claim2.text}
           - listitem:
-            - button /^Low certainty.*${checklist.title}.*Unresolved.*Supported$/
-            - button /^Low certainty.*${quarterly.title}.*Verified.*Unsupported$/
+            - button /^Moderate certainty.*${checklist.title}.*Unresolved.*Supported$/
+            - button /^Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$/
             - paragraph: Claim 3. ${claim3.text}
       - complementary "Sources":
         - heading "Sources" [level=2]

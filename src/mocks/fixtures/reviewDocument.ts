@@ -47,8 +47,9 @@ export const reviewDocumentFixture = ReviewDocument.parse({
       text: claim2,
       certainty: {
         name: 'grade',
-        value: 'moderate',
-        reasonLowered: 'A recommendation from a retrospective; the effect was not measured.',
+        value: 'low',
+        reasonLowered:
+          'A recommendation from one retrospective that only partly supports the claim; the effect was not measured.',
       },
       sources: [
         {
@@ -76,9 +77,9 @@ export const reviewDocumentFixture = ReviewDocument.parse({
       text: claim3,
       certainty: {
         name: 'grade',
-        value: 'low',
+        value: 'moderate',
         reasonLowered:
-          'Checklist guidance without outcome data, and the main source could not be opened.',
+          'Checklist guidance without outcome data, and the checklist could not be opened to confirm the quote.',
       },
       sources: [
         {

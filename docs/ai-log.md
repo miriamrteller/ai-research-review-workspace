@@ -65,3 +65,6 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Fixture signal variance (Miriam's instruction, 2026-10-22): certainty is now High, Moderate
   and Low; the only lowest value left is Unsupported, on a source that is Verified. Unit,
   keyboard and screen-reader tests updated. AI implemented; Miriam specified.
+- Certainty swap (Miriam's instruction, 2026-10-22): claim 3, which has two cards, is now
+  Moderate and claim 2 is Low, with reasons rewritten to match. Tests updated. AI implemented;
+  Miriam specified.
