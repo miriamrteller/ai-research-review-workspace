@@ -84,11 +84,11 @@ test.describe('keyboard operability', () => {
       ...sourceStops,
       'Approve',
       'Revise',
-      new RegExp(`^${quarterly.title}.*Verified$`),
+      new RegExp(`^${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported`),
       /^Open original/,
-      new RegExp(`^${naming.title}.*Verified$`),
+      new RegExp(`^${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial`),
       /^Open original/,
-      new RegExp(`^${checklist.title}.*Unresolved$`),
+      new RegExp(`^${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported`),
       'Feedback',
     ]
 

@@ -110,10 +110,10 @@ describe('ReviewScreen · reviewing', () => {
     expect(within(region).getAllByText(/End of cited passage/)).toHaveLength(2)
     expect(screen.queryByText('Quoted, but not found in this text')).not.toBeInTheDocument()
 
-    // The panel also says which claims cite it and how well.
-    const citedBy = within(panel).getByRole('list', { name: 'Cited by' })
-    expect(within(citedBy).getByText('Claim 1')).toBeInTheDocument()
-    expect(within(citedBy).getByText('Claim 3')).toBeInTheDocument()
+    // The source's bar carries every badge: per citing claim its certainty, support and stance.
+    const bar = within(panel).getByRole('button', { name: new RegExp(quarterlyReview.title) })
+    expect(bar).toHaveTextContent('Claim 1High certaintySupportedSupporting')
+    expect(bar).toHaveTextContent('Claim 3Moderate certaintyUnsupportedMentioning')
   })
 
   it('expands a source in the side panel and finds its link to the original', async () => {
@@ -125,6 +125,7 @@ describe('ReviewScreen · reviewing', () => {
     const trigger = within(panel).getByRole('button', { name: new RegExp(namingRetro.title) })
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).toHaveTextContent('Verified')
+    expect(trigger).toHaveTextContent('Claim 2Low certaintyPartialSupporting')
     await user.click(trigger)
 
     expect(trigger).toHaveAttribute('aria-expanded', 'true')

@@ -80,16 +80,16 @@ function expectedTree(themeLabel: string, wide: boolean): string {
         - button "Revise"
       - complementary "Sources":
         - heading "Sources" [level=2]
-        - heading /^${quarterly.title}.*Verified$/ [level=3]:
-          - button /^${quarterly.title}.*Verified$/
+        - heading /^${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported/ [level=3]:
+          - button /^${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported/
         - paragraph:
           - link "Open original (opens in a new tab)"
-        - heading /^${naming.title}.*Verified$/ [level=3]:
-          - button /^${naming.title}.*Verified$/
+        - heading /^${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial/ [level=3]:
+          - button /^${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial/
         - paragraph:
           - link "Open original (opens in a new tab)"
-        - heading /^${checklist.title}.*Unresolved$/ [level=3]:
-          - button /^${checklist.title}.*Unresolved$/
+        - heading /^${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported/ [level=3]:
+          - button /^${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported/
         - paragraph: No link. This source could not be opened.
     - complementary "Feedback":
       - status

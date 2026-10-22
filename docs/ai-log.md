@@ -119,6 +119,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
   which covers laptops and large tablets (Miriam's choice). Opening on focus alone was not built
   (WCAG 3.2.1). Unit, keyboard and screen-reader specs cover both widths. AI implemented;
   Miriam specified.
+- Panel bar badges (Miriam's instruction, 2026-10-22): every source bar in the Sources panel
+  now carries all its badges, open or closed: the reference check, then per citing claim its
+  number, certainty, support and stance. The "Cited by" list inside the open item is gone, as
+  the bar replaces it. AI implemented; Miriam specified.
 
 ## Out of scope / known gaps
 

@@ -1,5 +1,6 @@
 // SourcePanelItem — one accordion item. Closed, it is a bar: title, type · year · venue, the
-// reference check and the source link (outside the button). Open, the bar stays as a top bar
+// reference check, then per citing claim its certainty, support and stance, and the source link
+// (outside the button). Open, the bar stays as a top bar
 // and the full text sits directly below it as a scrollable paper, with nothing wrapped around it.
 import { Accordion } from '@base-ui/react/accordion'
 import { ArrowUp, ChevronDown, ExternalLink } from 'lucide-react'
@@ -103,6 +104,8 @@ export function SourcePanelItem({
           <span className="flex flex-wrap gap-1">
             <TrustBadge signal={reference.verification} />
           </span>
+          {/* All of the source's badges live in the bar, open or closed (Miriam's instruction). */}
+          <SourceCitations referenceId={reference.id} claims={claims} />
         </Accordion.Trigger>
       </Accordion.Header>
       {/* Outside the heading, so the heading's name is the source alone (WCAG 2.4.6). */}
@@ -124,9 +127,6 @@ export function SourcePanelItem({
       </p>
 
       <Accordion.Panel>
-        <div className="px-3 pb-2">
-          <SourceCitations referenceId={reference.id} claims={claims} />
-        </div>
         {reference.availability === 'available' ? (
           <SourceFullText
             title={reference.title}
