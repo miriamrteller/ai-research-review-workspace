@@ -97,6 +97,9 @@ One line per commit: the piece, what the assistant produced, what the human chan
   reverted; cards stay aligned with their claim (Miriam chose full cards, aligned), rows are
   tighter, and claim text is one type step bigger (headline medium) so it fills each row. AI
   implemented; Miriam specified.
+- ADR 001 trial note (Miriam's instruction, 2026-10-22): status corrected to Proposed with a
+  changelog, and a short note on trialling single-line claim chips below 840px. AI drafted;
+  Miriam set the status, the changelog and the breakpoint.
 
 ## Out of scope / known gaps
 
