@@ -54,3 +54,5 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - One card per source (Miriam's instruction, 2026-10-22): the certainty badge and its reason
   moved inside each source card, no inner outlines; a claim with two sources repeats its
   certainty on both cards. AI implemented and updated the tests; Miriam specified.
+- README (Miriam's instruction, 2026-10-22): added "an on-screen key for every badge and value"
+  to the list of things to add with more time. Miriam specified; AI wrote the line.
