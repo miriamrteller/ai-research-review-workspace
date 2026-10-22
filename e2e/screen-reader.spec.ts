@@ -47,6 +47,9 @@ function expectedTree(themeLabel: string): string {
           - button "Add tag"
         - button "Cancel"
         - button "Submit"
+    - complementary "Feedback":
+      - status
+      - button "Feedback"
   `
 }
 
@@ -268,6 +271,48 @@ test.describe('screen reader experience', () => {
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(page.getByRole('main')).toHaveCount(1)
+  })
+
+  test('the feedback dialog is modal, named and described, and sending is announced', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    const aside = page.getByRole('complementary', { name: 'Feedback' })
+    const trigger = aside.getByRole('button', { name: 'Feedback' })
+    await trigger.click()
+
+    const dialog = page.getByRole('dialog', { name: 'Feedback on this workspace' })
+    await expect(dialog).toHaveAccessibleDescription(
+      'This goes to the team that builds the workspace. It does not change your review.',
+    )
+    await expect(dialog).toMatchAriaSnapshot(`
+      - dialog "Feedback on this workspace":
+        - heading "Feedback on this workspace" [level=2]
+        - paragraph: This goes to the team that builds the workspace. It does not change your review.
+        - text: How easy was this review?
+        - radiogroup "How easy was this review?":
+          - radio "Very hard"
+          - radio "Hard"
+          - radio "OK"
+          - radio "Easy"
+          - radio "Very easy"
+        - text: Topic
+        - combobox "Topic"
+        - text: What was difficult or missing?
+        - textbox "What was difficult or missing?"
+        - paragraph: Up to 1,000 characters
+        - button "Cancel"
+        - button "Send feedback"
+    `)
+    await expect(page.getByRole('main')).toHaveCount(0)
+    await expect(page.getByRole('complementary')).toHaveCount(0)
+
+    await dialog.getByRole('radio', { name: 'Easy', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Send feedback' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(aside.getByRole('status')).toHaveText('Feedback sent. Thank you.')
+    await expect(trigger).toBeFocused()
   })
 
   test('choosing a theme from the menu returns focus to the trigger (WCAG 2.4.3)', async ({

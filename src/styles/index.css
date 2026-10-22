@@ -237,6 +237,13 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Keyboard focus scrolled into view stops clear of the fixed feedback FAB (WCAG 2.4.11). */
+  @media (width >= 600px) {
+    html {
+      scroll-padding-bottom: 7rem;
+    }
+  }
+
   /* M3 focus indicator: ring on keyboard focus only, never on pointer focus */
   :focus-visible {
     outline: var(--md-sys-focus-indicator-thickness) solid var(--md-sys-focus-indicator-color);
