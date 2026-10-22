@@ -3,11 +3,9 @@ import { z } from 'zod'
 import { ClaimId, DocumentId, text } from './ids'
 import { Claim } from './claim'
 import { Reference } from './reference'
+import { UserAction } from './userAction'
 
 export const DocumentStatus = z.enum(['review', 'approved', 'revision-needed'])
-
-/** Every user action records who did it and when (ISO timestamp). */
-export const UserAction = z.strictObject({ by: text, at: z.iso.datetime() })
 
 const documentBase = {
   id: DocumentId,
@@ -58,16 +56,20 @@ export const ReviewDocument = z
     })
   })
 
-/** Approve request: only the edited wording is sent. */
+/**
+ * Approve request: the wording of every claim. `editedAt` is when the reviewer saved an edit
+ * on the page; the server records it with the reviewer as the claim's `edit`.
+ */
 export const ApproveInput = z.strictObject({
-  claims: z.array(z.strictObject({ id: ClaimId, text })).min(1),
+  claims: z
+    .array(z.strictObject({ id: ClaimId, text, editedAt: z.iso.datetime().optional() }))
+    .min(1),
 })
 
 /** Revise request: why the document is sent back. */
 export const ReviseInput = z.strictObject({ reason: text })
 
 export type DocumentStatus = z.infer<typeof DocumentStatus>
-export type UserAction = z.infer<typeof UserAction>
 export type ReviewDocument = z.infer<typeof ReviewDocument>
 export type ApproveInput = z.infer<typeof ApproveInput>
 export type ReviseInput = z.infer<typeof ReviseInput>

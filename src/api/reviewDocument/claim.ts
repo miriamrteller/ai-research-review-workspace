@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { ClaimId, ReferenceId, text } from './ids'
 import { ClaimSupport, Grade, Stance } from './signals'
 import { Evidence } from './reference'
+import { UserAction } from './userAction'
 
 /** Support and stance describe originalText; after an edit the UI shows "not re-checked". */
 export const ClaimSource = z.strictObject({
@@ -16,6 +17,7 @@ export const Claim = z.strictObject({
   id: ClaimId,
   originalText: text, // wording the sources were checked against
   text: text, // current wording; approve sends this
+  edit: UserAction.optional(), // who changed the wording and when, recorded on approve
   certainty: Grade,
   sources: z.array(ClaimSource),
 })

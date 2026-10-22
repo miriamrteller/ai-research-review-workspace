@@ -107,6 +107,9 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - README trade-off (Miriam's instruction, 2026-10-22): added that gating merges on CI slows
   setup and development in a timebox but is worth the wait in real work to keep the code clean.
   Miriam specified; AI wrote the line.
+- Edit schema (Miriam's instruction, 2026-10-22): AI moved `UserAction` to its own module, added
+  an optional `edit` (who, when) to each claim and `editedAt` to the approve request; the mock
+  records the reviewer and the save time on each edited claim. AI-generated, awaiting review.
 
 ## Out of scope / known gaps
 
