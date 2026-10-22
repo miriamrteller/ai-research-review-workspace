@@ -85,6 +85,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
   the heading. The tab-order and reading-order specs now expect "Full text unavailable" on the
   unresolved card. Earlier local runs had reused a stale preview server; runs now use a fresh
   mock build. AI-generated, awaiting Miriam's review.
+- Claims as one paragraph (Miriam's instruction, 2026-10-22): from the `lg` breakpoint the
+  claims flow inline in one paragraph on a shorter paper, and each claim's cards float into the
+  margin, stacking when they run long. The two-way highlight (tint plus underline on the
+  sentence) works by hover and focus, checked in a browser. AI implemented; Miriam specified.
 
 ## Out of scope / known gaps
 
