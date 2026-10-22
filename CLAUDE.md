@@ -4,6 +4,17 @@ Read this before writing code. It applies to Claude Code, Cursor and any other a
 Scope and decisions live in `docs/adr/001-ADR-Sources.md`, `docs/adr/002-ADR-Edits.md` and the
 README. Do not widen them, and do not re-decide them.
 
+## The two-hour timebox: AI generates, the human decides
+
+This prototype is built in a two-hour window. With that constraint, having the assistant generate
+the code is the obvious and intended choice, not a shortcut. The human's time goes where it
+counts: deciding scope and design (the ADRs), reviewing every generated change against these
+rules, and judging whether the result serves the reviewer. So:
+
+- Generate whole, working slices (schema, handler, component, test), not fragments to hand-finish.
+- Say what you generated and what you assumed, so the review and the AI log are quick.
+- Respect the cut list. Speed comes from building less, not from skipping tests or checks.
+
 ## Non-negotiables
 
 1. **Stay in scope.** One screen, one reviewer, one tab, mock API. Build only what the ADRs and
