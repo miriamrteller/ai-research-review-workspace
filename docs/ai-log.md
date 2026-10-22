@@ -26,15 +26,6 @@ One line per commit: the piece, what the assistant produced, what the human chan
   error states), `e2e/keyboard.spec.ts` (new tab order: cards then panel; Enter on a card
   focuses the passage) and `e2e/screen-reader.spec.ts` (new page tree, card and panel states,
   review status and alert, passage marked start to end). AI-generated, awaiting Miriam's review.
-
-## Out of scope / known gaps
-
-- Narrow screens (under the `lg` breakpoint, 1200px) stack margin under claim and the panel
-  under the text so Reflow passes; the real narrow design is a later pass (ADR 001).
-- Hover and focus highlight is in; the panel item's "Back to claim" button and skip links from
-  the research doc are not built.
-- Panel items keep document order; the research doc's "sort by risk" is not applied.
-- Edit flow, Approve and Send back: next task (ADR 002).
 - Shared passage fix: a screenshot showed a sentence quoted by two claims listed as "not
   found" because the second match overlapped the first. AI changed `markExcerpts` so one mark
   carries both excerpts and added the assertion to the screen test. AI-generated, awaiting
@@ -68,3 +59,16 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Certainty swap (Miriam's instruction, 2026-10-22): claim 3, which has two cards, is now
   Moderate and claim 2 is Low, with reasons rewritten to match. Tests updated. AI implemented;
   Miriam specified.
+- Side panel as accordion bars (Miriam's instruction, 2026-10-22): borders removed; each source
+  is a bar that, when open, stays as a top bar above a scrollable paper of full text with no
+  wrapper padding. Fixture full texts lengthened so the paper scrolls; the "Open original" link
+  stays in the bar and opens a new tab. AI implemented; Miriam specified.
+
+## Out of scope / known gaps
+
+- Narrow screens (under the `lg` breakpoint, 1200px) stack margin under claim and the panel
+  under the text so Reflow passes; the real narrow design is a later pass (ADR 001).
+- Hover and focus highlight is in; the panel item's "Back to claim" button and skip links from
+  the research doc are not built.
+- Panel items keep document order; the research doc's "sort by risk" is not applied.
+- Edit flow, Approve and Send back: next task (ADR 002).

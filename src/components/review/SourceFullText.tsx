@@ -24,10 +24,10 @@ export function SourceFullText({ title, fullText, excerpts, focusExcerpt }: Sour
   }, [focusExcerpt])
 
   return (
-    <div className="grid gap-3">
+    <div className="grid">
       <section
         aria-label={`Full text: ${title}`}
-        className="max-h-[60vh] overflow-y-auto rounded-sm bg-surface-container-lowest p-4 type-body-medium text-on-surface"
+        className="max-h-[max(16rem,calc(100vh-30rem))] overflow-y-auto bg-surface-container-lowest px-4 py-3 type-body-medium text-on-surface"
       >
         <p>
           {segments.map((segment, i) =>
@@ -54,7 +54,7 @@ export function SourceFullText({ title, fullText, excerpts, focusExcerpt }: Sour
         </p>
       </section>
       {missing.length > 0 ? (
-        <div className="grid gap-1 rounded-sm bg-error-container p-3 text-on-error-container">
+        <div className="grid gap-1 bg-error-container px-4 py-3 text-on-error-container">
           <p className="type-label-large">Quoted, but not found in this text</p>
           <ul className="list-disc pl-5 type-body-small">
             {missing.map((i) => (

@@ -1,5 +1,6 @@
-// SourcePanelItem — one accordion item: title, type · year · venue and trust badges in the
-// header, the source link outside the button, and the full text when expanded.
+// SourcePanelItem — one accordion item. Closed, it is a bar: title, type · year · venue, the
+// reference check and the source link (outside the button). Open, the bar stays as a top bar
+// and the full text sits directly below it as a scrollable paper, with nothing wrapped around it.
 import { Accordion } from '@base-ui/react/accordion'
 import { ChevronDown, ExternalLink } from 'lucide-react'
 import type { Claim, Reference } from '../../api/reviewDocument'
@@ -37,7 +38,6 @@ export function SourcePanelItem({
     0,
     excerpts.findIndex((e) => e.claimId === focusClaimId),
   )
-  const check = reference.verification.value
 
   return (
     <Accordion.Item
@@ -48,21 +48,14 @@ export function SourcePanelItem({
       onBlur={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        // One outlined box per source, like the margin cards: the border follows the
-        // reference check and turns primary while its claim is highlighted.
-        'grid gap-2 rounded-md border-2 bg-surface-container-lowest p-2',
+        // A bar when closed; when open the bar stays as a top bar above the paper of full text.
+        'bg-surface-container-high',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
-        highlighted
-          ? 'border-primary bg-primary/8'
-          : {
-              verified: 'border-outline',
-              unresolved: 'border-caution',
-              retracted: 'border-error',
-            }[check],
+        highlighted && 'bg-primary/8 outline-2 -outline-offset-2 outline-primary',
       )}
     >
-      <Accordion.Header className="m-0">
-        <Accordion.Trigger className="grid w-full gap-1 rounded-sm p-2 text-left hover:bg-on-surface/8">
+      <Accordion.Header className="m-0 grid gap-1 px-3 py-2">
+        <Accordion.Trigger className="grid w-full gap-1 rounded-sm text-left hover:bg-on-surface/8">
           <span className="flex items-start justify-between gap-2">
             <span className="type-title-small text-on-surface">{reference.title}</span>
             <ChevronDown
@@ -78,27 +71,30 @@ export function SourcePanelItem({
             <TrustBadge signal={reference.verification} />
           </span>
         </Accordion.Trigger>
+        <p className="type-body-small">
+          {reference.availability === 'available' ? (
+            <a
+              href={reference.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded-xs text-primary underline underline-offset-2"
+            >
+              Open original
+              <ExternalLink aria-hidden="true" className="size-3.5" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          ) : (
+            <span className="text-on-surface-variant">
+              No link. This source could not be opened.
+            </span>
+          )}
+        </p>
       </Accordion.Header>
 
-      <p className="px-2 type-body-small">
-        {reference.availability === 'available' ? (
-          <a
-            href={reference.url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-xs text-primary underline underline-offset-2"
-          >
-            Open original
-            <ExternalLink aria-hidden="true" className="size-3.5" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-        ) : (
-          <span className="text-on-surface-variant">No link. This source could not be opened.</span>
-        )}
-      </p>
-
-      <Accordion.Panel className="grid gap-3 px-2">
-        <SourceCitations referenceId={reference.id} claims={claims} />
+      <Accordion.Panel>
+        <div className="px-3 pb-2">
+          <SourceCitations referenceId={reference.id} claims={claims} />
+        </div>
         {reference.availability === 'available' ? (
           <SourceFullText
             title={reference.title}
@@ -107,7 +103,7 @@ export function SourcePanelItem({
             focusExcerpt={{ index: focusIndex, request: openRequest }}
           />
         ) : (
-          <div className="grid gap-2">
+          <div className="grid gap-2 bg-surface-container-lowest px-4 py-3">
             <p className="type-body-medium text-on-surface-variant">
               The full text is not available, so the quoted passages cannot be checked here.
             </p>
