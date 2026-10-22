@@ -28,6 +28,30 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
+  test('feedback dialog open', async ({ page, gotoApp, makeAxe }) => {
+    await gotoApp()
+    await page
+      .getByRole('complementary', { name: 'Feedback' })
+      .getByRole('button', { name: 'Feedback' })
+      .click()
+    await page.getByRole('dialog', { name: 'Feedback on this workspace' }).waitFor()
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
+  test('feedback dialog with the empty-form message', async ({ page, gotoApp, makeAxe }) => {
+    await gotoApp()
+    await page
+      .getByRole('complementary', { name: 'Feedback' })
+      .getByRole('button', { name: 'Feedback' })
+      .click()
+    const dialog = page.getByRole('dialog', { name: 'Feedback on this workspace' })
+    await dialog.getByRole('button', { name: 'Send feedback' }).click()
+    await expect(dialog.getByRole('alert')).toHaveText('Add a rating, a topic or a comment.')
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
   test('theme menu open', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
     await page.getByRole('button', { name: /^Theme:/ }).click()

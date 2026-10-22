@@ -52,6 +52,8 @@ const textPairs: Array<[foreground: string, background: string]> = [
   ['on-surface-variant', 'surface'],
   ['on-surface-variant', 'surface-variant'],
   ['on-surface-variant', 'surface-container-highest'],
+  // Dialog labels, descriptions and radio rings sit on surface-container-high.
+  ['on-surface-variant', 'surface-container-high'],
   ['on-background', 'background'],
   ['inverse-on-surface', 'inverse-surface'],
   ['on-primary-fixed', 'primary-fixed'],
@@ -74,6 +76,8 @@ const textPairs: Array<[foreground: string, background: string]> = [
   ['error', 'surface'],
   ['error', 'surface-container-low'],
   ['error', 'surface-container-highest'],
+  // The feedback dialog's inline "Add a rating, a topic or a comment" message.
+  ['error', 'surface-container-high'],
 ]
 
 const nonTextPairs: Array<[foreground: string, background: string]> = [
