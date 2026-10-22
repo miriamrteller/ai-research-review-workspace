@@ -1,19 +1,84 @@
 # AI Research Review Workspace
 
-Production-grade React + TypeScript foundation: Material Design 3 tokens, a swappable brand
-layer, headless accessible primitives, and an accessibility test pyramid that gates every change.
+A React prototype for the human-in-the-loop workflow that checks AI research claims against reliable sources.
 
-## Stack
+## Short description and target user
 
-| Concern       | Choice                                | Why                                                                                          |
-| ------------- | ------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Build         | Vite 8 · TypeScript 6 (strict)        | Fast, standard, warning-free production build                                                |
-| Styling       | Tailwind CSS 4 (CSS-first `@theme`)   | Tokens and utility mapping live together in CSS; theme swaps need no rebuild                 |
-| Primitives    | `@base-ui/react`                      | shadcn/ui's default since 2026-07; MUI-backed, monthly releases; WAI-ARIA behaviour built in |
-| Icons         | `lucide-react`                        | Tree-shakeable, consistent stroke system                                                     |
-| Unit tests    | Vitest 5 · Testing Library · jest-axe | Fast jsdom scans for structure, names, roles, keyboard behaviour                             |
-| Browser tests | Playwright · `@axe-core/playwright`   | Real layout → real contrast; keyboard, focus, reflow, reduced-motion                         |
-| Static a11y   | oxlint `jsx-a11y` plugin              | Catches violations as you type, before any test runs                                         |
+AI gives confident answers and cites sources, but those sources can be wrong, and the conclusions drawn from them can be wrong. Unless a person checks, that confidence goes untested. An AI system cannot be trusted to rate its own correctness, so a human has to take responsibility.
+
+This prototype is that check. It is a straightforward workflow for the oversight task: the key information is on the screen, and distractions are kept out of the way. The reviewer can edit the research quote, approve it, or send it back for revision.
+
+The user is a scientific researcher, qualified to understand the text and the sources, and to judge the consequences of approving, editing, or sending a claim back.
+
+## Assumptions
+
+- This prototype has no authentication or authorisation.
+- The workspace is used by one person, in one tab.
+- Everything shown here is fictitious, and nothing is encrypted.
+- Confidence markers are already approved by an earlier workflow. The reviewer has learned what they mean.
+- There is no audit trail.
+- There is no edit history.
+- There is no real backend.
+- The question is not editable. Asking for a revision starts a new flow, with new text and new sources: a new workspace.
+- Source information is provided in full as plain text, and an external link opens the original.
+
+## Intended user journey
+
+- The reviewer opens the workspace and sees the original question, the AI research, and the source material, with confidence markers visible.
+- They read the claims and the attached sources, and assess their confidence.
+- They may edit the text.
+- They approve the claim. It is marked approved and becomes read-only.
+- Or they send the whole claim back for revision, with a reason. That also makes it read-only.
+- A separate section lets them leave feedback on the AI research review workflow.
+
+## Accessibility and design choices
+
+This prototype is built ontop of my own template made with [Base UI](https://base-ui.com/), for unstyled accessible components. `src/styles/material.css` supplies the spacing, size, elevation, and other values from the [Material Design 3](https://m3.material.io/) specification, so the components start from that readable baseline.
+
+On top of that is a brand token layer, ready for tailwind. Customisation is typeface and colour. Colours go through an accessibility contrast check, and they are generated with Material's own HCT recommendation. Shape, elevation, type scale, and layout stay on the Material defaults, so a design change does not break those rules, and the brand can change on its own.
+
+Accessibility tests run in the pipeline, so each change is checked before it lands.
+
+## How the design supports human oversight
+
+### AI output
+
+The AI-generated text is clearly displayed, with the sources for each conclusion marked alongside it. This block is the centre of the screen, because it is the focus of the review. The passage is kept short, so attention holds. A note reminds the reviewer that the text is AI-generated and needs a human review.
+
+### Evidence review
+
+Every source the AI used is on the page, so the reviewer can read the precise passage and the background the claim depends on. The full document is in the workspace, with the relevant section highlighted, so the review does not mean changing screens. A link opens the original in another tab when more context, or the document at full size, is needed.
+
+On a wide screen the sources are margin cards beside the text, showing the key information. On a narrower screen they are inline chips. An expandable panel opens the source to the whole document, scrolled to the highlighted passage.
+
+### Uncertainty
+
+Each source shows its confidence as a badge: an icon, a colour, and a word. From research on what a reviewer needs in order to judge a claim, the scale has four measures of reliability, each with three or four values, and a fifth measure of the source itself with eight possible values. With that information marked on the page, the human-in-the-loop task stays the review.
+
+### Feedback
+
+A workspace in review looks different from one that has been approved and is now read-only. The edit area shows when edits are unsaved. A simple feedback dialog is there for anything the reviewer found difficult or missing.
+
+### Error recovery
+
+The mock API produces a clear error state, and errors are written so the reviewer knows what happened. Saved, versioned edits would help here; they are skipped for this prototype.
+
+## Technical and UX tradeoffs
+
+- No real API, authentication, or authorisation.
+- Branding is only a skeleton.
+- For this timebox, desktop and tablet only. On a phone, the source margin (possibly redesigned as inline chips) and the expandable panel need another design pass.
+- Accessibility comes first, so extra animation, hover effects, and tooltips are left out.
+- No app-wide client state for this single-page version. TanStack Query holds server state; interaction state stays in the component.
+
+## How to mature this prototype for enterprise
+
+- An audit trail, with saved versions and an author on each one.
+- Authentication with silent refresh, and saved progress.
+- Authorisation with roles: some read-only, some with limited access, for example revise but not approve.
+- Encryption of data sent.
+- A custom design theme.
+- A visible record of which sources have been opened and which have not.
 
 ## Getting started
 
@@ -22,224 +87,38 @@ npm install          # also installs git hooks via husky
 npm run dev          # http://localhost:5173
 ```
 
-Deep-link any theme/scheme combination: `/?theme=brand&scheme=dark`. Themes: `material` (M3 baseline), `brand` (generic placeholder).
+Deep-link a theme and colour scheme with `/?theme=brand&scheme=dark`. Themes: `material` (Material 3 baseline), `brand` (generic placeholder).
 
-In development the app talks to a **mock API** (MSW). Drive its behaviour from the URL with
-`?mock=<scenario>`: `ok` · `slow` (2 s latency, or `&delay=<ms>`) · `flaky` (fails twice, then recovers — watch the
-retry counter) · `down` (503 + Retry-After) · `notfound` · `invalid` (bad payload shape).
+In development the app talks to a mock API (MSW). Drive it from the URL with `?mock=<scenario>`:
+
+| Scenario   | Behaviour                                      |
+| ---------- | ---------------------------------------------- |
+| `ok`       | Succeeds                                       |
+| `slow`     | 2 s latency, or set `&delay=<ms>`              |
+| `flaky`    | Fails twice, then recovers (watch the retries) |
+| `down`     | 503 with `Retry-After`                         |
+| `notfound` | 404                                            |
+| `invalid`  | Payload fails schema validation                |
 
 ## Scripts
 
-| Command                | What it does                                                            |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`          | Dev server with HMR                                                     |
-| `npm run build`        | Type-check all projects, then production build to `dist/`               |
-| `npm run preview`      | Serve the production build                                              |
-| `npm run lint`         | oxlint, including every `jsx-a11y` rule as an error                     |
-| `npm run typecheck`    | `tsc -b` across app, tests and e2e projects                             |
-| `npm run format`       | Prettier, write                                                         |
-| `npm run format:check` | Prettier, verify only                                                   |
-| `npm run test`         | Vitest: unit, token contrast, theming contract                          |
-| `npm run test:watch`   | Vitest in watch mode                                                    |
-| `npm run test:e2e`     | Playwright a11y matrix + keyboard + screen-reader suites (builds first) |
-| `npm run test:a11y`    | Unit then browser accessibility suites                                  |
-| `npm run verify`       | Everything CI runs except the browser matrix                            |
+| Command                | What it does                                                                |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `npm run dev`          | Dev server with HMR                                                         |
+| `npm run build`        | Type-check all projects, then production build to `dist/`                   |
+| `npm run preview`      | Serve the production build                                                  |
+| `npm run lint`         | oxlint, with the configured `jsx-a11y` rules as errors                      |
+| `npm run typecheck`    | `tsc -b` across the app, unit-test, and e2e projects                        |
+| `npm run format`       | Prettier, write                                                             |
+| `npm run format:check` | Prettier, check only                                                        |
+| `npm run test`         | Vitest: unit tests, token contrast, and the theming contract                |
+| `npm run test:watch`   | Vitest in watch mode                                                        |
+| `npm run test:e2e`     | Playwright accessibility, keyboard, and screen-reader suites (builds first) |
+| `npm run test:a11y`    | Unit tests, then the browser accessibility suites                           |
+| `npm run verify`       | Everything CI runs, except the browser matrix                               |
 
-Running Playwright on a machine whose Chromium predates Playwright's pinned build:
-`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chromium npm run test:e2e`.
+On a machine whose Chromium is older than Playwright's pinned build:
 
-## Token architecture
-
-```
-src/styles/
-  material.css       M3 system tokens — the spec. Baseline palette + ALL structure.
-  brand.css          Generic placeholder palette, scoped to [data-theme="brand"].
-  index.css          Tailwind + @theme inline mapping + type-scale utilities + base styles.
-```
-
-**`material.css`** declares every token under its official M3 name (`--md-sys-color-primary`,
-`--md-sys-shape-corner-medium`, `--md-sys-elevation-level2`, `--md-sys-typescale-body-large-size`,
-`--md-sys-motion-easing-emphasized`, …), so it maps 1:1 to Material Theme Builder exports and any
-other M3 tooling. Light and dark values are declared once with `light-dark()`; the active scheme is
-the OS preference unless `data-color-scheme="light|dark"` is set on `<html>`.
-
-**Brand files** (`brand*.css`) may set **reference tokens only** — the 49 color roles and the two
-`--md-ref-typeface-*` families — inside their own `[data-theme]` scope. M3 draws exactly that line:
-`md.ref.*` is brand input, `md.sys.*` is system structure. Shape, elevation, type scale, motion,
-state layers and layout therefore stay identical across brands by construction, and the contract
-test rejects any brand file that tries otherwise.
-
-A real brand is **generated**: a few brand values (seed colours and typefaces) go into
-`scripts/brands/<name>.json`; `npm run brand:derive` expands them into a complete, spec-conformant
-scheme using the same HCT tonal-palette engine as Material Theme Builder. Exact
-brand hexes are then _pinned_ onto specific roles — the pin list is in the file header — and the
-contrast suite proves each pinned pair still clears WCAG AA. Edit the JSON, not the CSS.
-
-**`index.css`** maps tokens onto utilities with `@theme inline`:
-
-| Token namespace           | Utilities                                             |
-| ------------------------- | ----------------------------------------------------- |
-| `--md-sys-color-*`        | `bg-primary` `text-on-surface` `border-outline` …     |
-| `--md-sys-shape-corner-*` | `rounded-xs` `-sm` `-md` `-lg` `-xl` `-full` (4→28px) |
-| `--md-sys-elevation-*`    | `shadow-elevation-0` … `shadow-elevation-5`           |
-| `--md-sys-typescale-*`    | `type-display-large` … `type-label-small` (15 roles)  |
-| Window size classes       | `sm:` 600 · `md:` 840 · `lg:` 1200 · `xl:` 1600       |
-| `--md-sys-motion-*`       | `ease-standard` `ease-emphasized-decelerate` …        |
-
-Tailwind's default color, radius, shadow and breakpoint scales are removed. If a value is not an M3
-token, it is not available as a utility — on purpose.
-
-### Adding a brand
-
-1. Create `scripts/brands/<name>.json` with the brand's seed colors, typefaces, and any roles to pin
-   to exact hexes (copy `example.json` as a template).
-2. `npm run brand:derive -- scripts/brands/<name>.json` → writes `src/styles/brand-<name>.css`.
-3. Import it in `index.css` after the other brand files.
-4. Add `'<name>'` to `THEMES` and `THEME_LABELS` in `src/lib/theme.ts`. The Playwright matrix picks
-   it up automatically.
-5. Run `npm run test`. Every brand file is discovered automatically: the contract test rejects any
-   token that is not a color role or typeface; the contrast test rejects any role pair below
-   WCAG AA. A failing pin means that brand hex cannot be used for that role — move it to a
-   container or tint role instead, never weaken the test.
-
-## API layer
-
-Everything that is not a resource schema is built and tested now; resources plug in later.
-
-```
-src/api/
-  client.ts       request<T>(path, { parse, … }) — the only place the app calls fetch.
-                  Timeout, JSON, and every failure normalised to an ApiError.
-  errors.ts       ApiError { kind, status, retryable, retryAfterMs } — the retry verdict is
-                  decided here, once, from the failure kind and HTTP status.
-  retry.ts        Read policy: ≤3 retries, only if retryable, Retry-After honoured,
-                  else exponential backoff with full jitter. Writes are never auto-retried.
-  queryClient.ts  The policy above installed as TanStack Query defaults.
-  health.ts       The reference resource module (schema → keys → queryOptions → hooks).
-src/mocks/
-  scenario.ts     ok · slow · flaky · down · notfound · invalid — one switch, every handler reads it.
-  handlers/       MSW handlers. health.ts covers GET /api/health and POST /api/echo.
-  node.ts         The same handlers for Vitest.
-  enable.ts       Starts the worker when VITE_API_MOCK=true; dead code (and tree-shaken) otherwise.
-src/components/
-  ApiStatus.tsx   Live view of the state machine: loading → ok | retrying n/3 → error + Retry.
-  AsyncBoundary   Error boundary wired to TanStack's reset, for suspense-style screens.
-```
-
-**What is retried and what is not** — the distinction most apps get wrong:
-
-| Failure                              | Retryable | Why                                                             |
-| ------------------------------------ | --------- | --------------------------------------------------------------- |
-| Network error, timeout               | yes       | transient by nature                                             |
-| HTTP 408, 425, 429, 5xx              | yes       | server or rate-limit trouble; `Retry-After` is honoured         |
-| Other 4xx (400, 401, 403, 404, 422…) | no        | the request itself is wrong                                     |
-| Response fails schema validation     | no        | the contract is broken; the same request returns the same shape |
-| Caller cancelled (abort)             | no        | —                                                               |
-| **Any mutation (POST/PUT/DELETE)**   | **no**    | not idempotent; the UI offers an explicit Retry instead         |
-
-Every row is a test in `src/api/*.test.ts` and `src/api/health.test.tsx`, run against the mock
-server with instant retries, asserting the exact number of requests made.
-
-Handlers call `applyScenario()` from `src/mocks/applyScenario.ts` first, which implements every scenario once.
-
-Mocking is **network-level**: app code calls `fetch('/api/…')` with no mock branches. In a
-production build `VITE_API_MOCK` is unset, so MSW, the handlers and the worker script are
-absent from the bundle (verified: zero references in `dist/`).
-
-### Adding a resource
-
-Three files, copied from the `health` example:
-
-1. `src/api/<thing>.ts` — Zod schema (→ inferred type), key factory, `queryOptions`, hooks.
-   Reads use `useQuery`; writes use `useMutation` and invalidate by key.
-2. `src/mocks/handlers/<thing>.ts` — handlers + seeded data; call `applyScenario()` first so
-   the global scenarios work for it too. Register in `handlers/index.ts`.
-3. `src/api/<thing>.test.tsx` — the happy path plus whichever policy rows matter for it.
-
-If the backend provides an **OpenAPI spec**, generate the schema/types instead of hand-writing
-Zod (`openapi-typescript`); `request()` only needs a `parse` function, so nothing else changes.
-
-## Accessibility: what is verified, and where
-
-The suite is a pyramid. Each layer catches what the one below it cannot.
-
-| Layer       | Runs           | Verifies                                                                                                                                                                                                                                                                                                                                                      |
-| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Static**  | editor, commit | `jsx-a11y`: alt text, labels, roles, ARIA validity, keyboard handlers, semantic elements                                                                                                                                                                                                                                                                      |
-| **Tokens**  | `npm run test` | Every M3 role pair meets WCAG 1.4.3 (4.5:1 text) / 1.4.11 (3:1 non-text) — material and brand, light and dark; brand.css obeys the colors-only contract                                                                                                                                                                                                       |
-| **Unit**    | `npm run test` | axe (WCAG 2.0/2.1/2.2 A+AA tags) on rendered components; dialog focus trap, Escape, focus return; harness self-test proves violations are detected                                                                                                                                                                                                            |
-| **Browser** | `test:e2e`, CI | axe **with color contrast** across 12 projects (theme × scheme × compact/medium/expanded); tab order; visible focus indicator on every stop; pointer focus suppresses ring; focus trap; menu keyboard operation; `prefers-reduced-motion`; 320px reflow                                                                                                       |
-| **Reader**  | `test:e2e`, CI | The accessibility tree a screen reader walks: full-page aria snapshot in reading order; landmarks and heading outline; every control's name, role and state (toggles, combobox, menu, dialog); decorative icons hidden and alt text meaningful; live-region announcements (polite status, assertive alert); focus after dynamic changes (menu, dialog, Retry) |
-
-Severity policy: any WCAG-tagged violation fails. `best-practice` rules are reported as annotations
-and attached as JSON, not enforced.
-
-### The honest ceiling
-
-Automated checks cover roughly **16 of 50 WCAG 2.1 AA criteria** and, by Deque's own audit data,
-find about **57% of issues** on typical pages. The screen-reader layer (`e2e/screen-reader.spec.ts`)
-pushes past that: it asserts what assistive technology is given rather than what the DOM contains,
-so most of what a manual screen-reader pass checks is now a failing test instead of a review note.
-This suite therefore guarantees that nothing _automatable_ regresses. It does not certify
-conformance.
-
-**What the screen-reader layer automates** (formerly manual):
-
-| Manual check                                 | Now asserted by                                                                            |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| "Read the page top to bottom; does it flow?" | `toMatchAriaSnapshot` of the whole page: roles, names, states, in reading order            |
-| Landmarks and heading outline                | exactly one `banner`, one `main`, one `h1`; heading levels never skip                      |
-| Every control has a name, role and state     | `getByRole` + `toHaveAccessibleName` / `aria-pressed` / `aria-expanded` / `aria-checked` … |
-| Icon-only buttons say what they do           | "Remove Internal", not "button"                                                            |
-| Decorative icons are silent                  | every `<svg>` is `aria-hidden` or named                                                    |
-| Alt text is meaningful, not a filename       | `alt` is not empty-by-accident, a filename, "image", or "picture of …"                     |
-| Loading / result is announced                | the **same** `role=status` element changes from "Checking API…" to "API ok" (`aria-busy`)  |
-| Errors interrupt                             | `role=alert` with the message and a named Retry                                            |
-| Focus after dynamic changes                  | menu choice → trigger; dialog close → trigger; Retry → the status chip, never `<body>`     |
-| Modal really is modal                        | while a dialog is open, `main` and `banner` are gone from the tree                         |
-
-**What remains manual**, and should be part of every review:
-
-- Listening to a real screen reader (NVDA, JAWS, VoiceOver, TalkBack): verbosity, pronunciation,
-  how a specific reader phrases a role, and reader-specific quirks. The tree is asserted; the
-  speech is not. (Guidepup can script real readers, but only on macOS/Windows runners and with
-  noticeable flakiness, so it is deliberately not part of the required CI checks.)
-- Whether names and descriptions are _good_: "Remove Internal" is verified to exist, not to be
-  the clearest possible wording. Same for alt text beyond the obvious anti-patterns.
-- Cognitive load, plain-language quality, and whether error recovery makes sense to a person.
-- Zoom to 400% with real content, and browser/OS high-contrast modes.
-- Any screen or component not yet rendered by `App`: the snapshot covers what the app shows today,
-  so extend `expectedTree` in `e2e/screen-reader.spec.ts` when the page gains content.
-
-## Quality gates
-
-```
- edit ──▶ pre-commit ──▶ pre-push ──▶ CI (pull request) ──▶ ruleset on main
-          lint-staged     vitest        quality · unit        requires all four
-          oxlint+prettier (unit+tokens) build · e2e           checks + a PR
-          tsc -b
-```
-
-Docs-only pull requests (Markdown anywhere, or anything under `docs/`) run `quality` only;
-`unit`, `build` and `e2e` are skipped, which the ruleset counts as passing. Any other file,
-pushes to `main` and merge-queue runs get the full suite.
-
-Git hooks are a fast local signal and can be bypassed with `--no-verify`. The branch ruleset
-requiring the four CI checks is the enforcement point: nothing merges to `main` without them.
-
-## Project layout
-
-```
-src/
-  api/             fetch client, ApiError, retry policy, QueryClient, resource modules
-  mocks/           MSW scenarios and handlers (dev, Vitest, Playwright)
-  components/      Button, Chip (filter/input/assist), TextField, ConfirmDialog, ThemeControls, ApiStatus, AsyncBoundary
-  lib/             cn(), theme helpers, describeError()
-  styles/          material.css · brand.css · index.css · parse-tokens.ts (+ token tests)
-  test/            Vitest setup, axe config, shared WCAG tag list
-e2e/               Playwright fixtures, a11y.spec.ts, keyboard.spec.ts, screen-reader.spec.ts
-.github/          CI workflow, PR template, importable main-branch ruleset
-docs/             Architecture example
-docs/adr/          Architecture decision records (copy 0000-template.md)
-.github/workflows/ CI
+```bash
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chromium npm run test:e2e
 ```
