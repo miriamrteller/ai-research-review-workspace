@@ -1,6 +1,6 @@
 // BadgeKey — the key (legend) to every trust and certainty badge. A small button opens a
-// popover with one table per signal: the badge as it appears on screen and a one-line
-// meaning. Click or Enter opens it (hover is an extra); Escape closes it and focus returns.
+// popover with one striped table: a row group per signal, each badge as it appears on
+// screen beside a one-line meaning. Click or Enter opens it (hover is an extra); Escape closes it and focus returns.
 // Values come from the Zod enums, words and meanings from labels.ts: nothing is restated.
 import { Popover } from '@base-ui/react/popover'
 import { KeyRound } from 'lucide-react'
@@ -27,7 +27,7 @@ const gradeValues = [gradeHigh.shape.value.value, ...gradeLowered.shape.value.op
 const groups: KeyGroup[] = [
   {
     title: 'Reference check',
-    question: 'Does the source exist and is it current?',
+    question: 'Is this a real, current source?',
     rows: ReferenceCheck.shape.value.options.map((value) => ({
       badge: { name: 'reference-check', value },
       word: referenceCheckLabel[value],
@@ -36,7 +36,7 @@ const groups: KeyGroup[] = [
   },
   {
     title: 'Claim support',
-    question: 'Does the source say what the claim says?',
+    question: 'Does the cited passage say what the claim says?',
     rows: ClaimSupport.shape.value.options.map((value) => ({
       badge: { name: 'claim-support', value },
       word: claimSupportLabel[value],
@@ -45,7 +45,7 @@ const groups: KeyGroup[] = [
   },
   {
     title: 'Stance',
-    question: 'Does the source agree or disagree?',
+    question: 'Does the source agree with the claim?',
     rows: Stance.shape.value.options.map((value) => ({
       badge: { name: 'stance', value },
       word: stanceLabel[value],
@@ -54,7 +54,7 @@ const groups: KeyGroup[] = [
   },
   {
     title: 'Certainty (GRADE)',
-    question: 'How sure can the reviewer be of the whole claim?',
+    question: 'How strong is the evidence behind this claim?',
     rows: gradeValues.map((value) => ({
       badge: { name: 'grade', value },
       word: gradeLabel[value],
@@ -74,33 +74,48 @@ export function BadgeKey() {
         <Popover.Positioner side="bottom" align="end" sideOffset={8} className="z-10">
           <Popover.Popup
             className={
-              'w-[min(92vw,44rem)] rounded-xl bg-surface-container-high p-5 text-on-surface ' +
-              'shadow-elevation-3 outline-none'
+              'w-[min(92vw,36rem)] rounded-xl ' +
+              'bg-surface-container-lowest p-5 text-on-surface shadow-elevation-3 outline-none'
             }
           >
             <Popover.Title className="type-title-medium">Badge key</Popover.Title>
             <Popover.Description className="type-body-small mt-1 text-on-surface-variant">
-              Every badge on this screen, what it means, and its colour from top to lowest.
+              Every badge on this screen and what it means, from top value to lowest.
             </Popover.Description>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <table className="mt-4 w-full border-collapse overflow-hidden rounded-md type-body-small">
+              <thead>
+                <tr className="bg-surface-container-highest text-left">
+                  <th scope="col" className="w-44 px-3 py-2 type-label-medium">
+                    Badge
+                  </th>
+                  <th scope="col" className="px-3 py-2 type-label-medium">
+                    Meaning
+                  </th>
+                </tr>
+              </thead>
               {groups.map((group) => (
-                <table key={group.title} className="w-full border-collapse">
-                  <caption className="mb-1.5 text-left type-label-medium text-on-surface-variant">
-                    <span className="text-on-surface">{group.title}.</span> {group.question}
-                  </caption>
-                  <tbody>
-                    {group.rows.map((row) => (
-                      <tr key={row.word} className="align-top">
-                        <th scope="row" className="py-0.5 pr-3 text-left font-normal">
-                          <TrustBadge signal={row.badge} />
-                        </th>
-                        <td className="py-0.5 type-body-small">{row.meaning}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <tbody key={group.title}>
+                  <tr className="border-t border-outline-variant bg-surface-container-high">
+                    <th
+                      scope="rowgroup"
+                      colSpan={2}
+                      className="px-3 pt-3 pb-1.5 text-left font-normal"
+                    >
+                      <span className="type-label-large">{group.title}</span>{' '}
+                      <span className="text-on-surface-variant">{group.question}</span>
+                    </th>
+                  </tr>
+                  {group.rows.map((row) => (
+                    <tr key={row.word} className="even:bg-surface-container">
+                      <th scope="row" className="px-3 py-1.5 text-left align-top font-normal">
+                        <TrustBadge signal={row.badge} />
+                      </th>
+                      <td className="px-3 py-1.5 align-top">{row.meaning}</td>
+                    </tr>
+                  ))}
+                </tbody>
               ))}
-            </div>
+            </table>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

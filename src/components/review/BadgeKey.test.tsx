@@ -23,19 +23,26 @@ describe('BadgeKey', () => {
     await user.click(screen.getByRole('button', { name: 'Badge key' }))
     const key = await screen.findByRole('dialog', { name: 'Badge key' })
 
-    const tables = within(key).getAllByRole('table')
-    expect(tables.map((t) => t.querySelector('caption')?.textContent)).toEqual([
-      'Reference check. Does the source exist and is it current?',
-      'Claim support. Does the source say what the claim says?',
-      'Stance. Does the source agree or disagree?',
-      'Certainty (GRADE). How sure can the reviewer be of the whole claim?',
-    ])
+    const table = within(key).getByRole('table')
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Badge', 'Meaning'])
+    const groupNames = [
+      'Reference check Is this a real, current source?',
+      'Claim support Does the cited passage say what the claim says?',
+      'Stance Does the source agree with the claim?',
+      'Certainty (GRADE) How strong is the evidence behind this claim?',
+    ]
+    for (const name of groupNames)
+      expect(within(table).getByRole('rowheader', { name })).toBeVisible()
     for (const word of everyWord) {
       const row = within(key).getByRole('rowheader', { name: word }).closest('tr')
       expect(row, word).not.toBeNull()
       expect(within(row!).getByRole('cell').textContent).toMatch(/\S+\.$/)
     }
-    expect(within(key).getAllByRole('rowheader')).toHaveLength(everyWord.length)
+    expect(within(key).getAllByRole('rowheader')).toHaveLength(everyWord.length + groupNames.length)
   })
 
   it('closes with Escape and puts focus back on the button', async () => {
