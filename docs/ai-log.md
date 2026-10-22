@@ -104,6 +104,9 @@ One line per commit: the piece, what the assistant produced, what the human chan
   why are read out. Journey tests by role with axe on the dialogs and both read-only states;
   browser suites gain the buttons in the tree and tab order, the dialogs and decided states in
   the axe matrix. Miriam specified; AI implemented, awaiting her review.
+- README trade-off (Miriam's instruction, 2026-10-22): added that gating merges on CI slows
+  setup and development in a timebox but is worth the wait in real work to keep the code clean.
+  Miriam specified; AI wrote the line.
 
 ## Out of scope / known gaps
 
