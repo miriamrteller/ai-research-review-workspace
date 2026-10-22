@@ -1,7 +1,9 @@
 // ClaimText — one AI claim as the reviewer reads it. Highlights when a linked card or
-// panel item is hovered or focused, and lights its own cards when hovered.
+// panel item is hovered or focused, and lights its own cards when hovered. An edited claim
+// says who edited it and when.
 import type { Claim } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
+import { ActionByline } from './ActionByline'
 
 export type ClaimTextProps = {
   claim: Claim
@@ -26,6 +28,12 @@ export function ClaimText({ claim, number, highlighted, onHighlight }: ClaimText
     >
       <span className="sr-only">Claim {number}. </span>
       {claim.text}
+      {claim.edit ? (
+        <span className="mt-1 block type-label-large text-on-surface-variant">
+          {' '}
+          Edited <ActionByline action={claim.edit} />
+        </span>
+      ) : null}
     </p>
   )
 }

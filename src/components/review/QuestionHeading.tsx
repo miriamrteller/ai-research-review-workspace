@@ -4,24 +4,14 @@
 // on them after a retry or a decision. The quotation marks are visual only, so the
 // heading's name stays the question.
 import type { Ref } from 'react'
-import type { ReviewDocument, UserAction } from '../../api/reviewDocument'
+import type { ReviewDocument } from '../../api/reviewDocument'
+import { ActionByline } from './ActionByline'
 
 export type QuestionHeadingProps = {
   document: ReviewDocument
   ref?: Ref<HTMLHeadingElement>
   /** The status line, focused after Approve or Revise so the outcome is read out. */
   statusRef?: Ref<HTMLParagraphElement>
-}
-
-const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-
-/** "by Reviewer on 22 Oct 2026, 18:30", with the machine-readable timestamp on the date. */
-function ActionByline({ action }: { action: UserAction }) {
-  return (
-    <>
-      by {action.by} on <time dateTime={action.at}>{dateTime.format(new Date(action.at))}</time>
-    </>
-  )
 }
 
 export function QuestionHeading({ document, ref, statusRef }: QuestionHeadingProps) {

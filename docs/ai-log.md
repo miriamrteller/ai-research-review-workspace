@@ -110,6 +110,12 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Edit schema (Miriam's instruction, 2026-10-22): AI moved `UserAction` to its own module, added
   an optional `edit` (who, when) to each claim and `editedAt` to the approve request; the mock
   records the reviewer and the save time on each edited claim. AI-generated, awaiting review.
+- Edit flow UI (Miriam's instruction, 2026-10-22): Miriam specified Edit in the claim box's top
+  right and three distinct looks: unedited, editing (Approve disabled with an unsaved note) and
+  edited (disclaimer that sources are not re-checked, the author's responsibility). AI built
+  `ClaimEditBar`, `ClaimField` (auto-grow, "Claim n of N"), `EditedDisclaimer`, the
+  `useClaimDraft` draft (Save on the page, Discard/Escape, beforeunload) and the per-claim
+  "Edited by … on …" line, and chose the copy and the tertiary tone. Awaiting review.
 
 ## Out of scope / known gaps
 
