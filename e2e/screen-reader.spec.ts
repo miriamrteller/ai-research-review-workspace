@@ -25,7 +25,7 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
 /**
  * The tree a screen reader walks on the page at rest, in reading order: question, caveat,
  * then per claim its margin cards (weakest first, each naming the claim's certainty, the
- * source and its badges) and the claim text; then
+ * source and its badges) and the claim text, the Approve and Revise buttons; then
  * the Sources panel with one heading + button per source and a link where there is one.
  */
 function expectedTree(themeLabel: string): string {
@@ -55,6 +55,8 @@ function expectedTree(themeLabel: string): string {
             - button /^Moderate certainty.*${checklist.title}.*Unresolved.*Supported.*Full text unavailable$/
             - button /^Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$/
             - paragraph: Claim 3. ${claim3.text}
+        - button "Approve"
+        - button "Revise"
       - complementary "Sources":
         - heading "Sources" [level=2]
         - heading /^${quarterly.title}.*Verified$/ [level=3]:
@@ -372,6 +374,56 @@ test.describe('screen reader experience', () => {
     await expect(dialog).toBeHidden()
     await expect(aside.getByRole('status')).toHaveText('Feedback sent. Thank you.')
     await expect(trigger).toBeFocused()
+  })
+
+  test('approving confirms in a dialog, then the status line takes focus and reads who and when (WCAG 2.4.3, 4.1.2)', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    await waitForDocument(page)
+    const approve = page.getByRole('main').getByRole('button', { name: 'Approve' })
+    await approve.focus()
+    await page.keyboard.press('Enter')
+
+    const dialog = page.getByRole('dialog', { name: 'Approve this review?' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toHaveAccessibleDescription(/read-only/)
+    await dialog.getByRole('button', { name: 'Approve' }).focus()
+    await page.keyboard.press('Enter')
+
+    await expect(dialog).toBeHidden()
+    const status = page.getByRole('main').getByText(/^Approved by Reviewer \(fictional\) on/)
+    await expect(status).toBeVisible()
+    await expect(status.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}T/)
+    expect(await focusedDescription(page)).toMatch(/^p "Approved by/)
+    await expect(page.getByRole('main').getByRole('button', { name: 'Approve' })).toHaveCount(0)
+  })
+
+  test('sending back asks for a reason, refuses an empty one, then reads who, when and why (WCAG 3.3.1, 4.1.3)', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    await waitForDocument(page)
+    await page.getByRole('main').getByRole('button', { name: 'Revise' }).click()
+
+    const dialog = page.getByRole('dialog', { name: 'Send this review back for revision?' })
+    const reason = dialog.getByRole('textbox', { name: 'Reason for revision' })
+    await expect(reason).toBeFocused()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Enter') // Send back with nothing typed
+    await expect(reason).toHaveAttribute('aria-invalid', 'true')
+    await expect(reason).toHaveAccessibleDescription(/Enter a reason/)
+
+    await reason.fill('Claim 2 overstates what the retrospective found.')
+    await dialog.getByRole('button', { name: 'Send back' }).click()
+
+    await expect(dialog).toBeHidden()
+    const status = page.getByRole('main').getByText(/^Revision needed\. Sent back by/)
+    await expect(status).toContainText('Claim 2 overstates what the retrospective found.')
+    expect(await focusedDescription(page)).toMatch(/^p "Revision needed/)
   })
 
   test('choosing a theme from the menu returns focus to the trigger (WCAG 2.4.3)', async ({

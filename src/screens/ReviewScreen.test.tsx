@@ -193,6 +193,89 @@ describe('ReviewScreen · reviewing', () => {
   })
 })
 
+describe('ReviewScreen · deciding', () => {
+  beforeEach(() => resetReviewDocument())
+
+  const decide = (name: 'Approve' | 'Revise') =>
+    within(screen.getByRole('article')).getByRole('button', { name })
+
+  it('approves after confirming, then sees who approved and when, and the page is read-only', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(decide('Approve'))
+    const dialog = await screen.findByRole('dialog', { name: 'Approve this review?' })
+    expect(dialog).toHaveAccessibleDescription(/read-only/)
+    expect(await axe(document.body)).toHaveNoViolations()
+
+    // Cancel changes nothing.
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText('In review')).toBeInTheDocument()
+
+    await user.click(decide('Approve'))
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Approve' }),
+    )
+
+    const status = await screen.findByText(/^Approved by Reviewer \(fictional\) on$/)
+    expect(status).toHaveFocus() // the outcome is read out, focus is not dropped
+    expect(within(status).getByText(/\d/).tagName).toBe('TIME')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Revise' })).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('sends the review back with a reason, then sees who asked, when and why', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(decide('Revise'))
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Send this review back for revision?',
+    })
+    const reason = within(dialog).getByRole('textbox', { name: 'Reason for revision' })
+    expect(reason).toHaveFocus()
+
+    // An empty reason is refused and explained.
+    await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
+    expect(reason).toBeInvalid()
+    expect(reason).toHaveAccessibleDescription(/Enter a reason/)
+    expect(await axe(document.body)).toHaveNoViolations()
+
+    await user.type(reason, 'Claim 2 overstates what the retrospective found.')
+    await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
+
+    const status = await screen.findByText(/^Revision needed\. Sent back by Reviewer/)
+    expect(status).toHaveFocus()
+    expect(status).toHaveTextContent('Claim 2 overstates what the retrospective found.')
+    expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('sees the error when approving fails, and the same button tries again', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    await user.click(decide('Approve'))
+    const dialog = await screen.findByRole('dialog')
+
+    setScenario('down')
+    await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
+    const alert = await within(dialog).findByRole('alert')
+    expect(alert).toHaveTextContent('HTTP 503')
+    expect(alert).toHaveTextContent('Nothing has changed')
+    expect(screen.getByText('In review')).toBeInTheDocument()
+
+    setScenario('ok')
+    await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
+    expect(await screen.findByText(/^Approved by/)).toHaveFocus()
+  })
+})
+
 describe('ReviewScreen · loading and errors', () => {
   beforeEach(() => resetReviewDocument())
 

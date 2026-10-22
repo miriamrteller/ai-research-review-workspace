@@ -56,6 +56,50 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
+  test('approve confirmation open', async ({ page, gotoApp, makeAxe }) => {
+    await gotoApp()
+    await page.getByRole('main').getByRole('button', { name: 'Approve' }).click()
+    await page.getByRole('dialog', { name: 'Approve this review?' }).waitFor()
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
+  test('revise dialog open with the empty-reason error', async ({ page, gotoApp, makeAxe }) => {
+    await gotoApp()
+    await page.getByRole('main').getByRole('button', { name: 'Revise' }).click()
+    const dialog = page.getByRole('dialog', { name: /back for revision/ })
+    await dialog.getByRole('button', { name: 'Send back' }).click()
+    await dialog.getByRole('alert').waitFor()
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
+  test('approved, read-only', async ({ page, gotoApp, makeAxe }) => {
+    await gotoApp()
+    await page.getByRole('main').getByRole('button', { name: 'Approve' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
+    await page
+      .getByRole('main')
+      .getByText(/^Approved by Reviewer/)
+      .waitFor()
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
+  test('revision needed, read-only', async ({ page, gotoApp, makeAxe }) => {
+    await gotoApp()
+    await page.getByRole('main').getByRole('button', { name: 'Revise' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('textbox', { name: 'Reason for revision' }).fill('Claim 2 overstates.')
+    await dialog.getByRole('button', { name: 'Send back' }).click()
+    await page
+      .getByRole('main')
+      .getByText(/^Revision needed\. Sent back by/)
+      .waitFor()
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
   test('theme menu open', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
     await page.getByRole('button', { name: /^Theme:/ }).click()

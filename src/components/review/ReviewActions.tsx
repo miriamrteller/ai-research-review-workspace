@@ -1,0 +1,182 @@
+// ReviewActions — the reviewer's decision: Approve (a confirmation) or Revise (asks for a
+// reason). Each opens a Base UI dialog; the dialog stays open while the request runs and
+// shows the error, with the same button as the retry, so focus is never lost. Once the
+// document is decided the buttons go away and focus lands on the status line.
+import { Dialog } from '@base-ui/react/dialog'
+import { CircleAlert, LoaderCircle } from 'lucide-react'
+import { useId, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { describeError } from '../../lib/describeError'
+import { Button } from '../Button'
+import { buttonClass } from '../button-styles'
+import { TextAreaField } from '../TextField'
+
+export type ReviewActionsProps = {
+  /** Which request is running, if any. Only one can run at a time. */
+  pending: 'approve' | 'revise' | null
+  /** The last failed request, cleared when a new one starts. */
+  error: unknown
+  /** Where focus goes when a dialog closes after a decision: the status line. */
+  finalFocus: RefObject<HTMLElement | null>
+  onApprove: () => void
+  onRevise: (reason: string) => void
+}
+
+const popupClass =
+  'fixed top-1/2 left-1/2 grid w-[min(90vw,28rem)] -translate-x-1/2 -translate-y-1/2 gap-4 ' +
+  'rounded-xl bg-surface-container-high p-6 text-on-surface shadow-elevation-3 outline-none'
+
+/** The request's progress or failure, inside the dialog, in one live region each. */
+function RequestState({
+  pending,
+  error,
+  label,
+}: {
+  pending: boolean
+  error: unknown
+  label: string
+}) {
+  if (pending)
+    return (
+      <output
+        aria-busy="true"
+        className="flex items-center gap-2 type-body-medium text-on-surface-variant"
+      >
+        <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+        {label}
+      </output>
+    )
+  if (error)
+    return (
+      <p
+        role="alert"
+        className="flex gap-2 rounded-md bg-error-container p-3 type-body-medium text-on-error-container"
+      >
+        <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <span>{describeError(error)} Nothing has changed. Try again.</span>
+      </p>
+    )
+  return null
+}
+
+type DecisionDialogProps = {
+  trigger: string
+  triggerVariant: 'filled' | 'outlined'
+  title: string
+  description: string
+  finalFocus: RefObject<HTMLElement | null>
+  children: ReactNode
+}
+
+/** One modal per decision. Base UI gives the focus trap, Escape and title/description wiring. */
+function DecisionDialog({
+  trigger,
+  triggerVariant,
+  title,
+  description,
+  finalFocus,
+  children,
+}: DecisionDialogProps) {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger className={buttonClass(triggerVariant)}>{trigger}</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 bg-scrim/32" />
+        <Dialog.Popup className={popupClass} finalFocus={finalFocus}>
+          <Dialog.Title className="type-headline-small">{title}</Dialog.Title>
+          <Dialog.Description className="type-body-medium text-on-surface-variant">
+            {description}
+          </Dialog.Description>
+          {children}
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+
+export function ReviewActions({
+  pending,
+  error,
+  finalFocus,
+  onApprove,
+  onRevise,
+}: ReviewActionsProps) {
+  const reasonId = useId()
+  const [reason, setReason] = useState('')
+  const [reasonMissing, setReasonMissing] = useState(false)
+
+  const submitRevise = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const trimmed = reason.trim()
+    if (!trimmed) {
+      setReasonMissing(true)
+      return
+    }
+    setReasonMissing(false)
+    onRevise(trimmed)
+  }
+
+  return (
+    <div className="flex flex-wrap gap-3 px-4 sm:px-6 lg:px-0">
+      <DecisionDialog
+        trigger="Approve"
+        triggerVariant="filled"
+        title="Approve this review?"
+        description="The claims are published as they are shown. The document becomes read-only, with your name and the time recorded."
+        finalFocus={finalFocus}
+      >
+        <RequestState
+          pending={pending === 'approve'}
+          error={pending ? null : error}
+          label="Approving…"
+        />
+        <div className="flex justify-end gap-2">
+          <Dialog.Close className={buttonClass('text')} disabled={pending !== null}>
+            Cancel
+          </Dialog.Close>
+          <Button onClick={onApprove} disabled={pending !== null}>
+            Approve
+          </Button>
+        </div>
+      </DecisionDialog>
+
+      <DecisionDialog
+        trigger="Revise"
+        triggerVariant="outlined"
+        title="Send this review back for revision?"
+        description="Say what needs to change. The document becomes read-only until it is revised, with your name, the time and the reason recorded."
+        finalFocus={finalFocus}
+      >
+        <form onSubmit={submitRevise} noValidate className="grid gap-4">
+          <TextAreaField
+            id={reasonId}
+            label="Reason for revision"
+            rows={4}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            aria-invalid={reasonMissing || undefined}
+            aria-describedby={reasonMissing ? `${reasonId}-error` : undefined}
+            disabled={pending !== null}
+          />
+          {reasonMissing && (
+            <p id={`${reasonId}-error`} role="alert" className="type-body-small text-error">
+              Enter a reason so the author knows what to change.
+            </p>
+          )}
+          <RequestState
+            pending={pending === 'revise'}
+            error={pending ? null : error}
+            label="Sending back…"
+          />
+          <div className="flex justify-end gap-2">
+            <Dialog.Close className={buttonClass('text')} disabled={pending !== null}>
+              Cancel
+            </Dialog.Close>
+            <Button type="submit" disabled={pending !== null}>
+              Send back
+            </Button>
+          </div>
+        </form>
+      </DecisionDialog>
+    </div>
+  )
+}

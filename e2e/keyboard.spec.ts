@@ -60,7 +60,7 @@ test.describe('keyboard operability', () => {
     await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
 
     // Cards go claim by claim (weakest first inside a claim, each naming the claim's certainty
-    // first), then the panel: each source's
+    // first), then the decision buttons, then the panel: each source's
     // header button followed by its link when it has one.
     const expectedOrder: Array<string | RegExp> = [
       `Theme: ${THEME_LABELS[theme]}`,
@@ -71,6 +71,8 @@ test.describe('keyboard operability', () => {
         `Moderate certainty.*${checklist.title}.*Unresolved.*Supported.*Full text unavailable$`,
       ),
       new RegExp(`Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$`),
+      'Approve',
+      'Revise',
       new RegExp(`^${quarterly.title}.*Verified$`),
       /^Open original/,
       new RegExp(`^${naming.title}.*Verified$`),
