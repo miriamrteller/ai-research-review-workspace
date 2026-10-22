@@ -1,0 +1,177 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { reviewDocumentFixture } from '../mocks/fixtures/reviewDocument'
+import { resetReviewDocument } from '../mocks/handlers/reviewDocument'
+import { setScenario, setSlowMs } from '../mocks/scenario'
+import { axe } from '../test/axe'
+import { renderWithProviders } from '../test/render'
+import { ReviewScreen } from './ReviewScreen'
+
+/**
+ * The reviewer's journey through the screen (README, "Intended user journey"), in the
+ * review state. Everything is found by role and accessible name, the way a screen reader
+ * user would find it. Data comes from the fixture through the mock API; nothing is restated.
+ */
+
+const doc = reviewDocumentFixture
+const [claim1, claim2, claim3] = doc.claims
+const [quarterlyReview, namingRetro, readinessChecklist] = doc.references
+if (!claim1 || !claim2 || !claim3 || !quarterlyReview || !namingRetro || !readinessChecklist)
+  throw new Error('fixture shape changed')
+if (quarterlyReview.availability !== 'available' || namingRetro.availability !== 'available')
+  throw new Error('fixture availability changed')
+
+const loaded = () => screen.findByRole('heading', { level: 2, name: doc.question })
+
+/** The margin card for a source inside the n-th claim (a source shared by two claims has two cards). */
+const cardIn = (claimIndex: number, title: string) => {
+  const rows = within(screen.getByRole('list', { name: 'AI claims' })).getAllByRole('listitem')
+  return within(rows[claimIndex]!).getByRole('button', { name: new RegExp(title) })
+}
+
+describe('ReviewScreen · reviewing', () => {
+  beforeEach(() => resetReviewDocument())
+
+  it('sees the question as the title, the AI caveat and every claim', async () => {
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    expect(screen.getByText('In review')).toBeInTheDocument()
+    expect(screen.getByRole('note')).toHaveTextContent('AI-generated answer, needs human review.')
+    expect(screen.getByRole('note')).toHaveTextContent(doc.caveat)
+
+    const claims = within(screen.getByRole('list', { name: 'AI claims' })).getAllByRole('listitem')
+    expect(claims).toHaveLength(doc.claims.length)
+    for (const claim of doc.claims) expect(screen.getByText(claim.text)).toBeInTheDocument()
+  })
+
+  it('sees a margin card per source with its trust badges as words, and certainty once per claim', async () => {
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    const claims = within(screen.getByRole('list', { name: 'AI claims' })).getAllByRole('listitem')
+
+    // Claim 1: one verified, supported source; moderate certainty with its reason.
+    const first = within(claims[0]!)
+    expect(first.getByText('Moderate certainty')).toBeInTheDocument()
+    expect(
+      first.getByText(claim1.certainty.value === 'high' ? '' : claim1.certainty.reasonLowered),
+    ).toBeInTheDocument()
+    const card = first.getByRole('button', { name: new RegExp(quarterlyReview.title) })
+    expect(card).toHaveTextContent('Internal review · 2026')
+    expect(card).toHaveTextContent('Verified')
+    expect(card).toHaveTextContent('Supported')
+    expect(card).toHaveAttribute('aria-expanded', 'false')
+
+    // Claim 3: two cards, weakest first; the unresolved source is visible without a click.
+    const third = within(claims[2]!)
+    expect(third.getByText('Very low certainty')).toBeInTheDocument()
+    const cards = third.getAllByRole('button')
+    expect(cards).toHaveLength(2)
+    expect(cards[0]).toHaveTextContent('Unresolved') // a failed reference check is the gate
+    expect(cards[1]).toHaveTextContent('Unsupported')
+  })
+
+  it('opens a source from its margin card and lands on the highlighted passage', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    const card = cardIn(0, quarterlyReview.title)
+    await user.click(card)
+
+    expect(card).toHaveAttribute('aria-expanded', 'true')
+    const panel = screen.getByRole('complementary', { name: 'Sources' })
+    const region = within(panel).getByRole('region', {
+      name: `Full text: ${quarterlyReview.title}`,
+    })
+    const excerpt = claim1.sources[0]!.evidence[0]!.excerpt
+    const mark = within(region).getByText(excerpt, { exact: false })
+    expect(mark.tagName).toBe('MARK')
+    expect(mark).toHaveFocus()
+    expect(mark).toHaveTextContent('Start of cited passage.')
+
+    // The panel also says which claims cite it and how well.
+    const citedBy = within(panel).getByRole('list', { name: 'Cited by' })
+    expect(within(citedBy).getByText('Claim 1')).toBeInTheDocument()
+    expect(within(citedBy).getByText('Claim 3')).toBeInTheDocument()
+  })
+
+  it('expands a source in the side panel and finds its link to the original', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    const panel = screen.getByRole('complementary', { name: 'Sources' })
+
+    const trigger = within(panel).getByRole('button', { name: new RegExp(namingRetro.title) })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(trigger).toHaveTextContent('Verified')
+    await user.click(trigger)
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(
+      within(panel).getByRole('region', { name: `Full text: ${namingRetro.title}` }),
+    ).toBeInTheDocument()
+    const links = within(panel).getAllByRole('link', { name: /Open original/ })
+    expect(links.map((a) => a.getAttribute('href'))).toContain(namingRetro.url)
+
+    // Opening one item closes the other: one passage in view at a time.
+    await user.click(cardIn(0, quarterlyReview.title))
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('sees that an unresolved source has no link and shows its quoted passages instead', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    const panel = screen.getByRole('complementary', { name: 'Sources' })
+    expect(within(panel).getByText('No link. This source could not be opened.')).toBeInTheDocument()
+
+    await user.click(
+      within(panel).getByRole('button', { name: new RegExp(readinessChecklist.title) }),
+    )
+    expect(within(panel).queryByRole('region', { name: /Full text/ })).not.toBeInTheDocument()
+    const quotes = within(panel).getByRole('list', { name: 'Quoted passages' })
+    expect(within(quotes).getByText(claim3.sources[0]!.evidence[0]!.excerpt)).toBeInTheDocument()
+  })
+
+  it('has no WCAG violations with the document loaded and with a source open', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<ReviewScreen />)
+    await loaded()
+    expect(await axe(container)).toHaveNoViolations()
+    await user.click(cardIn(0, quarterlyReview.title))
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('ReviewScreen · loading and errors', () => {
+  beforeEach(() => resetReviewDocument())
+
+  it('sees a polite loading status, then the document', async () => {
+    setScenario('slow')
+    setSlowMs(50)
+    const { container } = renderWithProviders(<ReviewScreen />)
+    const status = screen.getByRole('status')
+    expect(status).toHaveAttribute('aria-busy', 'true')
+    expect(status).toHaveTextContent('Loading the review…')
+    expect(await axe(container)).toHaveNoViolations()
+    await loaded()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('sees the error, retries, and lands on the question when it loads', async () => {
+    setScenario('down')
+    const { container } = renderWithProviders(<ReviewScreen />)
+    const alert = await screen.findByRole('alert', {}, { timeout: 5000 })
+    expect(alert).toHaveTextContent('Could not load the review')
+    expect(alert).toHaveTextContent('HTTP 503')
+    expect(await axe(container)).toHaveNoViolations()
+
+    setScenario('ok')
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+    const heading = await loaded()
+    expect(heading).toHaveFocus()
+  })
+})

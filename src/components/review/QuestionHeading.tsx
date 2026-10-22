@@ -13,7 +13,12 @@ const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeS
 export function QuestionHeading({ document, ref }: QuestionHeadingProps) {
   return (
     <div className="grid gap-1">
-      <h2 ref={ref} tabIndex={-1} className="type-headline-medium text-on-surface">
+      <h2
+        id="review-question"
+        ref={ref}
+        tabIndex={-1}
+        className="type-headline-medium text-on-surface"
+      >
         {document.question}
       </h2>
       <p className="type-body-medium text-on-surface-variant">

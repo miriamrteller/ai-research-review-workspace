@@ -20,3 +20,6 @@ afterEach(() => {
   resetScenario()
   requestLog.length = 0
 })
+
+// jsdom has no layout, so it does not implement scrollIntoView; the panel calls it on open.
+if (typeof Element !== 'undefined') Element.prototype.scrollIntoView = () => {}

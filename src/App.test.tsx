@@ -1,32 +1,34 @@
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
+import { reviewDocumentFixture } from './mocks/fixtures/reviewDocument'
+import { resetReviewDocument } from './mocks/handlers/reviewDocument'
 import { axe } from './test/axe'
 import { renderWithProviders } from './test/render'
 
+/** The page shell around the review screen: landmarks, heading outline, decorative icons. */
 describe('App', () => {
-  it('renders the document paper with an accessible structure', () => {
-    renderWithProviders(<App />)
+  beforeEach(() => resetReviewDocument())
 
+  it('shows the workspace title and the review question once the document loads', async () => {
+    renderWithProviders(<App />)
     expect(
       screen.getByRole('heading', { level: 1, name: 'AI Research Review Workspace' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('form', { name: 'Project summary' })).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Summary' })).toHaveAccessibleDescription(
-      'Plain language. Avoid personal or confidential information.',
-    )
-    expect(screen.getByRole('group', { name: 'Tags' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Report', pressed: true })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove Internal' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 2, name: reviewDocumentFixture.question }),
+    ).toBeInTheDocument()
   })
 
   it('has no WCAG violations at rest', async () => {
     const { container } = renderWithProviders(<App />)
+    await screen.findByRole('heading', { level: 2, name: reviewDocumentFixture.question })
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('exposes one banner, one main, one h1 and no skipped heading levels', () => {
+  it('exposes one banner, one main, one h1 and no skipped heading levels', async () => {
     renderWithProviders(<App />)
+    await screen.findByRole('heading', { level: 2, name: reviewDocumentFixture.question })
     expect(screen.getAllByRole('banner')).toHaveLength(1)
     expect(screen.getAllByRole('main')).toHaveLength(1)
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
@@ -38,8 +40,9 @@ describe('App', () => {
     })
   })
 
-  it('hides every decorative icon from assistive technology', () => {
+  it('hides every decorative icon from assistive technology', async () => {
     const { container } = renderWithProviders(<App />)
+    await screen.findByRole('heading', { level: 2, name: reviewDocumentFixture.question })
     const exposed = Array.from(container.querySelectorAll('svg')).filter(
       (icon) => icon.getAttribute('aria-hidden') !== 'true' && !icon.getAttribute('aria-label'),
     )

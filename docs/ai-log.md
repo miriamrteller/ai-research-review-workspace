@@ -14,3 +14,11 @@ One line per commit: the piece, what the assistant produced, what the human chan
   `SourcePanelItem` (badges in the header, link outside the button), `SourceCitations` and
   `SourceFullText` (`<mark>` with hidden start/end text, scrolled into view and focused).
   AI-generated, awaiting Miriam's review.
+- Review screen: AI generated `DocumentLoadStatus` (polite `<output aria-busy>`, `role="alert"`
+  with Retry), the `ReviewScreen` container (query, highlight and open-source state, focus after
+  Retry lands on the status then the question) and wired it into `App` in place of the template
+  form. AI-generated, awaiting Miriam's review.
+- Screen tests: AI wrote `ReviewScreen.test.tsx` by journey step (sees question, caveat and
+  claims; badges as words and certainty per claim; opens a card and lands on the passage; expands
+  a panel item and finds the link; unresolved source has no link; loading; error and Retry) with
+  axe on each state, and updated `App.test.tsx`. AI-generated, awaiting Miriam's review.
