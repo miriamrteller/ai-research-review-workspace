@@ -37,9 +37,9 @@ export function SourceCard({
       onBlur={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'grid w-full gap-2 rounded-md border-2 bg-surface-container-lowest p-3 text-left',
+        'grid w-full gap-2 rounded-sm border-2 bg-surface-container-low p-3 text-left',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
-        check === 'verified' && 'border-outline',
+        check === 'verified' && 'border-outline-variant',
         check === 'unresolved' && 'border-caution',
         check === 'retracted' && 'border-error',
         highlighted && 'border-primary bg-primary/8',

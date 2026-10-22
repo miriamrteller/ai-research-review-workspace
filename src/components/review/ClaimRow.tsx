@@ -33,7 +33,8 @@ export function ClaimRow({
   const edited = isEdited(claim)
   return (
     <li className="grid gap-3 px-4 py-3 first:pt-6 last:pb-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6 lg:px-0 lg:py-2 lg:first:pt-6 lg:last:pb-6">
-      <div className="grid content-start gap-2 lg:order-first">
+      {/* One outlined box per claim: its certainty and reason, then its source cards. */}
+      <div className="grid content-start gap-2 self-start rounded-md border-2 border-outline bg-surface-container-lowest p-3 lg:order-first">
         <ClaimCertainty certainty={claim.certainty} />
         {sources.map((source) => {
           const reference = referenceById.get(source.referenceId)

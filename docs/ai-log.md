@@ -47,3 +47,7 @@ One line per commit: the piece, what the assistant produced, what the human chan
   contrast-tested) and Tailwind utilities, and chose blue over green for the top rung so
   "verified" does not read as "approved". Miriam specified the change; the token values and the
   blue-not-green call await her review.
+- Margin box and max width (Miriam's instruction, 2026-10-22): one outlined box per claim in the
+  margin holding the certainty badge, its reason and the claim's source cards; the main column
+  capped at 1400px so very wide screens keep the review centred at a readable size. AI
+  implemented; Miriam specified.

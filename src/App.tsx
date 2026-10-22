@@ -21,7 +21,7 @@ function App() {
         />
       </header>
 
-      <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6">
         <ReviewScreen />
       </main>
     </>
