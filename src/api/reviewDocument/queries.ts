@@ -1,5 +1,7 @@
-// queries.ts
+// queries.ts — key factory, queryOptions and hooks for the review document.
+// Data access goes through request() so timeouts, ApiError and the retry policy apply.
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { request } from '../client'
 import { ApproveInput, ReviewDocument } from './document'
 
 export const reviewDocumentKeys = {
@@ -9,11 +11,8 @@ export const reviewDocumentKeys = {
 export const reviewDocumentQuery = () =>
   queryOptions({
     queryKey: reviewDocumentKeys.all,
-    queryFn: async ({ signal }) => {
-      const res = await fetch('/api/review-document', { signal })
-      if (!res.ok) throw new Error(`Failed to load document (${res.status})`)
-      return ReviewDocument.parse(await res.json())
-    },
+    queryFn: ({ signal }) =>
+      request('/api/review-document', { parse: ReviewDocument.parse, signal }),
   })
 
 export const useReviewDocument = () => useQuery(reviewDocumentQuery())
@@ -21,15 +20,12 @@ export const useReviewDocument = () => useQuery(reviewDocumentQuery())
 export const useApproveReviewDocument = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (input: ApproveInput) => {
-      const res = await fetch('/api/review-document/approve', {
+    mutationFn: (input: ApproveInput) =>
+      request('/api/review-document/approve', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(ApproveInput.parse(input)),
-      })
-      if (!res.ok) throw new Error(`Approve failed (${res.status})`)
-      return ReviewDocument.parse(await res.json())
-    },
+        body: ApproveInput.parse(input),
+        parse: ReviewDocument.parse,
+      }),
     retry: false, // writes are never retried
     onSuccess: (doc) => queryClient.setQueryData(reviewDocumentKeys.all, doc),
   })
