@@ -68,7 +68,9 @@ test.describe('keyboard operability', () => {
       'Badge key',
       new RegExp(`High certainty.*${quarterly.title}.*Verified.*Supported$`),
       new RegExp(`Low certainty.*${naming.title}.*Verified.*Partial$`),
-      new RegExp(`Moderate certainty.*${checklist.title}.*Unresolved.*Supported$`),
+      new RegExp(
+        `Moderate certainty.*${checklist.title}.*Unresolved.*Supported.*Full text unavailable$`,
+      ),
       new RegExp(`Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$`),
       new RegExp(`^${quarterly.title}.*Verified$`),
       /^Open original/,

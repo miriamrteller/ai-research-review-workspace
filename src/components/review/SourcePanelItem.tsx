@@ -55,7 +55,7 @@ export function SourcePanelItem({
         highlighted && 'bg-primary/8 outline-2 -outline-offset-2 outline-primary',
       )}
     >
-      <Accordion.Header className="m-0 grid gap-1 px-3 py-2">
+      <Accordion.Header className="m-0 px-3 pt-2 pb-1">
         <Accordion.Trigger className="grid w-full gap-1 rounded-sm text-left hover:bg-on-surface/8">
           <span className="flex items-start justify-between gap-2">
             <span className="type-title-small text-on-surface">{reference.title}</span>
@@ -72,25 +72,24 @@ export function SourcePanelItem({
             <TrustBadge signal={reference.verification} />
           </span>
         </Accordion.Trigger>
-        <p className="type-body-small">
-          {reference.availability === 'available' ? (
-            <a
-              href={reference.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-xs text-primary underline underline-offset-2"
-            >
-              Open original
-              <ExternalLink aria-hidden="true" className="size-3.5" />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          ) : (
-            <span className="text-on-surface-variant">
-              No link. This source could not be opened.
-            </span>
-          )}
-        </p>
       </Accordion.Header>
+      {/* Outside the heading, so the heading's name is the source alone (WCAG 2.4.6). */}
+      <p className="px-3 pb-2 type-body-small">
+        {reference.availability === 'available' ? (
+          <a
+            href={reference.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 rounded-xs text-primary underline underline-offset-2"
+          >
+            Open original
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        ) : (
+          <span className="text-on-surface-variant">No link. This source could not be opened.</span>
+        )}
+      </p>
 
       <Accordion.Panel>
         <div className="px-3 pb-2">

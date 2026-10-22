@@ -81,6 +81,11 @@ One line per commit: the piece, what the assistant produced, what the human chan
   colour reserved for approval, contrast-tested; amber was chosen over red (reads as rejected)
   and grey (reads as disabled). `?doc=approved|revision-needed` serves the decided fixtures.
   AI implemented and tested; Miriam specified.
+- Browser test fix (2026-10-22, reported from the badge key work): the source link had moved
+  inside the panel heading, so the heading's name included "Open original"; it is back outside
+  the heading. The tab-order and reading-order specs now expect "Full text unavailable" on the
+  unresolved card. Earlier local runs had reused a stale preview server; runs now use a fresh
+  mock build. AI-generated, awaiting Miriam's review.
 - Badge key (Miriam's instruction, 2026-10-22): a "Badge key" button at the top right of the
   review screen opens a Base UI popover with one small table per signal (reference check,
   claim support, stance, GRADE certainty), each value as its TrustBadge beside a one-line
