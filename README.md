@@ -70,6 +70,7 @@ The mock API produces a clear error state, and errors are written so the reviewe
 - For this timebox, desktop and tablet only. On a phone, the source margin (possibly redesigned as inline chips) and the expandable panel need another design pass.
 - Accessibility comes first, so extra animation, hover effects, and tooltips are left out.
 - No app-wide client state for this single-page version. TanStack Query holds server state; interaction state stays in the component.
+- Merges are gated on CI (quality, unit, build, e2e). Each change waits a few minutes for the checks, which costs time in a timebox. In real work that wait is worth it to keep the code clean.
 
 ## How to mature this prototype for enterprise
 

@@ -61,7 +61,7 @@ test.describe('keyboard operability', () => {
 
     // From 840px, margin cards go claim by claim (weakest first inside a claim, each naming the
     // claim's certainty first). Below 840px the chips take their place, in the same order, named
-    // by the source. Then the panel: each source's header button followed by its link.
+    // by the source. Then the decision buttons, then the panel: each source's header button followed by its link.
     const wide = (page.viewportSize()?.width ?? 0) >= 840
     const sourceStops: RegExp[] = wide
       ? [
@@ -82,6 +82,8 @@ test.describe('keyboard operability', () => {
       `Theme: ${THEME_LABELS[theme]}`,
       'Scheme',
       ...sourceStops,
+      'Approve',
+      'Revise',
       new RegExp(`^${quarterly.title}.*Verified$`),
       /^Open original/,
       new RegExp(`^${naming.title}.*Verified$`),
