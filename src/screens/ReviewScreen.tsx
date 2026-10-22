@@ -78,14 +78,16 @@ export function ReviewScreen() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
-      <article aria-labelledby="review-question" className="grid gap-6">
-        <div className="flex flex-wrap items-start justify-end gap-4">
-          <div className="min-w-0 flex-[1_1_18rem]">
-            <QuestionHeading document={data} ref={headingRef} statusRef={decisionRef} />
-          </div>
-          <BadgeKey />
-        </div>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] lg:items-start">
+      {/* Far right, level with the question: column 2, row 1, above the Sources panel. */}
+      <div className="flex justify-end lg:col-start-2 lg:row-start-1">
+        <BadgeKey />
+      </div>
+      <article
+        aria-labelledby="review-question"
+        className="grid gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+      >
+        <QuestionHeading document={data} ref={headingRef} statusRef={decisionRef} />
         <DocumentCaveat caveat={data.caveat} />
         <ClaimList
           claims={data.claims}

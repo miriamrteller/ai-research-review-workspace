@@ -123,6 +123,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
   the question's row, and each signal has one plain question taken from the "Question it
   answers" column of the AI research UX notes (stance, absent there, is adapted from the schema).
   The popup no longer scrolls, which axe flagged as a scroll region without keyboard access.
+- Badge key far right (Miriam's instruction, 2026-10-22): the button moved to the far right,
+  level with the question, in the Sources column's first row, so the question does not move
+  down. A grid cell rather than absolute positioning, so it never overlaps text at zoom or on
+  narrow screens; it stays first in the tab order. AI implemented; Miriam specified.
 
 ## Out of scope / known gaps
 
