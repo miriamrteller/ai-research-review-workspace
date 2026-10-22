@@ -26,11 +26,22 @@ if (quarterlyReview.availability !== 'available' || namingRetro.availability !==
 
 const loaded = () => screen.findByRole('heading', { level: 2, name: doc.question })
 
-/** The margin card for a source inside the n-th claim (a source shared by two claims has two cards). */
-const cardIn = (claimIndex: number, title: string) => {
-  const rows = within(screen.getByRole('list', { name: 'AI claims' })).getAllByRole('listitem')
-  return within(rows[claimIndex]!).getByRole('button', { name: new RegExp(title) })
-}
+const claimRows = () =>
+  within(screen.getByRole('list', { name: 'AI claims' })).getAllByRole('listitem')
+
+/**
+ * jsdom applies no CSS, so both layouts are in the tree: the margin card (from 840px; its name
+ * starts with the claim's certainty) and the narrow-screen chip (its name starts with the title).
+ * The browser suites check that only one of them is displayed at each width.
+ */
+const cardIn = (claimIndex: number, title: string) =>
+  within(claimRows()[claimIndex]!).getByRole('button', {
+    name: new RegExp(`certainty.*${title}`),
+  })
+const chipIn = (claimIndex: number, title: string) =>
+  within(claimRows()[claimIndex]!).getByRole('button', { name: new RegExp(`^${title}`) })
+const cardsIn = (claimIndex: number) =>
+  within(claimRows()[claimIndex]!).getAllByRole('button', { name: /certainty/ })
 
 describe('ReviewScreen · reviewing', () => {
   beforeEach(() => resetReviewDocument())
@@ -50,28 +61,24 @@ describe('ReviewScreen · reviewing', () => {
   it('sees a margin card per source with its trust badges as words, and the claim certainty', async () => {
     renderWithProviders(<ReviewScreen />)
     await loaded()
-    const claims = within(screen.getByRole('list', { name: 'AI claims' })).getAllByRole('listitem')
-
     // Claim 1: one verified, supported source; high certainty needs no reason.
-    const first = within(claims[0]!)
-    expect(first.getByText('High certainty')).toBeInTheDocument()
-    expect(claims[0]!.querySelectorAll('button')).toHaveLength(1)
+    expect(cardsIn(0)).toHaveLength(1)
+    const card = cardIn(0, quarterlyReview.title)
+    expect(card).toHaveTextContent(/^High certainty/)
 
     // Claim 2: a lowered grade shows why it was lowered.
-    const second = within(claims[1]!)
-    expect(second.getByText('Low certainty')).toBeInTheDocument()
     if (claim2.certainty.value === 'high') throw new Error('fixture: claim 2 should be lowered')
-    expect(second.getByText(claim2.certainty.reasonLowered)).toBeInTheDocument()
+    expect(cardIn(1, namingRetro.title)).toHaveTextContent(
+      `Low certainty${claim2.certainty.reasonLowered}`,
+    )
 
-    const card = first.getByRole('button', { name: new RegExp(quarterlyReview.title) })
     expect(card).toHaveTextContent('Internal review · 2026')
     expect(card).toHaveTextContent('Verified')
     expect(card).toHaveTextContent('Supported')
     expect(card).toHaveAttribute('aria-expanded', 'false')
 
     // Claim 3: two cards, weakest first; the unresolved source is visible without a click.
-    const third = within(claims[2]!)
-    const cards = third.getAllByRole('button')
+    const cards = cardsIn(2)
     for (const c of cards) expect(c).toHaveTextContent('Moderate certainty')
     expect(cards).toHaveLength(2)
     expect(cards[0]).toHaveTextContent('Unresolved') // a failed reference check is the gate
@@ -150,6 +157,44 @@ describe('ReviewScreen · reviewing', () => {
     expect(unavailable).toHaveTextContent('Full text could not be loaded')
     const quotes = within(panel).getByRole('list', { name: 'Quoted passages' })
     expect(within(quotes).getByText(claim3.sources[0]!.evidence[0]!.excerpt)).toBeInTheDocument()
+  })
+
+  it('sees, on a narrow screen, the certainty once and a one-line chip per source with its badges', async () => {
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    const chip = chipIn(0, quarterlyReview.title)
+    expect(chip).toHaveTextContent(`${quarterlyReview.title}VerifiedSupported`)
+    expect(chip).not.toHaveTextContent('certainty')
+    expect(chip).toHaveAttribute('aria-expanded', 'false')
+
+    // Claim 3: weakest first, and the unavailable source is flagged on its chip.
+    const rows = claimRows()
+    const chips = within(rows[2]!)
+      .getAllByRole('button')
+      .filter((b) => !/certainty/.test(b.textContent ?? ''))
+    expect(chips[0]).toHaveTextContent(`${readinessChecklist.title}UnresolvedSupported`)
+    expect(chips[0]).toHaveTextContent('Full text unavailable')
+    expect(chips[1]).toHaveTextContent(`${quarterlyReview.title}VerifiedUnsupported`)
+  })
+
+  it('opens a source from its chip, lands on the highlighted passage, and goes back to the claim', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    const chip = chipIn(1, namingRetro.title)
+    await user.click(chip)
+    expect(chip).toHaveAttribute('aria-expanded', 'true')
+    const panel = screen.getByRole('complementary', { name: 'Sources' })
+    const region = within(panel).getByRole('region', { name: `Full text: ${namingRetro.title}` })
+    const mark = within(region).getByText(claim2.sources[0]!.evidence[0]!.excerpt, {
+      exact: false,
+    })
+    expect(mark).toHaveFocus()
+
+    // The way back returns focus to the chip (Tab order from the passage is checked in e2e).
+    await user.click(within(panel).getByRole('button', { name: 'Back to claim 2' }))
+    expect(chip).toHaveFocus()
   })
 
   it('sees the page shape as a skeleton while loading, hidden from assistive tech', async () => {

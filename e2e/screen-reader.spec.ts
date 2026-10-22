@@ -24,11 +24,41 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
 
 /**
  * The tree a screen reader walks on the page at rest, in reading order: question, caveat,
- * then per claim its margin cards (weakest first, each naming the claim's certainty, the
+ * then per claim (from 840px; below it, see claimsTree) its margin cards (weakest first, each naming the claim's certainty, the
  * source and its badges) and the claim text; then
  * the Sources panel with one heading + button per source and a link where there is one.
  */
-function expectedTree(themeLabel: string): string {
+function claimsTree(wide: boolean): string {
+  if (wide)
+    return `
+          - listitem:
+            - button /^High certainty.*${quarterly.title}.*Verified.*Supported$/
+            - paragraph: Claim 1. ${claim1.text}
+          - listitem:
+            - button /^Low certainty.*${naming.title}.*Verified.*Partial$/
+            - paragraph: Claim 2. ${claim2.text}
+          - listitem:
+            - button /^Moderate certainty.*${checklist.title}.*Unresolved.*Supported.*Full text unavailable$/
+            - button /^Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$/
+            - paragraph: Claim 3. ${claim3.text}`
+  // Below 840px (ADR 001 trial): the claim, its certainty once, then a chip per source.
+  return `
+          - listitem:
+            - paragraph: Claim 1. ${claim1.text}
+            - text: /^High certainty/
+            - button /^${quarterly.title}.*Verified.*Supported$/
+          - listitem:
+            - paragraph: Claim 2. ${claim2.text}
+            - text: /^Low certainty/
+            - button /^${naming.title}.*Verified.*Partial$/
+          - listitem:
+            - paragraph: Claim 3. ${claim3.text}
+            - text: /^Moderate certainty/
+            - button /^${checklist.title}.*Unresolved.*Supported.*Full text unavailable$/
+            - button /^${quarterly.title}.*Verified.*Unsupported$/`
+}
+
+function expectedTree(themeLabel: string, wide: boolean): string {
   return `
     - banner:
       - heading "AI Research Review Workspace" [level=1]
@@ -44,17 +74,7 @@ function expectedTree(themeLabel: string): string {
           - paragraph:
             - strong: AI-generated answer, needs human review.
             - text: ${doc.caveat}
-        - list "AI claims":
-          - listitem:
-            - button /^High certainty.*${quarterly.title}.*Verified.*Supported$/
-            - paragraph: Claim 1. ${claim1.text}
-          - listitem:
-            - button /^Low certainty.*${naming.title}.*Verified.*Partial$/
-            - paragraph: Claim 2. ${claim2.text}
-          - listitem:
-            - button /^Moderate certainty.*${checklist.title}.*Unresolved.*Supported.*Full text unavailable$/
-            - button /^Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$/
-            - paragraph: Claim 3. ${claim3.text}
+        - list "AI claims":${claimsTree(wide)}
       - complementary "Sources":
         - heading "Sources" [level=2]
         - heading /^${quarterly.title}.*Verified$/ [level=3]:
@@ -104,7 +124,8 @@ test.describe('screen reader experience', () => {
     await gotoApp()
     await waitForApi(page)
     await waitForDocument(page)
-    await expect(page.locator('body')).toMatchAriaSnapshot(expectedTree(THEME_LABELS[theme]))
+    const wide = (page.viewportSize()?.width ?? 0) >= 840
+    await expect(page.locator('body')).toMatchAriaSnapshot(expectedTree(THEME_LABELS[theme], wide))
   })
 
   test('landmarks and heading outline (WCAG 1.3.1, 2.4.6)', async ({ page, gotoApp }) => {

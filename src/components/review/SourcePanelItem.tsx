@@ -2,7 +2,7 @@
 // reference check and the source link (outside the button). Open, the bar stays as a top bar
 // and the full text sits directly below it as a scrollable paper, with nothing wrapped around it.
 import { Accordion } from '@base-ui/react/accordion'
-import { ChevronDown, ExternalLink } from 'lucide-react'
+import { ArrowUp, ChevronDown, ExternalLink } from 'lucide-react'
 import type { Claim, Reference } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import { SourceCitations } from './SourceCitations'
@@ -10,6 +10,7 @@ import { SourceFullText } from './SourceFullText'
 import { SourceUnavailable } from './SourceUnavailable'
 import { TrustBadge } from './TrustBadge'
 import { publishedYear, studyDesignLabel } from './labels'
+import { claimSourceChipId, sourceCardId } from './sourceLinkIds'
 
 export type SourcePanelItemProps = {
   reference: Reference
@@ -20,6 +21,37 @@ export type SourcePanelItemProps = {
   /** Changes whenever the reviewer asks to open this source again. */
   openRequest: object | null
   onHighlight: (on: boolean) => void
+}
+
+/** Below `lg` the panel sits after every claim, so a source opened from a claim offers the way back. */
+function BackToClaim({ claims, claimId, referenceId }: BackToClaimProps) {
+  const index = claims.findIndex((c) => c.id === claimId)
+  if (index < 0) return null
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        // Whichever of chip or card is displayed at this width takes focus; a hidden one cannot.
+        for (const id of [
+          claimSourceChipId(claimId, referenceId),
+          sourceCardId(claimId, referenceId),
+        ]) {
+          document.getElementById(id)?.focus()
+          if (document.activeElement?.id === id) return
+        }
+      }}
+      className="inline-flex items-center gap-1 rounded-sm px-1 type-label-large text-primary hover:bg-primary/8"
+    >
+      <ArrowUp aria-hidden="true" className="size-4" />
+      Back to claim {index + 1}
+    </button>
+  )
+}
+
+type BackToClaimProps = {
+  claims: readonly Claim[]
+  claimId: Claim['id']
+  referenceId: Reference['id']
 }
 
 export function SourcePanelItem({
@@ -105,6 +137,12 @@ export function SourcePanelItem({
         ) : (
           <SourceUnavailable title={reference.title} excerpts={excerpts.map((e) => e.excerpt)} />
         )}
+        {/* After the passage, so the next Tab from the focused mark reaches it. */}
+        {focusClaimId ? (
+          <div className="px-3 py-2 lg:hidden">
+            <BackToClaim claims={claims} claimId={focusClaimId} referenceId={reference.id} />
+          </div>
+        ) : null}
       </Accordion.Panel>
     </Accordion.Item>
   )

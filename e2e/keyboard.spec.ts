@@ -59,18 +59,29 @@ test.describe('keyboard operability', () => {
     await expect(page.getByRole('status').filter({ hasText: 'API ok' })).toBeVisible()
     await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
 
-    // Cards go claim by claim (weakest first inside a claim, each naming the claim's certainty
-    // first), then the panel: each source's
-    // header button followed by its link when it has one.
+    // From 840px, margin cards go claim by claim (weakest first inside a claim, each naming the
+    // claim's certainty first). Below 840px the chips take their place, in the same order, named
+    // by the source. Then the panel: each source's header button followed by its link.
+    const wide = (page.viewportSize()?.width ?? 0) >= 840
+    const sourceStops: RegExp[] = wide
+      ? [
+          new RegExp(`High certainty.*${quarterly.title}.*Verified.*Supported$`),
+          new RegExp(`Low certainty.*${naming.title}.*Verified.*Partial$`),
+          new RegExp(
+            `Moderate certainty.*${checklist.title}.*Unresolved.*Supported.*Full text unavailable$`,
+          ),
+          new RegExp(`Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$`),
+        ]
+      : [
+          new RegExp(`^${quarterly.title}.*Verified.*Supported$`),
+          new RegExp(`^${naming.title}.*Verified.*Partial$`),
+          new RegExp(`^${checklist.title}.*Unresolved.*Supported.*Full text unavailable$`),
+          new RegExp(`^${quarterly.title}.*Verified.*Unsupported$`),
+        ]
     const expectedOrder: Array<string | RegExp> = [
       `Theme: ${THEME_LABELS[theme]}`,
       'Scheme',
-      new RegExp(`High certainty.*${quarterly.title}.*Verified.*Supported$`),
-      new RegExp(`Low certainty.*${naming.title}.*Verified.*Partial$`),
-      new RegExp(
-        `Moderate certainty.*${checklist.title}.*Unresolved.*Supported.*Full text unavailable$`,
-      ),
-      new RegExp(`Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$`),
+      ...sourceStops,
       new RegExp(`^${quarterly.title}.*Verified$`),
       /^Open original/,
       new RegExp(`^${naming.title}.*Verified$`),
@@ -128,6 +139,38 @@ test.describe('keyboard operability', () => {
     // The passage is inside the scrollable region and the region is not a focus trap.
     await page.keyboard.press('Tab')
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
+
+    // Below 1200px the panel sits after the claims, so the next stop is the way back.
+    if ((page.viewportSize()?.width ?? 0) < 1200) {
+      const back = page.getByRole('button', { name: 'Back to claim 1' })
+      await expect(back).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(card).toBeFocused()
+    }
+  })
+
+  test('laptops and large tablets get margin cards, phones and small tablets get claim chips', async ({
+    page,
+    gotoApp,
+  }) => {
+    // ADR 001 trial: margin cards from 840px, single-line chips below it. Never both.
+    const claims = page.getByRole('main').getByRole('list', { name: 'AI claims' })
+    const sizes = [
+      { width: 1366, height: 1024, cards: true }, // large tablet landscape, laptop
+      { width: 1024, height: 1366, cards: true }, // large tablet portrait
+      { width: 840, height: 1024, cards: true },
+      { width: 839, height: 1024, cards: false },
+      { width: 360, height: 800, cards: false }, // phone
+    ]
+    await gotoApp()
+    for (const { width, height, cards } of sizes) {
+      await page.setViewportSize({ width, height })
+      await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
+      const marginCards = claims.getByRole('button', { name: /certainty/ })
+      const chips = claims.getByRole('button', { name: new RegExp(`^${quarterly.title}`) })
+      await expect(marginCards, `${width}px margin cards`).toHaveCount(cards ? 4 : 0)
+      await expect(chips, `${width}px chips`).toHaveCount(cards ? 0 : 2)
+    }
   })
 
   test('feedback dialog opens with Enter, closes on Escape, and returns focus to its trigger', async ({

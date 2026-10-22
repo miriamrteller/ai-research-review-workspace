@@ -1,6 +1,6 @@
 // ClaimList — the AI answer as an ordered list of claims, one ClaimRow each, keyed by claim.id.
 // The claim column sits on a "paper" (an elevated surface behind it, not behind the margin);
-// below `lg` the paper spans the whole list. Once the document is decided the paper is
+// below `md` the paper spans the whole list. Once the document is decided the paper is
 // outlined and tinted for the decision, with a tick or lock and the word in its top corner.
 import type { Claim, DocumentStatus, Reference, ReferenceId } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
@@ -31,11 +31,11 @@ export function ClaimList({
   const decided = status === 'review' ? null : status
   return (
     <div className="relative isolate">
-      {/* The paper: behind the claim column only (from `lg`), never behind the margin. */}
+      {/* The paper: behind the claim column only (from `md`), never behind the margin. */}
       <div
         aria-hidden="true"
         className={cn(
-          'absolute inset-0 -z-10 rounded-lg border-2 border-transparent bg-surface-container-low shadow-elevation-1 lg:left-[calc(240px+1.5rem)]',
+          'absolute inset-0 -z-10 rounded-lg border-2 border-transparent bg-surface-container-low shadow-elevation-1 md:left-[calc(240px+1.5rem)]',
           decided && decisionTone[decided].paper,
         )}
       />
