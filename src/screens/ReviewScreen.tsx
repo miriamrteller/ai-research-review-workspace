@@ -62,11 +62,13 @@ export function ReviewScreen() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
-      <div className="flex justify-end lg:col-span-2">
-        <BadgeKey />
-      </div>
       <article aria-labelledby="review-question" className="grid gap-6">
-        <QuestionHeading document={data} ref={headingRef} />
+        <div className="flex flex-wrap items-start justify-end gap-4">
+          <div className="min-w-0 flex-[1_1_18rem]">
+            <QuestionHeading document={data} ref={headingRef} />
+          </div>
+          <BadgeKey />
+        </div>
         <DocumentCaveat caveat={data.caveat} />
         <ClaimList
           claims={data.claims}

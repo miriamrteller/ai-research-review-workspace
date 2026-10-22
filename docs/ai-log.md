@@ -93,6 +93,14 @@ One line per commit: the piece, what the assistant produced, what the human chan
   Enter opens it, hover is an extra, Escape closes it and focus returns. Miriam asked for a
   compact table in the top right that enlarges on hover or click; AI chose click as the main
   path with hover as an extra, wrote the meanings, the unit test and the e2e updates.
+- Badge key as one table (Miriam's instruction, 2026-10-22): after seeing the screenshots
+  Miriam found four side-by-side tables unclear and asked for a real table with striped rows.
+  Now one table with Badge and Meaning column headers, a header row per signal with its
+  question, and striped value rows. AI implemented and updated the test; Miriam specified.
+- Badge key placement and questions (Miriam's instruction, 2026-10-22): the button moved onto
+  the question's row, and each signal has one plain question taken from the "Question it
+  answers" column of the AI research UX notes (stance, absent there, follows the schema).
+  The popup no longer scrolls, which axe flagged as a scroll region without keyboard access.
 
 ## Out of scope / known gaps
 
