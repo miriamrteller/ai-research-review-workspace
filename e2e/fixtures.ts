@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { test as base, expect } from '@playwright/test'
+import { test as base, expect, type Page } from '@playwright/test'
 import type { Theme } from '../src/lib/theme'
 import { WCAG_TAGS } from '../src/test/wcag'
 
@@ -44,4 +44,14 @@ export function formatViolations(violations: Violation[]): string {
       return `  ✖ ${violation.id} [${violation.impact ?? 'n/a'}] ${violation.help}\n    ${violation.helpUrl}\n${nodes}`
     })
     .join('\n\n')
+}
+
+/**
+ * From `lg` the top bar tucks away above the page and slides back when the pointer reaches
+ * the top edge, as a reviewer would do. Narrower windows show it in the flow, so this is a no-op.
+ */
+export async function revealTopBar(page: Page): Promise<void> {
+  if ((page.viewportSize()?.width ?? 0) < 1200) return
+  await page.mouse.move(200, 1)
+  await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 })
 }
