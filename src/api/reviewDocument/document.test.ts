@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+import { reviewDocumentFixture } from '../../mocks/fixtures/reviewDocument'
+import { ReviewDocument, ReviseInput } from './document'
+
+/** The one place a function test belongs: the fixture parses, a bad shape fails where expected. */
+describe('ReviewDocument schema', () => {
+  const action = { by: 'Reviewer (fictional)', at: '2026-10-22T18:30:00.000Z' }
+
+  it('parses the fixture in review, approved and revision-needed states', () => {
+    expect(ReviewDocument.safeParse(reviewDocumentFixture).success).toBe(true)
+    expect(
+      ReviewDocument.safeParse({
+        ...reviewDocumentFixture,
+        status: 'approved',
+        approval: action,
+      }).success,
+    ).toBe(true)
+    expect(
+      ReviewDocument.safeParse({
+        ...reviewDocumentFixture,
+        status: 'revision-needed',
+        revision: { ...action, reason: 'Claim 2 overstates the retrospective.' },
+      }).success,
+    ).toBe(true)
+  })
+
+  it('rejects an action without its author and timestamp', () => {
+    const result = ReviewDocument.safeParse({
+      ...reviewDocumentFixture,
+      status: 'approved',
+      approval: { by: 'Reviewer (fictional)' },
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) expect(result.error.issues[0]?.path).toEqual(['approval', 'at'])
+  })
+
+  it('rejects a revision without a reason', () => {
+    const result = ReviewDocument.safeParse({
+      ...reviewDocumentFixture,
+      status: 'revision-needed',
+      revision: action,
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) expect(result.error.issues[0]?.path).toEqual(['revision', 'reason'])
+    expect(ReviseInput.safeParse({ reason: '' }).success).toBe(false)
+  })
+})

@@ -7,3 +7,102 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Feedback mock API and hook: AI generated. Awaiting review.
 - Feedback dialog: AI built a header button; Miriam moved it to a bottom-right FAB.
 - Feedback tests: AI generated journey, axe, e2e and focus-not-obscured tests. Awaiting review.
+- API wiring: AI switched `queries.ts` from raw `fetch` to `request()` from `client.ts`, registered
+  `reviewDocumentHandlers` in `handlers/index.ts`, and deleted the hand-written `src/types.ts` now
+  that the Zod schemas exist. AI-generated, awaiting Miriam's review.
+- Review building blocks: AI generated the pure helpers (`linkedHighlight`, `sourceOrder`,
+  `markExcerpts`) and the first presentational components (`TrustBadge`, `SourceCard`,
+  `ClaimCertainty`, `ClaimText`, `ClaimRow`, `ClaimList`, `QuestionHeading`, `DocumentCaveat`)
+  from ADR 001 and the research doc. AI-generated, awaiting Miriam's review.
+- Side panel: AI generated `SourcePanel` (Base UI Accordion, one item open at a time),
+  `SourcePanelItem` (badges in the header, link outside the button), `SourceCitations` and
+  `SourceFullText` (`<mark>` with hidden start/end text, scrolled into view and focused).
+  AI-generated, awaiting Miriam's review.
+- Review screen: AI generated `DocumentLoadStatus` (polite `<output aria-busy>`, `role="alert"`
+  with Retry), the `ReviewScreen` container (query, highlight and open-source state, focus after
+  Retry lands on the status then the question) and wired it into `App` in place of the template
+  form. AI-generated, awaiting Miriam's review.
+- Screen tests: AI wrote `ReviewScreen.test.tsx` by journey step (sees question, caveat and
+  claims; badges as words and certainty per claim; opens a card and lands on the passage; expands
+  a panel item and finds the link; unresolved source has no link; loading; error and Retry) with
+  axe on each state, and updated `App.test.tsx`. AI-generated, awaiting Miriam's review.
+- Browser tests: AI updated `e2e/a11y.spec.ts` (card focused, source open, review loading and
+  error states), `e2e/keyboard.spec.ts` (new tab order: cards then panel; Enter on a card
+  focuses the passage) and `e2e/screen-reader.spec.ts` (new page tree, card and panel states,
+  review status and alert, passage marked start to end). AI-generated, awaiting Miriam's review.
+- Shared passage fix: a screenshot showed a sentence quoted by two claims listed as "not
+  found" because the second match overlapped the first. AI changed `markExcerpts` so one mark
+  carries both excerpts and added the assertion to the screen test. AI-generated, awaiting
+  Miriam's review.
+- Design pass (Miriam's instruction, 2026-10-22, after seeing the first screenshots): distinct
+  colour per signal value (red lowest, amber middle, blue top; purple for contrasting), the
+  claims on a paper that excludes the margin, much larger claim text with no dividing lines,
+  outlined cards, the Sources panel sticky and vertically centred, the question in quotation
+  marks on its own surface. AI implemented it as `--md-ext-color-*` tokens (M3 custom colours,
+  contrast-tested) and Tailwind utilities, and chose blue over green for the top rung so
+  "verified" does not read as "approved". Miriam specified the change; the token values and the
+  blue-not-green call await her review.
+- Margin box and max width (Miriam's instruction, 2026-10-22): one outlined box per claim in the
+  margin holding the certainty badge, its reason and the claim's source cards; the main column
+  capped at 1400px so very wide screens keep the review centred at a readable size. AI
+  implemented; Miriam specified.
+- One card per source (Miriam's instruction, 2026-10-22): the certainty badge and its reason
+  moved inside each source card, no inner outlines; a claim with two sources repeats its
+  certainty on both cards. AI implemented and updated the tests; Miriam specified.
+- README (Miriam's instruction, 2026-10-22): added "an on-screen key for every badge and value"
+  to the list of things to add with more time. Miriam specified; AI wrote the line.
+- Side panel borders (Miriam's instruction, 2026-10-22): each source in the expandable list
+  is its own outlined box, coloured by its reference check like the margin cards, with space
+  between them. AI implemented; Miriam specified.
+- Text size floor (Miriam's instruction, 2026-10-22): no text below 11px. The smallest size in
+  use is 12px; a new test fails if any type-scale size drops below 11px or a component sets
+  its own font size. AI wrote the test; Miriam specified the rule.
+- Fixture signal variance (Miriam's instruction, 2026-10-22): certainty is now High, Moderate
+  and Low; the only lowest value left is Unsupported, on a source that is Verified. Unit,
+  keyboard and screen-reader tests updated. AI implemented; Miriam specified.
+- Certainty swap (Miriam's instruction, 2026-10-22): claim 3, which has two cards, is now
+  Moderate and claim 2 is Low, with reasons rewritten to match. Tests updated. AI implemented;
+  Miriam specified.
+- Side panel as accordion bars (Miriam's instruction, 2026-10-22): borders removed; each source
+  is a bar that, when open, stays as a top bar above a scrollable paper of full text with no
+  wrapper padding. Fixture full texts lengthened so the paper scrolls; the "Open original" link
+  stays in the bar and opens a new tab. AI implemented; Miriam specified.
+- Skeletons and per-item errors (Miriam's instruction, 2026-10-22): a page-shaped skeleton
+  (aria-hidden) under the polite loading status; an unavailable source shows "Full text
+  unavailable" on its margin card and, in the panel, a clear error with a faded placeholder and
+  the quoted passages; a claim with no sources shows a "No sources" error in its margin. AI
+  implemented and tested; Miriam specified.
+- Decision schema (Miriam's instruction, 2026-10-22): Miriam asked for Approve and Revise as
+  popups that leave the document read-only, with every user action recording an author and a
+  timestamp, shown in the UI. AI added `UserAction { by, at }`, the `revision-needed` status with
+  its reason, `ReviseInput`, the mock `POST /api/review-document/revise` handler, the
+  `useReviseReviewDocument` hook, the status line copy and a short schema test, and amended
+  ADR 002 with the Revise action. Miriam specified; AI implemented, awaiting her review.
+- Read-only views (Miriam's instruction, 2026-10-22): once decided, the claim paper is outlined
+  and tinted (green `approved` tokens for Approved, amber `caution` for Revision needed) with a
+  tick or lock and the word in its top-right corner; no action buttons. Green is a new extended
+  colour reserved for approval, contrast-tested; amber was chosen over red (reads as rejected)
+  and grey (reads as disabled). `?doc=approved|revision-needed` serves the decided fixtures.
+  AI implemented and tested; Miriam specified.
+- Browser test fix (2026-10-22, reported from the badge key work): the source link had moved
+  inside the panel heading, so the heading's name included "Open original"; it is back outside
+  the heading. The tab-order and reading-order specs now expect "Full text unavailable" on the
+  unresolved card. Earlier local runs had reused a stale preview server; runs now use a fresh
+  mock build. AI-generated, awaiting Miriam's review.
+- Claims as one paragraph (Miriam's instruction, 2026-10-22): from the `lg` breakpoint the
+  claims flow inline in one paragraph on a shorter paper, and each claim's cards float into the
+  margin, stacking when they run long. The two-way highlight (tint plus underline on the
+  sentence) works by hover and focus, checked in a browser. AI implemented; Miriam specified.
+- Claim spacing (Miriam's instruction and choice, 2026-10-22): the one-paragraph layout was
+  reverted; cards stay aligned with their claim (Miriam chose full cards, aligned), rows are
+  tighter, and claim text is one type step bigger (headline medium) so it fills each row. AI
+  implemented; Miriam specified.
+
+## Out of scope / known gaps
+
+- Narrow screens (under the `lg` breakpoint, 1200px) stack margin under claim and the panel
+  under the text so Reflow passes; the real narrow design is a later pass (ADR 001).
+- Hover and focus highlight is in; the panel item's "Back to claim" button and skip links from
+  the research doc are not built.
+- Panel items keep document order; the research doc's "sort by risk" is not applied.
+- Edit flow: next task (ADR 002). Approve and Revise are in.

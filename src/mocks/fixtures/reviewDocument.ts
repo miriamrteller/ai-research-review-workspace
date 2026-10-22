@@ -21,11 +21,7 @@ export const reviewDocumentFixture = ReviewDocument.parse({
       id: 'claim-01',
       originalText: claim1,
       text: claim1,
-      certainty: {
-        name: 'grade',
-        value: 'moderate',
-        reasonLowered: 'One internal review covering a single quarter.',
-      },
+      certainty: { name: 'grade', value: 'high' },
       sources: [
         {
           referenceId: 'SRC-01',
@@ -52,7 +48,8 @@ export const reviewDocumentFixture = ReviewDocument.parse({
       certainty: {
         name: 'grade',
         value: 'low',
-        reasonLowered: 'A recommendation from a retrospective; the effect was not measured.',
+        reasonLowered:
+          'A recommendation from one retrospective that only partly supports the claim; the effect was not measured.',
       },
       sources: [
         {
@@ -80,9 +77,9 @@ export const reviewDocumentFixture = ReviewDocument.parse({
       text: claim3,
       certainty: {
         name: 'grade',
-        value: 'very-low',
+        value: 'moderate',
         reasonLowered:
-          'Checklist guidance without outcome data, and the main source could not be opened.',
+          'Checklist guidance without outcome data, and the checklist could not be opened to confirm the quote.',
       },
       sources: [
         {
@@ -105,7 +102,8 @@ export const reviewDocumentFixture = ReviewDocument.parse({
               phrase: 'analytical handover',
             },
           ],
-          // Shows handover is a problem, not that validation fixes it.
+          // Shows handover is a problem, not that validation fixes it. The only lowest value in
+          // the fixtures, next to a top value of another signal (the reference is verified).
           support: { name: 'claim-support', value: 'unsupported' },
           stance: { name: 'stance', value: 'mentioning' },
         },

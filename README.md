@@ -79,6 +79,8 @@ The mock API produces a clear error state, and errors are written so the reviewe
 - Encryption of data sent.
 - A custom design theme.
 - A visible record of which sources have been opened and which have not.
+- An on-screen key listing every trust and certainty badge, each of its possible values and a
+  short explanation of what it means, so a reviewer never has to remember the scale.
 - Per-claim and per-source feedback flags, and a triage view for the team that reads the feedback.
 
 ## Getting started

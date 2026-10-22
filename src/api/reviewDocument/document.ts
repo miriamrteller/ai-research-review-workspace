@@ -4,7 +4,10 @@ import { ClaimId, DocumentId, text } from './ids'
 import { Claim } from './claim'
 import { Reference } from './reference'
 
-export const DocumentStatus = z.enum(['review', 'approved'])
+export const DocumentStatus = z.enum(['review', 'approved', 'revision-needed'])
+
+/** Every user action records who did it and when (ISO timestamp). */
+export const UserAction = z.strictObject({ by: text, at: z.iso.datetime() })
 
 const documentBase = {
   id: DocumentId,
@@ -17,11 +20,11 @@ const documentBase = {
 export const ReviewDocument = z
   .discriminatedUnion('status', [
     z.strictObject({ ...documentBase, status: z.literal('review') }),
+    z.strictObject({ ...documentBase, status: z.literal('approved'), approval: UserAction }),
     z.strictObject({
       ...documentBase,
-      status: z.literal('approved'),
-      approvedBy: text,
-      approvedAt: z.iso.datetime(),
+      status: z.literal('revision-needed'),
+      revision: UserAction.extend({ reason: text }),
     }),
   ])
   .superRefine((doc, ctx) => {
@@ -60,6 +63,11 @@ export const ApproveInput = z.strictObject({
   claims: z.array(z.strictObject({ id: ClaimId, text })).min(1),
 })
 
+/** Revise request: why the document is sent back. */
+export const ReviseInput = z.strictObject({ reason: text })
+
 export type DocumentStatus = z.infer<typeof DocumentStatus>
+export type UserAction = z.infer<typeof UserAction>
 export type ReviewDocument = z.infer<typeof ReviewDocument>
 export type ApproveInput = z.infer<typeof ApproveInput>
+export type ReviseInput = z.infer<typeof ReviseInput>

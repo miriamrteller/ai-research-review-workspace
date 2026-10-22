@@ -108,7 +108,63 @@ describe.each(scopes)('$name', ({ palette, scheme }) => {
   })
 })
 
+/**
+ * Extended colours (the trust-signal palette). Badges are on-X-container text on an
+ * X-container fill; the plain X role is a border or icon colour on the surface tiers.
+ */
+const extendedRoles = collectColorRoles(
+  material,
+  (selector) => !selector.includes('data-theme'),
+  '--md-ext-color-',
+)
+const EXTENDED = ['positive', 'caution', 'weak', 'contrast', 'approved'] as const
+const surfaceTiers = ['surface', 'surface-container-lowest', 'surface-container-low'] as const
+
+describe.each(['light', 'dark'] as const)('extended colours · %s', (scheme) => {
+  const palette: Palette = { ...materialRoles, ...extendedRoles }
+  const ratio = (fg: string, bg: string) =>
+    contrastRatio(palette[fg]![scheme], palette[bg]![scheme])
+
+  it.each(EXTENDED)('on-%s-container on its container ≥ 4.5:1 (badge text)', (name) => {
+    expect(ratio(`on-${name}-container`, `${name}-container`)).toBeGreaterThanOrEqual(TEXT_MIN)
+  })
+
+  it.each(EXTENDED)('on-%s on %s ≥ 4.5:1 (text)', (name) => {
+    expect(ratio(`on-${name}`, name)).toBeGreaterThanOrEqual(TEXT_MIN)
+  })
+
+  it.each(EXTENDED.flatMap((name) => surfaceTiers.map((tier) => [name, tier] as const)))(
+    '%s against %s ≥ 3:1 (border, icon)',
+    (name, tier) => {
+      expect(ratio(name, tier)).toBeGreaterThanOrEqual(NON_TEXT_MIN)
+    },
+  )
+
+  // The read-only claim paper is a 40% tint of these containers over the surface while the
+  // claim text keeps on-surface; the full container is the worst case, so it is what is tested.
+  it.each(['approved', 'caution'] as const)(
+    'on-surface on %s-container ≥ 4.5:1 (claim text on the tinted paper)',
+    (name) => {
+      expect(ratio('on-surface', `${name}-container`)).toBeGreaterThanOrEqual(TEXT_MIN)
+    },
+  )
+
+  it.each(EXTENDED.flatMap((name) => surfaceTiers.map((tier) => [name, tier] as const)))(
+    '%s-container is distinguishable from %s (≥ 1.1:1, a fill, not a text pair)',
+    (name, tier) => {
+      expect(ratio(`${name}-container`, tier)).toBeGreaterThanOrEqual(1.1)
+    },
+  )
+})
+
 describe('token wiring', () => {
+  it('every extended colour is mapped to a Tailwind utility in index.css', () => {
+    const unmapped = Object.keys(extendedRoles).filter(
+      (role) => !index.includes(`--color-${role}: var(--md-ext-color-${role});`),
+    )
+    expect(unmapped).toEqual([])
+  })
+
   it('every M3 color role is mapped to a Tailwind utility in index.css', () => {
     const unmapped = Object.keys(materialRoles).filter(
       (role) => !index.includes(`--color-${role}: var(--md-sys-color-${role});`),

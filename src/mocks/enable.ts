@@ -11,13 +11,17 @@ import { delayFromLocation, scenarioFromLocation, setScenario, setSlowMs } from 
 export async function enableMocking(): Promise<void> {
   if (import.meta.env.VITE_API_MOCK !== 'true') return
 
-  const [{ network }, { handlers }] = await Promise.all([
-    import('virtual:msw'),
-    import('./handlers'),
-  ])
+  const [{ network }, { handlers }, { setReviewDocumentState }, { documentStateFromLocation }] =
+    await Promise.all([
+      import('virtual:msw'),
+      import('./handlers'),
+      import('./handlers/reviewDocument'),
+      import('./fixtures/decidedDocuments'),
+    ])
 
   setScenario(scenarioFromLocation())
   setSlowMs(delayFromLocation())
+  setReviewDocumentState(documentStateFromLocation())
   network.configure({ handlers })
   await network.enable()
 }

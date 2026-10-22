@@ -1,0 +1,31 @@
+// ClaimText — one AI claim as the reviewer reads it. Highlights when a linked card or
+// panel item is hovered or focused, and lights its own cards when hovered.
+import type { Claim } from '../../api/reviewDocument'
+import { cn } from '../../lib/cn'
+
+export type ClaimTextProps = {
+  claim: Claim
+  /** 1-based position, read as "Claim n". */
+  number: number
+  highlighted: boolean
+  onHighlight: (on: boolean) => void
+}
+
+export function ClaimText({ claim, number, highlighted, onHighlight }: ClaimTextProps) {
+  return (
+    <p
+      id={claim.id}
+      onPointerEnter={() => onHighlight(true)}
+      onPointerLeave={() => onHighlight(false)}
+      data-highlighted={highlighted || undefined}
+      className={cn(
+        'rounded-r-sm border-l-4 py-2 pl-4 type-headline-medium text-on-surface lg:mr-8 lg:self-stretch lg:py-0 lg:pl-6',
+        'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
+        highlighted ? 'border-primary bg-primary/8' : 'border-transparent',
+      )}
+    >
+      <span className="sr-only">Claim {number}. </span>
+      {claim.text}
+    </p>
+  )
+}

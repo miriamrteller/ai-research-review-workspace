@@ -71,6 +71,28 @@
   --color-on-tertiary-fixed: var(--md-sys-color-on-tertiary-fixed);
   --color-on-tertiary-fixed-variant: var(--md-sys-color-on-tertiary-fixed-variant);
 
+  /* ---- Extended colours (trust signals) → bg-positive-container, text-on-caution-container … ---- */
+  --color-positive: var(--md-ext-color-positive);
+  --color-on-positive: var(--md-ext-color-on-positive);
+  --color-positive-container: var(--md-ext-color-positive-container);
+  --color-on-positive-container: var(--md-ext-color-on-positive-container);
+  --color-caution: var(--md-ext-color-caution);
+  --color-on-caution: var(--md-ext-color-on-caution);
+  --color-caution-container: var(--md-ext-color-caution-container);
+  --color-on-caution-container: var(--md-ext-color-on-caution-container);
+  --color-weak: var(--md-ext-color-weak);
+  --color-on-weak: var(--md-ext-color-on-weak);
+  --color-weak-container: var(--md-ext-color-weak-container);
+  --color-on-weak-container: var(--md-ext-color-on-weak-container);
+  --color-contrast: var(--md-ext-color-contrast);
+  --color-on-contrast: var(--md-ext-color-on-contrast);
+  --color-contrast-container: var(--md-ext-color-contrast-container);
+  --color-on-contrast-container: var(--md-ext-color-on-contrast-container);
+  --color-approved: var(--md-ext-color-approved);
+  --color-on-approved: var(--md-ext-color-on-approved);
+  --color-approved-container: var(--md-ext-color-approved-container);
+  --color-on-approved-container: var(--md-ext-color-on-approved-container);
+
   /* ---- Shape scale → rounded-* ---- */
   --radius-*: initial;
   --radius-none: var(--md-sys-shape-corner-none);

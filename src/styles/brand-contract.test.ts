@@ -21,7 +21,7 @@ const materialRoles = Object.keys(
   collectColorRoles(material, (selector) => !selector.includes('data-theme')),
 ).sort()
 
-const BRAND_MAY_SET = [/^--md-sys-color-/, /^--md-ref-typeface-(brand|plain)$/]
+const BRAND_MAY_SET = [/^--md-sys-color-/, /^--md-ext-color-/, /^--md-ref-typeface-(brand|plain)$/]
 
 describe.each(brandFiles())('%s contract', (file) => {
   const theme = themeOf(file)
