@@ -7,6 +7,7 @@ import { ClaimList } from '../components/review/ClaimList'
 import { DocumentCaveat } from '../components/review/DocumentCaveat'
 import { DocumentLoadStatus } from '../components/review/DocumentLoadStatus'
 import { QuestionHeading } from '../components/review/QuestionHeading'
+import { ReviewSkeleton } from '../components/review/ReviewSkeleton'
 import { SourcePanel, type OpenSource } from '../components/review/SourcePanel'
 import type { ActiveLink } from '../lib/linkedHighlight'
 
@@ -50,7 +51,12 @@ export function ReviewScreen() {
   }
 
   if (isPending) {
-    return <DocumentLoadStatus state="pending" failureCount={failureCount} focusRef={statusRef} />
+    return (
+      <div className="grid gap-8">
+        <DocumentLoadStatus state="pending" failureCount={failureCount} focusRef={statusRef} />
+        <ReviewSkeleton />
+      </div>
+    )
   }
 
   return (

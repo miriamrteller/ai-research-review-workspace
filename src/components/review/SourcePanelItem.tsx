@@ -7,6 +7,7 @@ import type { Claim, Reference } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import { SourceCitations } from './SourceCitations'
 import { SourceFullText } from './SourceFullText'
+import { SourceUnavailable } from './SourceUnavailable'
 import { TrustBadge } from './TrustBadge'
 import { publishedYear, studyDesignLabel } from './labels'
 
@@ -103,20 +104,7 @@ export function SourcePanelItem({
             focusExcerpt={{ index: focusIndex, request: openRequest }}
           />
         ) : (
-          <div className="grid gap-2 bg-surface-container-lowest px-4 py-3">
-            <p className="type-body-medium text-on-surface-variant">
-              The full text is not available, so the quoted passages cannot be checked here.
-            </p>
-            <ul aria-label="Quoted passages" className="grid gap-2">
-              {excerpts.map((e, i) => (
-                <li key={i}>
-                  <blockquote className="border-l-4 border-outline-variant pl-3 type-body-medium">
-                    {e.excerpt}
-                  </blockquote>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <SourceUnavailable title={reference.title} excerpts={excerpts.map((e) => e.excerpt)} />
         )}
       </Accordion.Panel>
     </Accordion.Item>

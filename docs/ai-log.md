@@ -63,6 +63,11 @@ One line per commit: the piece, what the assistant produced, what the human chan
   is a bar that, when open, stays as a top bar above a scrollable paper of full text with no
   wrapper padding. Fixture full texts lengthened so the paper scrolls; the "Open original" link
   stays in the bar and opens a new tab. AI implemented; Miriam specified.
+- Skeletons and per-item errors (Miriam's instruction, 2026-10-22): a page-shaped skeleton
+  (aria-hidden) under the polite loading status; an unavailable source shows "Full text
+  unavailable" on its margin card and, in the panel, a clear error with a faded placeholder and
+  the quoted passages; a claim with no sources shows a "No sources" error in its margin. AI
+  implemented and tested; Miriam specified.
 
 ## Out of scope / known gaps
 

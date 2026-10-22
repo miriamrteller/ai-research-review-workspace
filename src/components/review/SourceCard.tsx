@@ -1,6 +1,7 @@
 // SourceCard — one margin card per source: a button that opens it in the side panel. Everything
 // the reviewer needs is inside the one outline: the claim's certainty and why it was lowered,
 // the title with type and year, and the trust badges, always visible (ADR 001).
+import { CircleAlert } from 'lucide-react'
 import type { ClaimSource, Grade, Reference } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import { ClaimCertainty } from './ClaimCertainty'
@@ -64,6 +65,12 @@ export function SourceCard({
         <TrustBadge signal={source.support} />
         {source.stance.value === 'contrasting' ? <TrustBadge signal={source.stance} /> : null}
       </span>
+      {reference.availability === 'unavailable' ? (
+        <span className="flex items-center gap-1 type-label-medium text-error">
+          <CircleAlert aria-hidden="true" className="size-3.5" />
+          Full text unavailable
+        </span>
+      ) : null}
       {edited ? (
         <span className="type-label-medium text-on-surface-variant">
           Edited, sources not re-checked

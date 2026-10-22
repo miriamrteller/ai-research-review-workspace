@@ -6,6 +6,7 @@ import { isEdited } from '../../api/reviewDocument'
 import type { ActiveLink } from '../../lib/linkedHighlight'
 import { isCardHighlighted, isClaimHighlighted } from '../../lib/linkedHighlight'
 import { weakestFirst } from '../../lib/sourceOrder'
+import { ClaimSourcesEmpty } from './ClaimSourcesEmpty'
 import { ClaimText } from './ClaimText'
 import { SourceCard } from './SourceCard'
 
@@ -34,6 +35,7 @@ export function ClaimRow({
     <li className="grid gap-3 px-4 py-3 first:pt-6 last:pb-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6 lg:px-0 lg:py-2 lg:first:pt-6 lg:last:pb-6">
       {/* One card per source, weakest first; each carries the claim's certainty inside it. */}
       <div className="grid content-start gap-3 lg:order-first">
+        {sources.length === 0 ? <ClaimSourcesEmpty /> : null}
         {sources.map((source) => {
           const reference = referenceById.get(source.referenceId)
           if (!reference) return null // the schema guarantees it exists; keep the type honest

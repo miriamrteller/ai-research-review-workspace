@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { reviewDocumentFixture } from '../mocks/fixtures/reviewDocument'
@@ -6,6 +6,7 @@ import { resetReviewDocument } from '../mocks/handlers/reviewDocument'
 import { setScenario, setSlowMs } from '../mocks/scenario'
 import { axe } from '../test/axe'
 import { renderWithProviders } from '../test/render'
+import { ClaimRow } from '../components/review/ClaimRow'
 import { ReviewScreen } from './ReviewScreen'
 
 /**
@@ -130,19 +131,55 @@ describe('ReviewScreen · reviewing', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('sees that an unresolved source has no link and shows its quoted passages instead', async () => {
+  it('sees that an unavailable source is flagged on its card and in the panel, with its quotes', async () => {
     const user = userEvent.setup()
     renderWithProviders(<ReviewScreen />)
     await loaded()
+    // The margin card carries the error, so the gap is visible without a click.
+    expect(cardIn(2, readinessChecklist.title)).toHaveTextContent('Full text unavailable')
+
     const panel = screen.getByRole('complementary', { name: 'Sources' })
     expect(within(panel).getByText('No link. This source could not be opened.')).toBeInTheDocument()
 
     await user.click(
       within(panel).getByRole('button', { name: new RegExp(readinessChecklist.title) }),
     )
-    expect(within(panel).queryByRole('region', { name: /Full text/ })).not.toBeInTheDocument()
+    expect(within(panel).queryByRole('region', { name: /^Full text:/ })).not.toBeInTheDocument()
+    const unavailable = within(panel).getByRole('region', { name: /^Full text unavailable:/ })
+    expect(unavailable).toHaveTextContent('Full text could not be loaded')
     const quotes = within(panel).getByRole('list', { name: 'Quoted passages' })
     expect(within(quotes).getByText(claim3.sources[0]!.evidence[0]!.excerpt)).toBeInTheDocument()
+  })
+
+  it('sees the page shape as a skeleton while loading, hidden from assistive tech', async () => {
+    setScenario('slow')
+    setSlowMs(500)
+    renderWithProviders(<ReviewScreen />)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the review…')
+    const skeleton = screen.getByTestId('review-skeleton')
+    expect(skeleton).toHaveAttribute('aria-hidden', 'true')
+    await loaded()
+    expect(screen.queryByTestId('review-skeleton')).not.toBeInTheDocument()
+  })
+
+  it('sees a clear error in the margin when a claim has no sources', () => {
+    const claim = { ...claim1, sources: [] }
+    render(
+      <ol>
+        <ClaimRow
+          claim={claim}
+          number={1}
+          referenceById={new Map()}
+          active={null}
+          openReferenceId={null}
+          onActiveChange={() => {}}
+          onOpenSource={() => {}}
+        />
+      </ol>,
+    )
+    expect(screen.getByText('No sources')).toBeInTheDocument()
+    expect(screen.getByText(/No source could be loaded for this claim/)).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('has no WCAG violations with the document loaded and with a source open', async () => {
