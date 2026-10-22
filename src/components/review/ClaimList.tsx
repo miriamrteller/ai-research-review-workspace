@@ -2,6 +2,9 @@
 // The claim column sits on a "paper" (an elevated surface behind it, not behind the margin);
 // below `lg` the paper spans the whole list. Once the document is decided the paper is
 // outlined and tinted for the decision, with a tick or lock and the word in its top corner.
+// While in review, the decision buttons sit on the paper's bottom edge as a sticky bar, so they
+// stay in view while the claims are on screen and rest under the last claim at the end.
+import type { ReactNode } from 'react'
 import type { Claim, DocumentStatus, Reference, ReferenceId } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
@@ -17,6 +20,8 @@ export type ClaimListProps = {
   openReferenceId: ReferenceId | null
   onActiveChange: (active: ActiveLink | null) => void
   onOpenSource: (claim: Claim, referenceId: ReferenceId) => void
+  /** The decision buttons, shown as a sticky bar on the paper's bottom edge. */
+  actions?: ReactNode
 }
 
 export function ClaimList({
@@ -27,6 +32,7 @@ export function ClaimList({
   openReferenceId,
   onActiveChange,
   onOpenSource,
+  actions,
 }: ClaimListProps) {
   const decided = status === 'review' ? null : status
   return (
@@ -54,6 +60,12 @@ export function ClaimList({
           />
         ))}
       </ol>
+      {/* Static on short screens (landscape phones, high zoom) so it never fills the viewport. */}
+      {actions ? (
+        <div className="sticky bottom-0 z-10 rounded-b-lg border-t border-outline-variant bg-surface-container px-4 py-3 shadow-elevation-2 sm:px-6 lg:ml-[calc(240px+1.5rem)] [@media(max-height:500px)]:static">
+          {actions}
+        </div>
+      ) : null}
     </div>
   )
 }
