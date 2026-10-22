@@ -2,9 +2,15 @@
 import { http, HttpResponse } from 'msw'
 import { applyScenario } from '../applyScenario'
 import { ApproveInput, ReviseInput, type ReviewDocument } from '../../api/reviewDocument'
+import { documentFixtureFor, type DocumentState } from '../fixtures/decidedDocuments'
 import { reviewDocumentFixture } from '../fixtures/reviewDocument'
 
 let current: ReviewDocument = structuredClone(reviewDocumentFixture)
+
+/** Start from a decided document (the read-only views); `enableMocking` reads `?doc=`. */
+export const setReviewDocumentState = (state: DocumentState) => {
+  current = structuredClone(documentFixtureFor(state))
+}
 
 /** One reviewer, one tab (ADR 002): the mock knows who is signed in. */
 const REVIEWER = 'Reviewer (fictional)'

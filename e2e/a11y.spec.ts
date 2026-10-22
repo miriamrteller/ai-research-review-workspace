@@ -63,6 +63,19 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
+  for (const state of ['approved', 'revision-needed'] as const) {
+    test(`read-only document (doc=${state})`, async ({ page, gotoApp, makeAxe }) => {
+      await gotoApp(`/?doc=${state}`)
+      const main = page.getByRole('main')
+      await expect(main.getByRole('list', { name: 'AI claims' })).toBeVisible()
+      await expect(
+        main.getByText(state === 'approved' ? 'Approved' : 'Revision needed', { exact: true }),
+      ).toBeVisible()
+      const { violations } = await makeAxe().analyze()
+      expect(violations, formatViolations(violations)).toEqual([])
+    })
+  }
+
   test('API error state with retry (mock=down)', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp('/?mock=down')
     // 1 request + 3 retries honouring Retry-After: 1 → ~3 s before the alert appears.

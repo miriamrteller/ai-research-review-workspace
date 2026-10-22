@@ -88,6 +88,10 @@
   --color-on-contrast: var(--md-ext-color-on-contrast);
   --color-contrast-container: var(--md-ext-color-contrast-container);
   --color-on-contrast-container: var(--md-ext-color-on-contrast-container);
+  --color-approved: var(--md-ext-color-approved);
+  --color-on-approved: var(--md-ext-color-on-approved);
+  --color-approved-container: var(--md-ext-color-approved-container);
+  --color-on-approved-container: var(--md-ext-color-on-approved-container);
 
   /* ---- Shape scale → rounded-* ---- */
   --radius-*: initial;

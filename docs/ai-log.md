@@ -74,6 +74,12 @@ One line per commit: the piece, what the assistant produced, what the human chan
   its reason, `ReviseInput`, the mock `POST /api/review-document/revise` handler, the
   `useReviseReviewDocument` hook, the status line copy and a short schema test, and amended
   ADR 002 with the Revise action. Miriam specified; AI implemented, awaiting her review.
+- Read-only views (Miriam's instruction, 2026-10-22): once decided, the claim paper is outlined
+  and tinted (green `approved` tokens for Approved, amber `caution` for Revision needed) with a
+  tick or lock and the word in its top-right corner; no action buttons. Green is a new extended
+  colour reserved for approval, contrast-tested; amber was chosen over red (reads as rejected)
+  and grey (reads as disabled). `?doc=approved|revision-needed` serves the decided fixtures.
+  AI implemented and tested; Miriam specified.
 
 ## Out of scope / known gaps
 

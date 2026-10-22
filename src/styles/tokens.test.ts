@@ -113,7 +113,7 @@ const extendedRoles = collectColorRoles(
   (selector) => !selector.includes('data-theme'),
   '--md-ext-color-',
 )
-const EXTENDED = ['positive', 'caution', 'weak', 'contrast'] as const
+const EXTENDED = ['positive', 'caution', 'weak', 'contrast', 'approved'] as const
 const surfaceTiers = ['surface', 'surface-container-lowest', 'surface-container-low'] as const
 
 describe.each(['light', 'dark'] as const)('extended colours · %s', (scheme) => {
@@ -133,6 +133,15 @@ describe.each(['light', 'dark'] as const)('extended colours · %s', (scheme) => 
     '%s against %s ≥ 3:1 (border, icon)',
     (name, tier) => {
       expect(ratio(name, tier)).toBeGreaterThanOrEqual(NON_TEXT_MIN)
+    },
+  )
+
+  // The read-only claim paper is a 40% tint of these containers over the surface while the
+  // claim text keeps on-surface; the full container is the worst case, so it is what is tested.
+  it.each(['approved', 'caution'] as const)(
+    'on-surface on %s-container ≥ 4.5:1 (claim text on the tinted paper)',
+    (name) => {
+      expect(ratio('on-surface', `${name}-container`)).toBeGreaterThanOrEqual(TEXT_MIN)
     },
   )
 

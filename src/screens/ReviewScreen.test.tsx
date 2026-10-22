@@ -1,8 +1,9 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { revisionNeededDocumentFixture } from '../mocks/fixtures/decidedDocuments'
 import { reviewDocumentFixture } from '../mocks/fixtures/reviewDocument'
-import { resetReviewDocument } from '../mocks/handlers/reviewDocument'
+import { resetReviewDocument, setReviewDocumentState } from '../mocks/handlers/reviewDocument'
 import { setScenario, setSlowMs } from '../mocks/scenario'
 import { axe } from '../test/axe'
 import { renderWithProviders } from '../test/render'
@@ -221,5 +222,35 @@ describe('ReviewScreen · loading and errors', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
     const heading = await loaded()
     expect(heading).toHaveFocus()
+  })
+})
+
+describe('ReviewScreen · read-only after a decision', () => {
+  beforeEach(() => resetReviewDocument())
+
+  it('shows an approved document with a tick mark on the claims and no actions', async () => {
+    setReviewDocumentState('approved')
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    const claims = screen.getByRole('list', { name: 'AI claims' })
+    const paper = claims.parentElement!
+    expect(within(paper).getByText('Approved')).toBeInTheDocument()
+    expect(within(paper).queryByText('Revision needed')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Approve$/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Revise$/ })).not.toBeInTheDocument()
+    // Sources stay checkable in the read-only view.
+    expect(cardIn(0, quarterlyReview.title)).toBeEnabled()
+  })
+
+  it('shows a revision-needed document with a lock mark and the reason', async () => {
+    setReviewDocumentState('revision-needed')
+    const { container } = renderWithProviders(<ReviewScreen />)
+    await loaded()
+    const paper = screen.getByRole('list', { name: 'AI claims' }).parentElement!
+    expect(within(paper).getByText('Revision needed')).toBeInTheDocument()
+    if (revisionNeededDocumentFixture.status !== 'revision-needed') throw new Error('fixture')
+    expect(screen.getByText(revisionNeededDocumentFixture.revision.reason)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Approve$/ })).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

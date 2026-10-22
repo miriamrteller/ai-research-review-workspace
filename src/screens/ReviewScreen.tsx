@@ -66,6 +66,7 @@ export function ReviewScreen() {
         <DocumentCaveat caveat={data.caveat} />
         <ClaimList
           claims={data.claims}
+          status={data.status}
           referenceById={referenceById}
           active={active}
           openReferenceId={openSource?.referenceId ?? null}

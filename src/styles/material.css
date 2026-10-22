@@ -139,6 +139,13 @@
   --md-ext-color-on-contrast: light-dark(#ffffff, #530070);
   --md-ext-color-contrast-container: light-dark(#f9d8ff, #730d98);
   --md-ext-color-on-contrast-container: light-dark(#320046, #f9d8ff);
+
+  /* Decision state, not a trust signal: green is reserved for "approved", the one place
+     where the checking is finished. Revision needed reuses the caution (amber) role. */
+  --md-ext-color-approved: light-dark(#006e28, #75dc81);
+  --md-ext-color-on-approved: light-dark(#ffffff, #003911);
+  --md-ext-color-approved-container: light-dark(#91f99b, #00531d);
+  --md-ext-color-on-approved-container: light-dark(#002107, #91f99b);
 }
 
 /* --------------------------------------------------------------------------
