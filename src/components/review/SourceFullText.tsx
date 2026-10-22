@@ -16,12 +16,15 @@ export function SourceFullText({ title, fullText, excerpts, focusExcerpt }: Sour
   const marks = useRef(new Map<number, HTMLElement>())
   const { segments, missing } = segmentByExcerpts(fullText, excerpts)
 
+  // Keyed on the index and the request, not the wrapper object: the parent builds a new
+  // wrapper on every render, and a highlight change must not pull focus back to the passage.
+  const { index: focusIndex, request: focusRequest } = focusExcerpt
   useEffect(() => {
-    const target = marks.current.get(focusExcerpt.index) ?? marks.current.values().next().value
+    const target = marks.current.get(focusIndex) ?? marks.current.values().next().value
     if (!target) return
     target.scrollIntoView({ block: 'center' })
     target.focus({ preventScroll: true })
-  }, [focusExcerpt])
+  }, [focusIndex, focusRequest])
 
   return (
     <div className="grid">
