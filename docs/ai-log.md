@@ -120,6 +120,8 @@ One line per commit: the piece, what the assistant produced, what the human chan
   and disclaimer, discards by button and Escape, empty claim refused, warned on leaving,
   approves edited claims), contrast pairs for the new tones, and browser tests (tab order,
   tree, keyboard Edit/Escape/Save, editing group, three new axe states). Awaiting review.
+- Edit flow docs: AI marked claim editing as built in `docs/architecture.md` and updated the
+  known gaps. Awaiting review.
 
 ## Out of scope / known gaps
 
@@ -128,4 +130,5 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Hover and focus highlight is in; the panel item's "Back to claim" button and skip links from
   the research doc are not built.
 - Panel items keep document order; the research doc's "sort by risk" is not applied.
-- Edit flow: next task (ADR 002). Approve and Revise are in.
+- Edit flow: no undo, versions or saved drafts (ADR 002); unapproved edits are lost on reload,
+  and the page warns first.
