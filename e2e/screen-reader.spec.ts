@@ -68,6 +68,9 @@ function expectedTree(themeLabel: string): string {
         - heading /^${checklist.title}.*Unresolved$/ [level=3]:
           - button /^${checklist.title}.*Unresolved$/
         - paragraph: No link. This source could not be opened.
+    - complementary "Feedback":
+      - status
+      - button "Feedback"
   `
 }
 
@@ -109,7 +112,10 @@ test.describe('screen reader experience', () => {
     await waitForDocument(page)
     await expect(page.getByRole('banner')).toHaveCount(1)
     await expect(page.getByRole('main')).toHaveCount(1)
-    await expect(page.getByRole('complementary')).toHaveCount(1)
+    // Two asides, each with its own name so landmark navigation can tell them apart.
+    await expect(page.getByRole('complementary')).toHaveCount(2)
+    await expect(page.getByRole('complementary', { name: 'Sources' })).toHaveCount(1)
+    await expect(page.getByRole('complementary', { name: 'Feedback' })).toHaveCount(1)
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 
     // Heading levels may only step down by one at a time: h1 → h2 → h3, never h1 → h3.
@@ -324,6 +330,48 @@ test.describe('screen reader experience', () => {
           - mark: /Start of cited passage\\. Incomplete mandatory fields accounted for 42% of recorded data-quality issues\\. End of cited passage\\./
     `)
     expect(await focusedDescription(page)).toMatch(/^mark /)
+  })
+
+  test('the feedback dialog is modal, named and described, and sending is announced', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    const aside = page.getByRole('complementary', { name: 'Feedback' })
+    const trigger = aside.getByRole('button', { name: 'Feedback' })
+    await trigger.click()
+
+    const dialog = page.getByRole('dialog', { name: 'Feedback on this workspace' })
+    await expect(dialog).toHaveAccessibleDescription(
+      'This goes to the team that builds the workspace. It does not change your review.',
+    )
+    await expect(dialog).toMatchAriaSnapshot(`
+      - dialog "Feedback on this workspace":
+        - heading "Feedback on this workspace" [level=2]
+        - paragraph: This goes to the team that builds the workspace. It does not change your review.
+        - text: How easy was this review?
+        - radiogroup "How easy was this review?":
+          - radio "Very hard"
+          - radio "Hard"
+          - radio "OK"
+          - radio "Easy"
+          - radio "Very easy"
+        - text: Topic
+        - combobox "Topic"
+        - text: What was difficult or missing?
+        - textbox "What was difficult or missing?"
+        - paragraph: Up to 1,000 characters
+        - button "Cancel"
+        - button "Send feedback"
+    `)
+    await expect(page.getByRole('main')).toHaveCount(0)
+    await expect(page.getByRole('complementary')).toHaveCount(0)
+
+    await dialog.getByRole('radio', { name: 'Easy', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Send feedback' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(aside.getByRole('status')).toHaveText('Feedback sent. Thank you.')
+    await expect(trigger).toBeFocused()
   })
 
   test('choosing a theme from the menu returns focus to the trigger (WCAG 2.4.3)', async ({
