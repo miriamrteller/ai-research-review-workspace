@@ -3,6 +3,7 @@
 // presentational pieces: question, caveat, claims with their margin cards, side panel.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useReviewDocument, type Reference, type ReferenceId } from '../api/reviewDocument'
+import { BadgeKey } from '../components/review/BadgeKey'
 import { ClaimList } from '../components/review/ClaimList'
 import { DocumentCaveat } from '../components/review/DocumentCaveat'
 import { DocumentLoadStatus } from '../components/review/DocumentLoadStatus'
@@ -61,6 +62,9 @@ export function ReviewScreen() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+      <div className="flex justify-end lg:col-span-2">
+        <BadgeKey />
+      </div>
       <article aria-labelledby="review-question" className="grid gap-6">
         <QuestionHeading document={data} ref={headingRef} />
         <DocumentCaveat caveat={data.caveat} />

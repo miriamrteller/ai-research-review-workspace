@@ -65,6 +65,7 @@ test.describe('keyboard operability', () => {
     const expectedOrder: Array<string | RegExp> = [
       `Theme: ${THEME_LABELS[theme]}`,
       'Scheme',
+      'Badge key',
       new RegExp(`High certainty.*${quarterly.title}.*Verified.*Supported$`),
       new RegExp(`Low certainty.*${naming.title}.*Verified.*Partial$`),
       new RegExp(`Moderate certainty.*${checklist.title}.*Unresolved.*Supported$`),
@@ -125,6 +126,22 @@ test.describe('keyboard operability', () => {
     // The passage is inside the scrollable region and the region is not a focus trap.
     await page.keyboard.press('Tab')
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
+  })
+
+  test('Enter on Badge key opens the key, Escape closes it and returns focus', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    const button = page.getByRole('main').getByRole('button', { name: 'Badge key' })
+    await button.focus()
+    await page.keyboard.press('Enter')
+    const key = page.getByRole('dialog', { name: 'Badge key' })
+    await expect(key).toBeVisible()
+    await expect(key.getByRole('rowheader', { name: 'Very low certainty' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(key).toBeHidden()
+    await expect(button).toBeFocused()
   })
 
   test('theme menu is operable with arrow keys and applies the selection', async ({
