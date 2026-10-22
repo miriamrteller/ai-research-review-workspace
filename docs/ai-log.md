@@ -127,6 +127,14 @@ One line per commit: the piece, what the assistant produced, what the human chan
   level with the question, in the Sources column's first row, so the question does not move
   down. A grid cell rather than absolute positioning, so it never overlaps text at zoom or on
   narrow screens; it stays first in the tab order. AI implemented; Miriam specified.
+- Decision bar on the claims card (Miriam's instruction, 2026-10-22): Approve and Revise are
+  the primary actions and must always be visible. AI researched five placements with mockups
+  and recommended a sticky bar under the claims; Miriam asked for it on the claims card itself.
+  Now the buttons sit on the card's bottom edge, sticky inside it, static on short screens.
+- Decision bar keeps focus clear (WCAG 2.4.11): below 1200px the Feedback button rides above
+  the bar, and scroll padding and main's bottom padding grow to match. AI implemented.
+- Decision bar tests: AI wrote e2e checks that both buttons are in view at the top and middle
+  of the claims at 1366x768, 1024x768 and 820x1180, and that the bar covers no focused control.
 
 ## Out of scope / known gaps
 
