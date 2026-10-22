@@ -59,3 +59,6 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Side panel borders (Miriam's instruction, 2026-10-22): each source in the expandable list
   is its own outlined box, coloured by its reference check like the margin cards, with space
   between them. AI implemented; Miriam specified.
+- Text size floor (Miriam's instruction, 2026-10-22): no text below 11px. The smallest size in
+  use is 12px; a new test fails if any type-scale size drops below 11px or a component sets
+  its own font size. AI wrote the test; Miriam specified the rule.
