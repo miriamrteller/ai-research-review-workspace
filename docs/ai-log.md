@@ -97,6 +97,13 @@ One line per commit: the piece, what the assistant produced, what the human chan
   reverted; cards stay aligned with their claim (Miriam chose full cards, aligned), rows are
   tighter, and claim text is one type step bigger (headline medium) so it fills each row. AI
   implemented; Miriam specified.
+- Approve and Revise (Miriam's instruction, 2026-10-22): AI generated `ReviewActions` (two
+  Base UI dialogs: Approve confirms; Revise asks for a reason and refuses an empty one; the
+  request's progress and error stay inside the dialog with the same button as the retry) and
+  wired it into `ReviewScreen`, which focuses the status line after a decision so who, when and
+  why are read out. Journey tests by role with axe on the dialogs and both read-only states;
+  browser suites gain the buttons in the tree and tab order, the dialogs and decided states in
+  the axe matrix. Miriam specified; AI implemented, awaiting her review.
 
 ## Out of scope / known gaps
 
