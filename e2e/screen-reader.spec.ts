@@ -37,6 +37,7 @@ function expectedTree(themeLabel: string): string {
       - text: Scheme
       - combobox "Scheme": System
     - main:
+      - button "Badge key"
       - article "${doc.question}":
         - heading "${doc.question}" [level=2]
         - paragraph: In review

@@ -50,7 +50,8 @@ One line per commit: the piece, what the assistant produced, what the human chan
   moved inside each source card, no inner outlines; a claim with two sources repeats its
   certainty on both cards. AI implemented and updated the tests; Miriam specified.
 - README (Miriam's instruction, 2026-10-22): added "an on-screen key for every badge and value"
-  to the list of things to add with more time. Miriam specified; AI wrote the line.
+  to the list of things to add with more time. Miriam specified; AI wrote the line. Built the
+  same day (next entry), so the line moved into the Uncertainty section.
 - Side panel borders (Miriam's instruction, 2026-10-22): each source in the expandable list
   is its own outlined box, coloured by its reference check like the margin cards, with space
   between them. AI implemented; Miriam specified.
@@ -107,6 +108,25 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - README trade-off (Miriam's instruction, 2026-10-22): added that gating merges on CI slows
   setup and development in a timebox but is worth the wait in real work to keep the code clean.
   Miriam specified; AI wrote the line.
+- Badge key (Miriam's instruction, 2026-10-22): a "Badge key" button at the top right of the
+  review screen opens a Base UI popover with one small table per signal (reference check,
+  claim support, stance, GRADE certainty), each value as its TrustBadge beside a one-line
+  meaning. Values are read from the Zod enums; words and meanings live in labels.ts. Click or
+  Enter opens it, hover is an extra, Escape closes it and focus returns. Miriam asked for a
+  compact table in the top right that enlarges on hover or click; AI chose click as the main
+  path with hover as an extra, wrote the meanings, the unit test and the e2e updates.
+- Badge key as one table (Miriam's instruction, 2026-10-22): after seeing the screenshots
+  Miriam found four side-by-side tables unclear and asked for a real table with striped rows.
+  Now one table with Badge and Meaning column headers, a header row per signal with its
+  question, and striped value rows. AI implemented and updated the test; Miriam specified.
+- Badge key placement and questions (Miriam's instruction, 2026-10-22): the button moved onto
+  the question's row, and each signal has one plain question taken from the "Question it
+  answers" column of the AI research UX notes (stance, absent there, is adapted from the schema).
+  The popup no longer scrolls, which axe flagged as a scroll region without keyboard access.
+- Badge key far right (Miriam's instruction, 2026-10-22): the button moved to the far right,
+  level with the question, in the Sources column's first row, so the question does not move
+  down. A grid cell rather than absolute positioning, so it never overlaps text at zoom or on
+  narrow screens; it stays first in the tab order. AI implemented; Miriam specified.
 - Edit schema (Miriam's instruction, 2026-10-22): AI moved `UserAction` to its own module, added
   an optional `edit` (who, when) to each claim and `editedAt` to the approve request; the mock
   records the reviewer and the save time on each edited claim. AI-generated, awaiting review.
