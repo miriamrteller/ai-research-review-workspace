@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { THEME_LABELS } from '../src/lib/theme'
 import { reviewDocumentFixture } from '../src/mocks/fixtures/reviewDocument'
-import { expect, test } from './fixtures'
+import { expect, revealTopBar, test } from './fixtures'
 
 /**
  * What a screen reader user gets — asserted from the accessibility tree, not the DOM.
@@ -23,9 +23,9 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
   throw new Error('fixture shape changed')
 
 /**
- * The tree a screen reader walks on the page at rest, in reading order: question, caveat,
- * then per claim its margin cards (weakest first, each naming the claim's certainty, the
- * source and its badges) and the claim text, the Approve and Revise buttons; then
+ * The tree a screen reader walks on the page at rest, in reading order: question, then per
+ * claim its margin cards (weakest first, each naming the claim's certainty and the source's
+ * badges, then the source) and the claim text, the AI caveat at the foot of the claims, the Approve and Revise buttons; then
  * the Sources panel with one heading + button per source and a link where there is one.
  */
 function expectedTree(themeLabel: string): string {
@@ -41,21 +41,21 @@ function expectedTree(themeLabel: string): string {
       - article "${doc.question}":
         - heading "${doc.question}" [level=2]
         - paragraph: In review
+        - list "AI claims":
+          - listitem:
+            - button /^High certainty.*Verified.*Supported.*${quarterly.title}/
+            - paragraph: Claim 1. ${claim1.text}
+          - listitem:
+            - button /^Low certainty.*Verified.*Partial.*${naming.title}/
+            - paragraph: Claim 2. ${claim2.text}
+          - listitem:
+            - button /^Moderate certainty.*Unresolved.*Supported.*${checklist.title}.*Full text unavailable$/
+            - button /^Moderate certainty.*Verified.*Unsupported.*${quarterly.title}/
+            - paragraph: Claim 3. ${claim3.text}
         - note:
           - paragraph:
             - strong: AI-generated answer, needs human review.
             - text: ${doc.caveat}
-        - list "AI claims":
-          - listitem:
-            - button /^High certainty.*${quarterly.title}.*Verified.*Supported$/
-            - paragraph: Claim 1. ${claim1.text}
-          - listitem:
-            - button /^Low certainty.*${naming.title}.*Verified.*Partial$/
-            - paragraph: Claim 2. ${claim2.text}
-          - listitem:
-            - button /^Moderate certainty.*${checklist.title}.*Unresolved.*Supported.*Full text unavailable$/
-            - button /^Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$/
-            - paragraph: Claim 3. ${claim3.text}
         - button "Approve"
         - button "Revise"
       - complementary "Sources":
@@ -169,6 +169,7 @@ test.describe('screen reader experience', () => {
     await expect(scheme).toHaveText('System')
     await expect(scheme).toHaveAttribute('aria-haspopup', 'listbox')
     await expect(scheme).toHaveAttribute('aria-expanded', 'false')
+    await revealTopBar(page)
     await scheme.click()
     await expect(scheme).toHaveAttribute('aria-expanded', 'true')
     await expect(page.getByRole('option', { name: 'System' })).toHaveAttribute(
