@@ -89,6 +89,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
   claims flow inline in one paragraph on a shorter paper, and each claim's cards float into the
   margin, stacking when they run long. The two-way highlight (tint plus underline on the
   sentence) works by hover and focus, checked in a browser. AI implemented; Miriam specified.
+- Claim spacing (Miriam's instruction and choice, 2026-10-22): the one-paragraph layout was
+  reverted; cards stay aligned with their claim (Miriam chose full cards, aligned), rows are
+  tighter, and claim text is one type step bigger (headline medium) so it fills each row. AI
+  implemented; Miriam specified.
 
 ## Out of scope / known gaps
 
