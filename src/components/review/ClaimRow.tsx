@@ -32,7 +32,7 @@ export function ClaimRow({
   const sources = weakestFirst(claim.sources, referenceById)
   const edited = isEdited(claim)
   return (
-    <li className="grid gap-3 px-4 py-3 first:pt-6 last:pb-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6 lg:px-0 lg:py-2 lg:first:pt-6 lg:last:pb-6">
+    <li className="grid gap-3 px-4 py-3 first:pt-6 last:pb-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6 lg:px-0 lg:py-1.5 lg:first:pt-6 lg:last:pb-6">
       {/* One card per source, weakest first; each carries the claim's certainty inside it. */}
       <div className="grid content-start gap-3 lg:order-first">
         {sources.length === 0 ? <ClaimSourcesEmpty /> : null}

@@ -29,7 +29,7 @@ The user is a scientific researcher, qualified to understand the text and the so
 - They may edit the text.
 - They approve the claim. It is marked approved and becomes read-only.
 - Or they send the whole claim back for revision, with a reason. That also makes it read-only.
-- A separate section lets them leave feedback on the AI research review workflow.
+- A "Feedback" button in the bottom-right corner opens a short dialog for feedback on the review workspace itself. It never blocks or changes the review.
 
 ## Accessibility and design choices
 
@@ -53,11 +53,11 @@ On a wide screen the sources are margin cards beside the text, showing the key i
 
 ### Uncertainty
 
-Each source shows its confidence as a badge: an icon, a colour, and a word. From research on what a reviewer needs in order to judge a claim, the scale has four measures of reliability, each with three or four values, and a fifth measure of the source itself with eight possible values. With that information marked on the page, the human-in-the-loop task stays the review. A "Badge key" button at the top right opens a key listing every badge with a one-line meaning, so a reviewer never has to remember the scale.
+Each source shows its confidence as a badge: an icon, a colour, and a word. From research on what a reviewer needs in order to judge a claim, the scale has four measures of reliability, each with three or four values, and a fifth measure of the source itself with eight possible values. With that information marked on the page, the human-in-the-loop task stays the review. A "Badge key" button beside the question opens a key listing every badge with a one-line meaning, so a reviewer never has to remember the scale.
 
 ### Feedback
 
-A workspace in review looks different from one that has been approved and is now read-only. The edit area shows when edits are unsaved. A simple feedback dialog is there for anything the reviewer found difficult or missing.
+A workspace in review looks different from one that has been approved and is now read-only. The edit area shows when edits are unsaved. A "Feedback" button in the bottom-right corner opens a short dialog for anything the reviewer found difficult or missing: a 1 to 5 ease rating, a topic, and a comment. Each submission records who sent it and when. The button stays low emphasis so it does not compete with Approve, and the page keeps enough space below its content that the button never covers a focused control. Below 600px it sits at the end of the page instead.
 
 ### Error recovery
 
@@ -79,6 +79,7 @@ The mock API produces a clear error state, and errors are written so the reviewe
 - Encryption of data sent.
 - A custom design theme.
 - A visible record of which sources have been opened and which have not.
+- Per-claim and per-source feedback flags, and a triage view for the team that reads the feedback.
 
 ## Getting started
 

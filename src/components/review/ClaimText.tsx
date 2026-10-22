@@ -19,7 +19,7 @@ export function ClaimText({ claim, number, highlighted, onHighlight }: ClaimText
       onPointerLeave={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'rounded-r-sm border-l-4 py-2 pl-4 type-headline-small text-on-surface lg:mr-8 lg:pl-6',
+        'rounded-r-sm border-l-4 py-2 pl-4 type-headline-medium text-on-surface lg:mr-8 lg:self-stretch lg:py-0 lg:pl-6',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
         highlighted ? 'border-primary bg-primary/8' : 'border-transparent',
       )}

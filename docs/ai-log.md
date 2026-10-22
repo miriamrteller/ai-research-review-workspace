@@ -3,6 +3,10 @@
 One line per commit: the piece, what the assistant produced, what the human changed or rejected.
 "Awaiting Miriam's review" means she has not yet confirmed or corrected the entry.
 
+- Feedback schema: AI generated; author + timestamp on receipt per Miriam's rule. Awaiting review.
+- Feedback mock API and hook: AI generated. Awaiting review.
+- Feedback dialog: AI built a header button; Miriam moved it to a bottom-right FAB.
+- Feedback tests: AI generated journey, axe, e2e and focus-not-obscured tests. Awaiting review.
 - API wiring: AI switched `queries.ts` from raw `fetch` to `request()` from `client.ts`, registered
   `reviewDocumentHandlers` in `handlers/index.ts`, and deleted the hand-written `src/types.ts` now
   that the Zod schemas exist. AI-generated, awaiting Miriam's review.
@@ -86,6 +90,14 @@ One line per commit: the piece, what the assistant produced, what the human chan
   the heading. The tab-order and reading-order specs now expect "Full text unavailable" on the
   unresolved card. Earlier local runs had reused a stale preview server; runs now use a fresh
   mock build. AI-generated, awaiting Miriam's review.
+- Claims as one paragraph (Miriam's instruction, 2026-10-22): from the `lg` breakpoint the
+  claims flow inline in one paragraph on a shorter paper, and each claim's cards float into the
+  margin, stacking when they run long. The two-way highlight (tint plus underline on the
+  sentence) works by hover and focus, checked in a browser. AI implemented; Miriam specified.
+- Claim spacing (Miriam's instruction and choice, 2026-10-22): the one-paragraph layout was
+  reverted; cards stay aligned with their claim (Miriam chose full cards, aligned), rows are
+  tighter, and claim text is one type step bigger (headline medium) so it fills each row. AI
+  implemented; Miriam specified.
 - Badge key (Miriam's instruction, 2026-10-22): a "Badge key" button at the top right of the
   review screen opens a Base UI popover with one small table per signal (reference check,
   claim support, stance, GRADE certainty), each value as its TrustBadge beside a one-line
@@ -99,7 +111,7 @@ One line per commit: the piece, what the assistant produced, what the human chan
   question, and striped value rows. AI implemented and updated the test; Miriam specified.
 - Badge key placement and questions (Miriam's instruction, 2026-10-22): the button moved onto
   the question's row, and each signal has one plain question taken from the "Question it
-  answers" column of the AI research UX notes (stance, absent there, follows the schema).
+  answers" column of the AI research UX notes (stance, absent there, is adapted from the schema).
   The popup no longer scrolls, which axe flagged as a scroll region without keyboard access.
 
 ## Out of scope / known gaps

@@ -77,6 +77,7 @@ test.describe('keyboard operability', () => {
       new RegExp(`^${naming.title}.*Verified$`),
       /^Open original/,
       new RegExp(`^${checklist.title}.*Unresolved$`),
+      'Feedback',
     ]
 
     for (const expected of expectedOrder) {
@@ -128,6 +129,57 @@ test.describe('keyboard operability', () => {
     // The passage is inside the scrollable region and the region is not a focus trap.
     await page.keyboard.press('Tab')
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
+  })
+
+  test('feedback dialog opens with Enter, closes on Escape, and returns focus to its trigger', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    const trigger = page
+      .getByRole('complementary', { name: 'Feedback' })
+      .getByRole('button', { name: 'Feedback' })
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+
+    const dialog = page.getByRole('dialog', { name: 'Feedback on this workspace' })
+    await expect(dialog).toBeVisible()
+
+    // Arrow keys move through the rating, the way a radio group should.
+    await page.getByRole('radio', { name: 'Very hard' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByRole('radio', { name: 'Hard', exact: true })).toBeFocused()
+
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+  })
+
+  test('the fixed feedback button never covers a focused control (WCAG 2.4.11)', async ({
+    page,
+    gotoApp,
+  }) => {
+    // A short window, so the page scrolls and every control passes under the corner.
+    await page.setViewportSize({ width: 1024, height: 480 })
+    await gotoApp()
+    const fab = page
+      .getByRole('complementary', { name: 'Feedback' })
+      .getByRole('button', { name: 'Feedback' })
+
+    for (let i = 0; i < 20; i += 1) {
+      await page.keyboard.press('Tab')
+      const overlap = await page.evaluate(() => {
+        const focused = document.activeElement
+        const button = document.querySelector('aside[aria-label="Feedback"] button')
+        if (!focused || !button || focused === button || focused === document.body) return null
+        const a = focused.getBoundingClientRect()
+        const b = button.getBoundingClientRect()
+        const covered = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+        return covered ? (focused.textContent ?? focused.tagName).trim() : null
+      })
+      expect(overlap, `focused control hidden under the feedback button`).toBeNull()
+      if (await fab.evaluate((el) => el === document.activeElement)) break
+    }
   })
 
   test('Enter on Badge key opens the key, Escape closes it and returns focus', async ({
