@@ -425,7 +425,7 @@ test.describe('screen reader experience', () => {
 
     const group = main.getByRole('group', { name: 'Claim wording' })
     await expect(group.getByRole('textbox')).toHaveCount(3)
-    const first = group.getByRole('textbox', { name: 'Claim 1 of 3' })
+    const first = group.getByRole('textbox', { name: 'Claim 1', exact: true })
     await expect(first).toBeFocused()
     // Each field is described by its sources, so they are heard with the claim.
     await expect(first).toHaveAccessibleDescription(new RegExp(quarterly.title))

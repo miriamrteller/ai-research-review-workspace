@@ -352,8 +352,7 @@ describe('ReviewScreen · editing claims', () => {
 
   const article = () => screen.getByRole('article')
   const button = (name: string) => within(article()).getByRole('button', { name })
-  const field = (n: number) =>
-    within(article()).getByRole('textbox', { name: `Claim ${n} of ${doc.claims.length}` })
+  const field = (n: number) => within(article()).getByRole('textbox', { name: `Claim ${n}` })
   const reworded = 'Most failed submissions in the quarter had a required field left empty.'
 
   it('opens the claims for editing from the Edit button, and Approve waits until edits are saved', async () => {

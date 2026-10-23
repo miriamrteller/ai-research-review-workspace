@@ -31,7 +31,6 @@ export type ClaimRowProps = {
   sourceNav: (card: ReactNode) => ReactNode
   /** Present while the claims are open for editing. */
   field?: {
-    total: number
     empty: boolean
     onChange: (text: string) => void
     onEscape: () => void
@@ -84,7 +83,6 @@ export function ClaimRow({
         {field ? (
           <ClaimField
             number={number}
-            total={field.total}
             value={claim.text}
             // The group's list is named, so its titles only reach the description by their ids.
             describedBy={[
