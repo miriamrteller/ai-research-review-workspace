@@ -70,22 +70,33 @@ export function ReviewScreen() {
     [data],
   )
 
+  // Until the question loads, the page's h1 is the workspace name, for screen readers.
+  const pageTitle = (
+    <h1 tabIndex={-1} className="sr-only">
+      AI Research Review Workspace
+    </h1>
+  )
+
   if (isError) {
     return (
-      <DocumentLoadStatus
-        state="error"
-        error={error}
-        onRetry={() => {
-          focusAfterRetry.current = true
-          void refetch()
-        }}
-      />
+      <>
+        {pageTitle}
+        <DocumentLoadStatus
+          state="error"
+          error={error}
+          onRetry={() => {
+            focusAfterRetry.current = true
+            void refetch()
+          }}
+        />
+      </>
     )
   }
 
   if (isPending) {
     return (
       <div className="grid gap-8">
+        {pageTitle}
         <DocumentLoadStatus state="pending" failureCount={failureCount} focusRef={statusRef} />
         <ReviewSkeleton />
       </div>
@@ -94,13 +105,12 @@ export function ReviewScreen() {
 
   return (
     <article aria-labelledby="review-question" className="grid gap-6 lg:gap-2">
-      {/* The badge key sits top right, beside the question (Miriam, 2026-10-23). */}
-      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1 basis-[32rem]">
-          <QuestionHeading document={data} ref={headingRef} statusRef={decisionRef} />
-        </div>
-        <BadgeKey />
-      </div>
+      <QuestionHeading
+        document={data}
+        ref={headingRef}
+        statusRef={decisionRef}
+        action={<BadgeKey />}
+      />
       <ClaimList
         claims={draft.shownClaims}
         status={data.status}
@@ -108,7 +118,8 @@ export function ReviewScreen() {
         active={active}
         openSource={openSource}
         onActiveChange={setActive}
-        header={<DocumentCaveat caveat={data.caveat} />}
+        // The caveat asks for human review; once approved, that review is done (Miriam).
+        header={data.status === 'approved' ? undefined : <DocumentCaveat caveat={data.caveat} />}
         onToggleSource={(claim, referenceId) =>
           setOpenSource((current) =>
             current?.referenceId === referenceId && current.claimId === claim.id

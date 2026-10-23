@@ -303,6 +303,37 @@ One line per commit: the piece, what the assistant produced, what the human chan
   reviewer name now lives in `src/lib/reviewer.ts`, shared by the screen and the mock server.
   AI implemented; Miriam specified.
 
+- Certainty inside each card (Miriam, 2026-10-23: "why isn't the grade measurement within the
+  panel box", "it's ambiguous as to what source it's referring to"): the claim's certainty,
+  reason and edited flag now open every source card, and the separate group head is gone.
+  Bars are a little tighter at `lg` so 1366×657 still fits. AI implemented; Miriam specified.
+
+- Card layout (Miriam's choices, 2026-10-23): title on top with the certainty chip at its far
+  right; the reason labelled "Why lowered:" in italic grey; quotes set off by a left rule, so the
+  note and the quote no longer look alike. The note stays visible (trust signals are never
+  behind a click). Panel 43rem at `lg` to keep 1366×657. AI proposed and built; Miriam chose.
+
+- Page heading (Miriam, 2026-10-23: "maybe doesn't need its own paper... h1"): the review
+  question is the page's one h1, on the page itself with more space below it; badge key at the
+  top right beside it, Feedback stays bottom right (Miriam: "feedback bottom right badge key top
+  right"). AI built; Miriam chose.
+
+- Citation numbers (Miriam's decision, 2026-10-23): a small number after each backed phrase in a
+  claim, and the same number before its source card's title. Visual only; screen readers already
+  hear each claim's sources as a named list. AI built; Miriam chose.
+
+- Mock reviewer name (Miriam's idea, 2026-10-23): the signed-in reviewer in the mock and
+  fixtures is "Prof. I. C. Everything" instead of "Reviewer (fictional)". AI renamed it in the
+  handlers, fixtures and tests.
+
+- AI caveat after approval (Miriam, 2026-10-23: "once it's approved we don't need the ai
+  disclaimer anymore"): the "AI-generated answer, needs human review" note is hidden once the
+  review is approved, and stays while in review or sent back. AI built it.
+
+- Merge of #26 and #27 into the source cards (2026-10-23): kept #24's h1 and badge key, #26's
+  page frame, and #27's removal of "sources not re-checked" (also taken off the source cards).
+  The gap under the question went from 20px to 10px, so 1366×657 still has no scroll. AI merged it.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the

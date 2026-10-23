@@ -22,19 +22,18 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
   throw new Error('fixture shape changed')
 
 /**
- * The tree a screen reader walks on the page at rest, in reading order: question, the badge
- * key beside it, then the AI caveat and the Edit button that share the claim box's top row,
- * then per claim the claim text followed by its sources (weakest first), each a button named
- * by the source's title alone; then the Approve and Revise buttons. The order is
+ * The tree a screen reader walks on the page at rest, in reading order: question, then the
+ * badge key at the right of the question, the AI caveat and the Edit button that share the
+ * claim box's top row, then per claim the claim text followed by its sources (weakest first), each
+ * a button named by the source's title alone; then the Approve and Revise buttons. The order is
  * the same at every width: from 840px the sources sit beside their claim, below it under it.
  * Snapshots match a subset, so the badges and quotes between these nodes are not restated.
  */
 function expectedTree(): string {
   return `
     - main:
-      - heading "AI Research Review Workspace" [level=1]
       - article "${doc.question}":
-        - heading "${doc.question}" [level=2]
+        - heading "${doc.question}" [level=1]
         - paragraph: In review
         - button "Badge key"
         - note:
@@ -76,7 +75,7 @@ async function waitForApi(page: Page) {
 }
 
 async function waitForDocument(page: Page) {
-  await expect(page.getByRole('heading', { level: 2, name: doc.question })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: doc.question })).toBeVisible()
 }
 
 const firstBar = (page: Page) =>
@@ -134,11 +133,11 @@ test.describe('screen reader experience', () => {
     await waitForApi(page)
     await waitForDocument(page)
 
-    // A source bar: named by its title, described by its badges and quote, and its state
+    // A source bar: named by its title, described by its certainty, badges and quote, and its state
     // says whether the source is open.
     const bar = firstBar(page)
     await expect(bar).toHaveAccessibleName(quarterly.title)
-    await expect(bar).toHaveAccessibleDescription(/^Verified Supported Agrees /)
+    await expect(bar).toHaveAccessibleDescription(/^High certainty Verified Supported Agrees /)
     await expect(bar).toHaveAttribute('aria-expanded', 'false')
     await bar.click()
     await expect(firstBar(page)).toHaveAttribute('aria-expanded', 'true')
@@ -381,7 +380,7 @@ test.describe('screen reader experience', () => {
     await page.keyboard.press('Enter')
 
     await expect(dialog).toBeHidden()
-    const status = page.getByRole('main').getByText(/^Approved by Reviewer \(fictional\) on/)
+    const status = page.getByRole('main').getByText(/^Approved by Prof\. I\. C\. Everything on/)
     await expect(status).toBeVisible()
     await expect(status.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}T/)
     expect(await focusedDescription(page)).toMatch(/^p "Approved by/)

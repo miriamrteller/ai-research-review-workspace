@@ -22,6 +22,7 @@ export type SourceReaderProps = {
   openRequest: object
   onClose: () => void
   onHighlight: (on: boolean) => void
+  citation: number
   /** Places the open card among every other source, each on one line (SourceNav). */
   nav: (card: ReactNode) => ReactNode
 }
@@ -41,6 +42,7 @@ export function SourceReader({
   onClose,
   onHighlight,
   nav,
+  citation,
 }: SourceReaderProps) {
   const excerpts = source.evidence.map((e) => e.excerpt)
   const [passage, setPassage] = useState(0)
@@ -74,6 +76,8 @@ export function SourceReader({
       )}
     >
       <SourceBar
+        citation={citation}
+        certainty={claim.certainty}
         claimId={claim.id}
         reference={reference}
         source={source}

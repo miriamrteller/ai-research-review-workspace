@@ -9,7 +9,6 @@ import type { Claim, ClaimSource, Reference, ReferenceId } from '../../api/revie
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
 import { isBarHighlighted } from '../../lib/linkedHighlight'
-import { CertaintyHead } from './CertaintyHead'
 import { ClaimSourcesEmpty } from './ClaimSourcesEmpty'
 import { SourceBar } from './SourceBar'
 import { SourceReader } from './SourceReader'
@@ -18,7 +17,7 @@ import { sourceCard } from './sourceCard'
 export type SourceGroupProps = {
   claim: Claim
   number: number
-  sources: readonly { source: ClaimSource; reference: Reference }[]
+  sources: readonly { source: ClaimSource; reference: Reference; citation: number }[]
   active: ActiveLink | null
   /** The open source, when it is one of this claim's; null otherwise. */
   open: { referenceId: ReferenceId; request: object } | null
@@ -50,21 +49,19 @@ export function SourceGroup({
       id={`${claim.id}-sources`}
       className="grid gap-1.5 border-t border-outline-variant px-3 pb-3 md:border-0 md:px-0 md:py-1.5 lg:gap-1 lg:py-1"
     >
-      <div className={hidden}>
-        <CertaintyHead certainty={claim.certainty} />
-      </div>
       {sources.length === 0 ? (
         <div className={cn('px-3 pb-3', hidden)}>
           <ClaimSourcesEmpty />
         </div>
       ) : (
         <ul aria-label={`Sources for claim ${number}`} className="grid gap-1.5 lg:gap-1">
-          {sources.map(({ source, reference }) => {
+          {sources.map(({ source, reference, citation }) => {
             const onHighlight = (on: boolean) =>
               onActiveChange(on ? { claimId: claim.id, referenceId: reference.id } : null)
             return open?.referenceId === reference.id ? (
               <li key={reference.id}>
                 <SourceReader
+                  citation={citation}
                   claim={claim}
                   reference={reference}
                   source={source}
@@ -77,6 +74,8 @@ export function SourceGroup({
             ) : (
               <li key={reference.id} className={cn(sourceCard, hidden)}>
                 <SourceBar
+                  citation={citation}
+                  certainty={claim.certainty}
                   claimId={claim.id}
                   reference={reference}
                   source={source}

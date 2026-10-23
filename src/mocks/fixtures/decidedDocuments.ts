@@ -9,14 +9,14 @@ const { status: _review, ...base } = reviewDocumentFixture
 export const approvedDocumentFixture = ReviewDocument.parse({
   ...base,
   status: 'approved',
-  approval: { by: 'Reviewer (fictional)', at: '2026-10-22T16:40:00.000Z' },
+  approval: { by: 'Prof. I. C. Everything', at: '2026-10-22T16:40:00.000Z' },
 })
 
 export const revisionNeededDocumentFixture = ReviewDocument.parse({
   ...base,
   status: 'revision-needed',
   revision: {
-    by: 'Reviewer (fictional)',
+    by: 'Prof. I. C. Everything',
     at: '2026-10-22T16:45:00.000Z',
     reason: 'Claim 3 rests on a checklist that cannot be opened. Replace or remove the source.',
   },

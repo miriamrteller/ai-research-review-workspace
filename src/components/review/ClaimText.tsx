@@ -14,11 +14,23 @@ export type ClaimTextProps = {
   highlighted: boolean
   /** Words of the claim to underline: the ones the highlighted sources back. */
   phrases: readonly string[]
+  /** Every claim phrase a source backs, with that source's citation number. */
+  cited: readonly { phrase: string; citation: number }[]
   onHighlight: (on: boolean) => void
 }
 
-export function ClaimText({ claim, number, highlighted, phrases, onHighlight }: ClaimTextProps) {
-  const { segments } = segmentByExcerpts(claim.text, phrases)
+export function ClaimText({
+  claim,
+  number,
+  highlighted,
+  phrases,
+  cited,
+  onHighlight,
+}: ClaimTextProps) {
+  const { segments } = segmentByExcerpts(
+    claim.text,
+    cited.map((c) => c.phrase),
+  )
   return (
     <p
       id={claim.id}
@@ -34,9 +46,23 @@ export function ClaimText({ claim, number, highlighted, phrases, onHighlight }: 
       <span className="sr-only">Claim {number}. </span>
       {segments.map((segment, i) =>
         segment.excerptIndexes ? (
-          <span key={i} className="underline decoration-primary decoration-2 underline-offset-4">
-            {segment.text}
-          </span>
+          <Fragment key={i}>
+            <span
+              className={cn(
+                segment.excerptIndexes.some((x) => phrases.includes(cited[x]?.phrase ?? '')) &&
+                  'underline decoration-primary decoration-2 underline-offset-4',
+              )}
+            >
+              {segment.text}
+            </span>
+            {/* The citation numbers of the sources behind these words, matching the numbers on
+                their cards. Visual only: the claim's source list pairs them for screen readers. */}
+            <sup aria-hidden="true" className="ml-0.5 type-label-small text-primary">
+              {[...new Set(segment.excerptIndexes.map((x) => cited[x]?.citation ?? 0))]
+                .sort((a, b) => a - b)
+                .join(',')}
+            </sup>
+          </Fragment>
         ) : (
           <Fragment key={i}>{segment.text}</Fragment>
         ),

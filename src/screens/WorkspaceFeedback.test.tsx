@@ -67,7 +67,7 @@ describe('WorkspaceFeedback', () => {
       document: DOCUMENT,
       ease: 4,
       comment: 'Finding the cited passage took a while.',
-      sent: { by: 'Reviewer (fictional)' },
+      sent: { by: 'Prof. I. C. Everything' },
     })
     expect(new Date(record?.sent.at ?? '').toISOString()).toBe(record?.sent.at)
     expect(await axe(document.body)).toHaveNoViolations()

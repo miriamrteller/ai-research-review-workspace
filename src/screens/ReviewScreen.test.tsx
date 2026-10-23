@@ -24,7 +24,7 @@ if (!claim1 || !claim2 || !claim3 || !quarterlyReview || !namingRetro || !readin
 if (quarterlyReview.availability !== 'available' || namingRetro.availability !== 'available')
   throw new Error('fixture availability changed')
 
-const loaded = () => screen.findByRole('heading', { level: 2, name: doc.question })
+const loaded = () => screen.findByRole('heading', { level: 1, name: doc.question })
 
 /** The claims list's own rows; each also holds a nested list of its sources. */
 const claimRows = () => {
@@ -39,8 +39,15 @@ const claimRows = () => {
  * their claims, below it they sit under them. The browser suites check the layout.
  */
 /** A claim's paragraph; while highlighted, the words its sources back are separate elements. */
+/** The claim's text as read, without its citation numbers (visual superscripts). */
+const readText = (el: Element) => {
+  const copy = el.cloneNode(true)
+  if (!(copy instanceof Element)) return ''
+  copy.querySelectorAll('sup').forEach((sup) => sup.remove())
+  return copy.textContent ?? ''
+}
 const claimLine = (text: string) =>
-  screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').includes(text))
+  screen.getByText((_, el) => el?.tagName === 'P' && el !== null && readText(el).includes(text))
 
 // The claim's own list comes first. While a source is open, the reader also lists every source
 // on one line (from `md` the claim's own bars are hidden then; jsdom applies no media queries).
@@ -68,10 +75,10 @@ describe('ReviewScreen · reviewing', () => {
     expect(screen.getByRole('note')).toHaveTextContent(doc.caveat)
 
     expect(claimRows()).toHaveLength(doc.claims.length)
-    for (const claim of doc.claims) expect(screen.getByText(claim.text)).toBeInTheDocument()
+    for (const claim of doc.claims) expect(claimLine(claim.text)).toBeInTheDocument()
   })
 
-  it('sees each claim with its sources beside it: certainty once, then every badge, the title and the quote', async () => {
+  it('sees each claim with its sources beside it: each card with its claim certainty, every badge, the title and the quote', async () => {
     renderWithProviders(<ReviewScreen />)
     await loaded()
     // Claim 1: one verified, supported source; high certainty needs no reason.
@@ -79,28 +86,46 @@ describe('ReviewScreen · reviewing', () => {
     expect(barsIn(1)).toHaveLength(1)
     const bar = barIn(1, quarterlyReview.title)
     expect(bar).toHaveAttribute('aria-expanded', 'false')
-    // Named by its title alone; its badges and quotes are read once, as its description.
+    // Named by its title alone; the certainty, badges and quotes are read once, as its description.
     expect(bar).toHaveAccessibleName(quarterlyReview.title)
     expect(bar).toHaveAccessibleDescription(
-      new RegExp(`^Verified Supported Agrees .*${claim1.sources[0]!.evidence[0]!.excerpt}`),
+      new RegExp(
+        `^High certainty Verified Supported Agrees .*${claim1.sources[0]!.evidence[0]!.excerpt}`,
+      ),
     )
     expect(within(sourcesOf(1)).getByText(/Internal review · 2026/)).toBeInTheDocument()
 
-    // Claim 2: a lowered grade shows why, once for the claim, not on every bar.
+    // Claim 2: a lowered grade shows why, inside the card, so it is clear which source it sits with.
     if (claim2.certainty.value === 'high') throw new Error('fixture: claim 2 should be lowered')
-    expect(within(claimRows()[1]!).getByText(claim2.certainty.reasonLowered)).toBeInTheDocument()
-    expect(barIn(2, namingRetro.title)).toHaveAccessibleDescription(/^Verified Partial Agrees/)
+    expect(
+      within(claimRows()[1]!).getByText(claim2.certainty.reasonLowered, { exact: false }),
+    ).toBeInTheDocument()
+    expect(barIn(2, namingRetro.title)).toHaveAccessibleDescription(
+      new RegExp(
+        `^Low certainty Verified Partial Agrees Why lowered: ${claim2.certainty.reasonLowered}`,
+      ),
+    )
 
-    // Claim 3: certainty once for two sources, weakest first; the unresolved source is
+    // Claim 3: the certainty in each of its two cards, weakest first; the unresolved source is
     // flagged without a click, and the one lowest value sits beside a top value of another.
-    expect(within(claimRows()[2]!).getAllByText('Moderate certainty')).toHaveLength(1)
+    expect(within(claimRows()[2]!).getAllByText('Moderate certainty')).toHaveLength(2)
     const bars = barsIn(3)
     expect(bars).toHaveLength(2)
     expect(bars[0]).toHaveAccessibleName(readinessChecklist.title)
     expect(bars[0]).toHaveAccessibleDescription(
-      /^Unresolved Supported Agrees Full text unavailable/,
+      /^Moderate certainty Unresolved Supported Agrees Full text unavailable/,
     )
-    expect(bars[1]).toHaveAccessibleDescription(/^Verified Unsupported Neutral/)
+    expect(bars[1]).toHaveAccessibleDescription(/^Moderate certainty Verified Unsupported Neutral/)
+  })
+
+  it('sees a citation number after each backed phrase, the same number as on its source card', async () => {
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    // Visual numbers (hidden from screen readers, which hear the claim's source list instead).
+    const numbers = (el: Element) => [...el.querySelectorAll('sup')].map((sup) => sup.textContent)
+    expect(numbers(claimLine(claim1.text))).toEqual(['1', '1'])
+    expect(numbers(claimLine(claim2.text))).toEqual(['2', '2'])
+    expect(numbers(sourcesOf(3))).toEqual(['3', '1'])
   })
 
   it('hovers a claim and its sources light up; focusing a source lights up its claim and the words it backs', async () => {
@@ -288,12 +313,14 @@ describe('ReviewScreen · deciding', () => {
     expect(await axe(document.body)).toHaveNoViolations()
     await user.click(within(reopened).getByRole('button', { name: 'Approve' }))
 
-    const status = await screen.findByText(/^Approved by Reviewer \(fictional\) on$/)
+    const status = await screen.findByText(/^Approved by Prof\. I\. C\. Everything on$/)
     expect(status).toHaveFocus() // the outcome is read out, focus is not dropped
     expect(within(status).getByText(/\d/).tagName).toBe('TIME')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Revise' })).not.toBeInTheDocument()
+    // Once a person has approved it, the "needs human review" caveat no longer applies.
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -313,7 +340,7 @@ describe('ReviewScreen · deciding', () => {
     const quote = await screen.findByText('Checked the Q3 figures myself.')
     expect(quote.tagName).toBe('Q')
     const status = quote.parentElement
-    expect(status).toHaveTextContent(/^Approved by Reviewer \(fictional\) on .+: /)
+    expect(status).toHaveTextContent(/^Approved by Prof\. I\. C\. Everything on .+: /)
     expect(status).toHaveFocus()
   })
 
@@ -338,7 +365,9 @@ describe('ReviewScreen · deciding', () => {
     await user.type(reason, 'Claim 2 overstates what the retrospective found.')
     await user.click(within(dialog).getByRole('button', { name: 'Send for revision' }))
 
-    const status = await screen.findByText(/^Revision needed\. Sent back by Reviewer/)
+    const status = await screen.findByText(
+      /^Revision needed\. Sent back by Prof\. I\. C\. Everything/,
+    )
     expect(status).toHaveFocus()
     expect(status).toHaveTextContent('Claim 2 overstates what the retrospective found.')
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
@@ -409,7 +438,7 @@ describe('ReviewScreen · editing claims', () => {
     expect(button('Edit')).toHaveFocus()
     expect(within(article()).queryByRole('textbox')).not.toBeInTheDocument()
     const claimText = screen.getByText(reworded, { exact: false })
-    expect(claimText).toHaveTextContent(/Edited by Reviewer \(fictional\) on/)
+    expect(claimText).toHaveTextContent(/Edited by Prof\. I\. C\. Everything on/)
     expect(within(article()).getByText('Edited')).toBeInTheDocument()
     // The reviewer is trusted to check the sources: no "not re-checked" wording anywhere.
     expect(screen.queryByText(/re-checked/)).not.toBeInTheDocument()
@@ -427,14 +456,14 @@ describe('ReviewScreen · editing claims', () => {
     await user.type(field(2), ' Extra words.')
     await user.click(button('Discard changes'))
     expect(button('Edit')).toHaveFocus()
-    expect(screen.getByText(claim2.text)).toBeInTheDocument()
+    expect(claimLine(claim2.text)).toBeInTheDocument()
     expect(within(article()).queryByText('Edited')).not.toBeInTheDocument()
 
     await user.click(button('Edit'))
     await user.type(field(3), ' More words.')
     await user.keyboard('{Escape}')
     expect(button('Edit')).toHaveFocus()
-    expect(screen.getByText(claim3.text)).toBeInTheDocument()
+    expect(claimLine(claim3.text)).toBeInTheDocument()
     expect(button('Approve')).toBeEnabled()
   })
 
@@ -490,9 +519,9 @@ describe('ReviewScreen · editing claims', () => {
     await confirmEveryPoint(user, dialog)
     await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
 
-    expect(await screen.findByText(/^Approved by Reviewer \(fictional\) on$/)).toHaveFocus()
+    expect(await screen.findByText(/^Approved by Prof\. I\. C\. Everything on$/)).toHaveFocus()
     const claimText = screen.getByText(reworded, { exact: false })
-    expect(claimText).toHaveTextContent(/Edited by Reviewer \(fictional\) on/)
+    expect(claimText).toHaveTextContent(/Edited by Prof\. I\. C\. Everything on/)
     expect(within(claimText).getByText(/\d:\d\d/).tagName).toBe('TIME')
     expect(screen.queryByText(/re-checked/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
@@ -519,7 +548,9 @@ describe('ReviewScreen · editing claims', () => {
     )
     await user.click(within(dialog).getByRole('button', { name: 'Send for revision' }))
 
-    const status = await screen.findByText(/^Revision needed\. Sent back by Reviewer/)
+    const status = await screen.findByText(
+      /^Revision needed\. Sent back by Prof\. I\. C\. Everything/,
+    )
     expect(status).toHaveFocus()
     expect(status).toHaveTextContent('Unresolved sources, redo claim 2')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()

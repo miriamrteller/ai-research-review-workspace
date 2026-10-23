@@ -12,8 +12,7 @@ Constraint: trust signals are never behind a click or hover. The design must mee
 
 Show each claim's sources as bars in one Sources panel on the right of the review text, each claim's bars in the same row as the claim. The panel replaces both the left margin cards and the separate side panel, which repeated each other.
 
-- Cards in a panel: each source is its own card, with its own border and tint, like the margin cards gave, and there is no numbering. Each claim's group starts with its certainty (and the reason when it is not high), once per claim. An edit is marked on the claim itself, not in its sources (ADR 002).
-- Source card: the title with type and year, then the badges (reference check, support, stance, and "Full text unavailable" when it applies), then on the next lines the cited quotes in quotation marks. The button's name is the title; the badges and quotes are its description. Cards are ordered weakest first.
+- Cards in a panel: each source is its own card, with its own border and tint, like the margin cards gave, and there is no numbering. Inside each card: the title with type and year, and the claim's certainty chip at the far right of that line; then the reference check, support and stance badges; then, when the certainty is not high, "Why lowered:" and the reason in italic grey; then the quotes, set off by a rule on their left. A claim with two sources shows its certainty in both cards, so it is never unclear which source it sits with.
 - Linked highlight, both ways: hovering a claim highlights its bars and the phrases they back; hovering or focusing a bar highlights it, its claim and those phrases. Every hover also works on focus. Claims are not Tab stops and there is no Sources chip; the bars are the controls.
 - Opening: click, Enter or Space on a card. Opening only removes the quotes, so nothing else moves: every other source stays in view as a card without its quotes, and the open card grows to hold the passage controls and the document, which scrolls inside it, scrolled to the cited passage, highlighted and focused. Escape or Close returns focus to the card. The claim stays highlighted while its source is open.
 - Narrow screens and high zoom (below 840px): each claim is one bordered region with its sources under it, inside the same border. A source opens in place under its bar.
@@ -47,3 +46,6 @@ Show each claim's sources as bars in one Sources panel on the right of the revie
 | 2026-10-23 | Miriam | Cards, chips and side panel replaced by source bars beside each claim, panel on the right.                                |
 | 2026-10-23 | Miriam | Fits 1366×657 with no page scroll. While a source is open, every bar stays in view on one line.                           |
 | 2026-10-23 | Miriam | A border and tint per card, not around the panel. Title first, then badges, then quotes; opening removes only the quotes. |
+| 2026-10-23 | Miriam | Certainty moved inside every source card; outside the cards it was unclear which source it belonged to.                   |
+| 2026-10-23 | Miriam | Certainty chip at the right of the title line; "Why lowered:" note and a rule beside the quotes to tell them apart.       |
+| 2026-10-23 | Miriam | Citation numbers: after each backed phrase in the claim and before its card's title, so each phrase points at its source. |
