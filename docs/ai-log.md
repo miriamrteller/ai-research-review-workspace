@@ -218,6 +218,14 @@ One line per commit: the piece, what the assistant produced, what the human chan
   dropped the now unused per-value meanings and their types from `labels.ts`, and updated the
   unit and keyboard tests.
 
+- Source bars beside each claim (Miriam's instruction and approval of the mock-ups, 2026-10-23):
+  the margin cards, claim chips and side panel are replaced by one Sources panel on the right
+  with each claim's bars in its row. Her decisions: one border and tint, no numbering, no Sources
+  chip, hover and focus highlight both ways, open only from a bar, the document fills the panel,
+  and below 840px each claim's sources sit under it in one region. Certainty and the edited flag
+  appear once per claim. This also fixes the panel overlap bug. AI researched, implemented and
+  updated ADR 001, the unit and e2e specs; Miriam decided the design.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the

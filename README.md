@@ -49,7 +49,7 @@ The AI-generated text is clearly displayed, with the sources for each conclusion
 
 Every source the AI used is on the page, so the reviewer can read the precise passage and the background the claim depends on. The full document is in the workspace, with the relevant section highlighted, so the review does not mean changing screens. A link opens the original in another tab when more context, or the document at full size, is needed.
 
-On a wide screen the sources are margin cards beside the text, showing the key information. On a narrower screen they are inline chips. An expandable panel opens the source to the whole document, scrolled to the highlighted passage.
+Each claim's sources sit beside it in one Sources panel on the right: a bar per source with its badges, title and quote. Hovering or focusing a claim's bar highlights the claim, and the other way round. Opening a bar fills the panel with the whole document, scrolled to the highlighted passage. On a narrow screen or at high zoom, each claim's sources sit under it.
 
 ### Uncertainty
 
@@ -67,7 +67,7 @@ The mock API produces a clear error state, and errors are written so the reviewe
 
 - No real API, authentication, or authorisation.
 - Branding is only a skeleton.
-- For this timebox, desktop and tablet only. On a phone, the source margin (possibly redesigned as inline chips) and the expandable panel need another design pass.
+- For this timebox, laptops and tablets come first. Phones get the same claims with the sources under each one, without a separate design pass.
 - Accessibility comes first, so extra animation, hover effects, and tooltips are left out.
 - No app-wide client state for this single-page version. TanStack Query holds server state; interaction state stays in the component.
 - Merges are gated on CI (quality, unit, build, e2e). Each change waits a few minutes for the checks, which costs time in a timebox. In real work that wait is worth it to keep the code clean.

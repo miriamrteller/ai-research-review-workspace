@@ -18,8 +18,8 @@ flowchart TB
   subgraph UI["Review screen"]
     direction TB
     Heading["QuestionHeading<br/>status line: who, when, reason"]
-    List["ClaimList<br/>claims · SourceCard per source"]
-    Panel["SourcePanel<br/>full text, passage highlighted"]
+    List["ClaimList<br/>claims · SourceBar per source, beside its claim"]
+    Panel["SourceReader<br/>full text in the panel, passage highlighted"]
     Actions["ReviewActions<br/>Approve and Revise dialogs"]
   end
 
@@ -73,7 +73,7 @@ flowchart TB
 ```
 
 **Shows:** the review screen, browser state, TanStack Query and the mocked API, beside the review
-workflow states. Picking a card sets the active claim and opens the side panel at the cited
+workflow states. Opening a source bar fills the Sources panel with the document at the cited
 passage. Approve and Revise each open a dialog, and they are the only writes to the server.
 Approve sends the claims. Revise sends a required reason. Either one leaves the document
 read-only and records who did it and when, which the status line shows. The mock answers 409
