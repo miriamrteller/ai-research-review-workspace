@@ -113,7 +113,7 @@ e2e/                      Playwright: axe matrix, keyboard, screen-reader tree.
   or a combobox.
 - **Tokens only.** Colours come from `bg-*`/`text-*` M3 token utilities, never raw hex or
   Tailwind palette classes. Contrast is tested per token pair; a new pair needs a test.
-- **Forms.** Each textarea has a visible label ("Claim n of N"), is described by its card, and
+- **Forms.** Each textarea has a visible label ("Claim n"), is described by its card, and
   errors are linked with `aria-describedby`. Leaving with unsaved edits warns.
 
 ## Testing: test the user flow, not the functions
