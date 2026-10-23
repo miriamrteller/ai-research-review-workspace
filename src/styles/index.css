@@ -84,10 +84,10 @@
   --color-on-weak: var(--md-ext-color-on-weak);
   --color-weak-container: var(--md-ext-color-weak-container);
   --color-on-weak-container: var(--md-ext-color-on-weak-container);
-  --color-contrast: var(--md-ext-color-contrast);
-  --color-on-contrast: var(--md-ext-color-on-contrast);
-  --color-contrast-container: var(--md-ext-color-contrast-container);
-  --color-on-contrast-container: var(--md-ext-color-on-contrast-container);
+  --color-disagree: var(--md-ext-color-disagree);
+  --color-on-disagree: var(--md-ext-color-on-disagree);
+  --color-disagree-container: var(--md-ext-color-disagree-container);
+  --color-on-disagree-container: var(--md-ext-color-on-disagree-container);
   --color-approved: var(--md-ext-color-approved);
   --color-on-approved: var(--md-ext-color-on-approved);
   --color-approved-container: var(--md-ext-color-approved-container);

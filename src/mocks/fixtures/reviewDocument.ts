@@ -37,7 +37,7 @@ export const reviewDocumentFixture = ReviewDocument.parse({
             },
           ],
           support: { name: 'claim-support', value: 'supported' },
-          stance: { name: 'stance', value: 'supporting' },
+          stance: { name: 'stance', value: 'agrees' },
         },
       ],
     },
@@ -67,7 +67,7 @@ export const reviewDocumentFixture = ReviewDocument.parse({
           ],
           // "remove" overstates the source, which only recommends it.
           support: { name: 'claim-support', value: 'partial' },
-          stance: { name: 'stance', value: 'supporting' },
+          stance: { name: 'stance', value: 'agrees' },
         },
       ],
     },
@@ -92,7 +92,7 @@ export const reviewDocumentFixture = ReviewDocument.parse({
             },
           ],
           support: { name: 'claim-support', value: 'supported' },
-          stance: { name: 'stance', value: 'supporting' },
+          stance: { name: 'stance', value: 'agrees' },
         },
         {
           referenceId: 'SRC-01',
@@ -105,7 +105,7 @@ export const reviewDocumentFixture = ReviewDocument.parse({
           // Shows handover is a problem, not that validation fixes it. The only lowest value in
           // the fixtures, next to a top value of another signal (the reference is verified).
           support: { name: 'claim-support', value: 'unsupported' },
-          stance: { name: 'stance', value: 'mentioning' },
+          stance: { name: 'stance', value: 'neutral' },
         },
       ],
     },

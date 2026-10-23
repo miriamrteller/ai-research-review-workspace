@@ -17,7 +17,7 @@ export const ClaimSupport = z.strictObject({
 /** Does the source agree or disagree? */
 export const Stance = z.strictObject({
   name: z.literal('stance'),
-  value: z.enum(['supporting', 'contrasting', 'mentioning']),
+  value: z.enum(['agrees', 'disagrees', 'neutral']),
 })
 
 export const StudyDesign = z.enum([
