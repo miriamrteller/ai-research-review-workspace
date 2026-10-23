@@ -114,8 +114,8 @@ describe('ReviewScreen · reviewing', () => {
 
     // The source's bar carries every badge: per citing claim its certainty, support and stance.
     const bar = within(panel).getByRole('button', { name: new RegExp(quarterlyReview.title) })
-    expect(bar).toHaveTextContent('Claim 1High certaintySupportedSupporting')
-    expect(bar).toHaveTextContent('Claim 3Moderate certaintyUnsupportedMentioning')
+    expect(bar).toHaveTextContent('Claim 1High certaintySupportedAgrees')
+    expect(bar).toHaveTextContent('Claim 3Moderate certaintyUnsupportedNeutral')
   })
 
   it('expands a source in the side panel and finds its link to the original', async () => {
@@ -127,7 +127,7 @@ describe('ReviewScreen · reviewing', () => {
     const trigger = within(panel).getByRole('button', { name: new RegExp(namingRetro.title) })
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).toHaveTextContent('Verified')
-    expect(trigger).toHaveTextContent('Claim 2Low certaintyPartialSupporting')
+    expect(trigger).toHaveTextContent('Claim 2Low certaintyPartialAgrees')
     await user.click(trigger)
 
     expect(trigger).toHaveAttribute('aria-expanded', 'true')

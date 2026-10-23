@@ -24,7 +24,18 @@ type KeyGroup = { title: string; question: string; rows: KeyRow[] }
 const [gradeHigh, gradeLowered] = Grade.options
 const gradeValues = [gradeHigh.shape.value.value, ...gradeLowered.shape.value.options]
 
+// Same order as the badges read on screen, left to right: the claim's certainty first, then
+// the source's reference check and claim support, then its stance.
 const groups: KeyGroup[] = [
+  {
+    title: 'Certainty (GRADE)',
+    question: 'How strong is the evidence behind this claim?',
+    rows: gradeValues.map((value) => ({
+      badge: { name: 'grade', value },
+      word: gradeLabel[value],
+      meaning: gradeMeaning[value],
+    })),
+  },
   {
     title: 'Reference check',
     question: 'Is this a real, current source?',
@@ -50,15 +61,6 @@ const groups: KeyGroup[] = [
       badge: { name: 'stance', value },
       word: stanceLabel[value],
       meaning: stanceMeaning[value],
-    })),
-  },
-  {
-    title: 'Certainty (GRADE)',
-    question: 'How strong is the evidence behind this claim?',
-    rows: gradeValues.map((value) => ({
-      badge: { name: 'grade', value },
-      word: gradeLabel[value],
-      meaning: gradeMeaning[value],
     })),
   },
 ]

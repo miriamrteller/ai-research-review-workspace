@@ -29,7 +29,7 @@ export function weakestFirst(
 /**
  * The one signal a narrow-screen chip shows: the worst of the reference check, the support
  * and a disagreeing stance. A failed check outranks weak support, which outranks a
- * contrasting stance; a sound source shows its support.
+ * disagreeing stance; a sound source shows its support.
  */
 export function weakestSignal(
   reference: Reference,
@@ -41,6 +41,6 @@ export function weakestSignal(
   if (support.value === 'unsupported') return support
   if (check.value === 'unresolved') return check
   if (support.value === 'partial') return support
-  if (source.stance.value === 'contrasting') return source.stance
+  if (source.stance.value === 'disagrees') return source.stance
   return support
 }

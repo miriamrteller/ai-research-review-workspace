@@ -114,7 +114,7 @@
      positive  blue    top value (verified, supported, high)
      caution   amber   middle (unresolved, partial, moderate)
      weak      orange  low certainty
-     contrast  purple  a source that disagrees with the claim
+     disagree  purple  a source that disagrees with the claim
    The lowest rung (retracted, unsupported, very low) uses the M3 error role.
    Blue rather than green for the top rung: green reads as "approved", and the
    reviewer's job is still to check. A brand may override these in its scope.
@@ -135,10 +135,10 @@
   --md-ext-color-weak-container: light-dark(#ffdbcc, #7b2f00);
   --md-ext-color-on-weak-container: light-dark(#351000, #ffdbcc);
 
-  --md-ext-color-contrast: light-dark(#8e32b2, #edb1ff);
-  --md-ext-color-on-contrast: light-dark(#ffffff, #530070);
-  --md-ext-color-contrast-container: light-dark(#f9d8ff, #730d98);
-  --md-ext-color-on-contrast-container: light-dark(#320046, #f9d8ff);
+  --md-ext-color-disagree: light-dark(#8e32b2, #edb1ff);
+  --md-ext-color-on-disagree: light-dark(#ffffff, #530070);
+  --md-ext-color-disagree-container: light-dark(#f9d8ff, #730d98);
+  --md-ext-color-on-disagree-container: light-dark(#320046, #f9d8ff);
 
   /* Decision state, not a trust signal: green is reserved for "approved", the one place
      where the checking is finished. Revision needed reuses the caution (amber) role. */

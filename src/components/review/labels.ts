@@ -21,9 +21,9 @@ export const claimSupportLabel: Record<ClaimSupport['value'], string> = {
 }
 
 export const stanceLabel: Record<Stance['value'], string> = {
-  supporting: 'Supporting',
-  contrasting: 'Contrasting',
-  mentioning: 'Mentioning',
+  agrees: 'Agrees',
+  disagrees: 'Disagrees',
+  neutral: 'Neutral',
 }
 
 export const gradeLabel: Record<Grade['value'], string> = {
@@ -62,9 +62,9 @@ export const claimSupportMeaning: Record<ClaimSupport['value'], string> = {
 }
 
 export const stanceMeaning: Record<Stance['value'], string> = {
-  supporting: 'The source agrees with the claim.',
-  contrasting: 'The source disagrees with the claim.',
-  mentioning: 'The source mentions the topic without taking a side.',
+  agrees: 'The source agrees with the claim.',
+  disagrees: 'The source disagrees with the claim.',
+  neutral: 'The source mentions the topic without taking a side.',
 }
 
 export const gradeMeaning: Record<Grade['value'], string> = {
