@@ -61,7 +61,7 @@ export function ReviewSkeleton() {
         <ul className="relative isolate">
           <div
             aria-hidden="true"
-            className="absolute inset-0 -z-10 rounded-lg bg-surface-container-low shadow-elevation-1 lg:left-[calc(240px+1.5rem)]"
+            className="absolute inset-0 -z-10 rounded-lg bg-surface-container-low shadow-elevation-1 lg:left-[calc(400px+1rem)]"
           />
           <ClaimRowSkeleton />
           <ClaimRowSkeleton />

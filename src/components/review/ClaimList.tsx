@@ -2,6 +2,8 @@
 // The claim column sits on a "paper" (an elevated surface behind it, not behind the margin);
 // below `lg` the paper spans the whole list. Once the document is decided the paper is
 // outlined and tinted for the decision, with a tick or lock and the word in its top corner.
+// A footer (the AI caveat) sits at the bottom of the paper, under the last claim.
+import type { ReactNode } from 'react'
 import type { Claim, DocumentStatus, Reference, ReferenceId } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
@@ -17,6 +19,8 @@ export type ClaimListProps = {
   openReferenceId: ReferenceId | null
   onActiveChange: (active: ActiveLink | null) => void
   onOpenSource: (claim: Claim, referenceId: ReferenceId) => void
+  /** Shown at the bottom of the paper, after the claims. */
+  footer?: ReactNode
 }
 
 export function ClaimList({
@@ -27,6 +31,7 @@ export function ClaimList({
   openReferenceId,
   onActiveChange,
   onOpenSource,
+  footer,
 }: ClaimListProps) {
   const decided = status === 'review' ? null : status
   return (
@@ -35,7 +40,7 @@ export function ClaimList({
       <div
         aria-hidden="true"
         className={cn(
-          'absolute inset-0 -z-10 rounded-lg border-2 border-transparent bg-surface-container-low shadow-elevation-1 lg:left-[calc(240px+1.5rem)]',
+          'absolute inset-0 -z-10 rounded-lg border-2 border-transparent bg-surface-container-low shadow-elevation-1 lg:left-[calc(400px+1rem)]',
           decided && decisionTone[decided].paper,
         )}
       />
@@ -54,6 +59,11 @@ export function ClaimList({
           />
         ))}
       </ol>
+      {footer ? (
+        <div className="px-4 pb-4 sm:px-6 lg:mr-4 lg:ml-[calc(400px+2rem)] lg:px-0 lg:pb-3">
+          {footer}
+        </div>
+      ) : null}
     </div>
   )
 }

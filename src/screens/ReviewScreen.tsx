@@ -78,17 +78,18 @@ export function ReviewScreen() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] lg:items-start">
+    // From `lg` the screen is exactly as tall as main: the badge key sits above the Sources
+    // panel, and the panel takes the rest of the column so its open source fills the height.
+    <div className="grid gap-8 lg:h-full lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-6 lg:gap-y-2">
       {/* Far right, level with the question: column 2, row 1, above the Sources panel. */}
       <div className="flex justify-end lg:col-start-2 lg:row-start-1">
         <BadgeKey />
       </div>
       <article
         aria-labelledby="review-question"
-        className="grid gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+        className="grid gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-2"
       >
         <QuestionHeading document={data} ref={headingRef} statusRef={decisionRef} />
-        <DocumentCaveat caveat={data.caveat} />
         <ClaimList
           claims={data.claims}
           status={data.status}
@@ -96,6 +97,7 @@ export function ReviewScreen() {
           active={active}
           openReferenceId={openSource?.referenceId ?? null}
           onActiveChange={setActive}
+          footer={<DocumentCaveat caveat={data.caveat} />}
           onOpenSource={(claim, referenceId) =>
             setOpenSource((current) =>
               current?.referenceId === referenceId && current.claimId === claim.id
