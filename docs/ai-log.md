@@ -259,6 +259,11 @@ One line per commit: the piece, what the assistant produced, what the human chan
   per-claim change bar, grey tint) with contrast checks and recommended the neutral outline: the
   paper keeps its normal fill with an `outline` border, the mark uses `secondary-container`, and
   the disclaimer sits on `surface-container-highest`. AI implemented; Miriam chose to merge.
+- Distinct certainty badges (Miriam's instruction, 2026-10-23): she saw Moderate and Low
+  certainty as the same colour and icon (all four were shields, and the light Low fill was
+  almost the Very low pink). AI gave each level its own icon, signal bars from four to one like
+  GRADE's four-symbol scale, and a stronger orange fill for Low in both themes; the token
+  contrast tests still pass. Screenshots shown to Miriam before merging.
 
 - Source cards (Miriam's corrections, 2026-10-23): each source has its own border and tint, as
   the margin cards did, instead of one around the panel; the title comes first, then the badges,

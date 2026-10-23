@@ -132,8 +132,8 @@
 
   --md-ext-color-weak: light-dark(#a23f00, #ffb695);
   --md-ext-color-on-weak: light-dark(#ffffff, #571f00);
-  --md-ext-color-weak-container: light-dark(#ffdbcc, #7b2f00);
-  --md-ext-color-on-weak-container: light-dark(#351000, #ffdbcc);
+  --md-ext-color-weak-container: light-dark(#ffb695, #a23f00);
+  --md-ext-color-on-weak-container: light-dark(#351000, #ffffff);
 
   --md-ext-color-disagree: light-dark(#8e32b2, #edb1ff);
   --md-ext-color-on-disagree: light-dark(#ffffff, #530070);
