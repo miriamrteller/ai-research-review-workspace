@@ -312,3 +312,6 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Panel items keep document order; the research doc's "sort by risk" is not applied.
 - Edit flow: no undo, versions or saved drafts (ADR 002); unapproved edits are lost on reload,
   and the page warns first.
+- Brief questions (Miriam's instruction): AI wrote `docs/research-questions.md`, the template's ten
+  generic questions answered for this brief plus the brief-specific questions with where each was
+  researched and the conclusion reached; Miriam decided it stays in this repo, not the template.
