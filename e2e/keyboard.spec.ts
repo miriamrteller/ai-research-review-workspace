@@ -215,7 +215,9 @@ test.describe('keyboard operability', () => {
     await page.keyboard.press('Enter')
 
     await expect(main.getByRole('button', { name: 'Edit', exact: true })).toBeFocused()
-    await expect(main.getByText(/Typed by keyboard\.\s*Edited by you on/)).toBeVisible()
+    await expect(
+      main.getByText(/Typed by keyboard\.\s*Edited by Prof\. I\. C\. Everything on/),
+    ).toBeVisible()
     await expect(main.getByRole('button', { name: 'Approve', exact: true })).toBeEnabled()
   })
 

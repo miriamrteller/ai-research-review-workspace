@@ -4,7 +4,6 @@
 // or closes the open one; hover and focus highlight its claim, as in the panel.
 import type { ReactNode } from 'react'
 import type { Claim, Reference, ReferenceId } from '../../api/reviewDocument'
-import { isEdited } from '../../api/reviewDocument'
 import { citationNumber } from '../../lib/citation'
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
@@ -63,7 +62,6 @@ export function SourceNav({
                   <li key={reference.id} className={cn(sourceCard, 'max-md:hidden')}>
                     <SourceBar
                       certainty={claim.certainty}
-                      edited={isEdited(claim)}
                       citation={citationNumber(referenceById, reference.id)}
                       compact
                       claimId={claim.id}

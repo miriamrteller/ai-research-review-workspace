@@ -149,7 +149,9 @@ export function ReviewScreen() {
               finalFocus={decisionRef}
               editState={draft.editState}
               editedCount={draft.editedCount}
-              onApprove={() => approve.mutate(draft.approveInput(), { onSuccess: draft.clear })}
+              onApprove={(note) =>
+                approve.mutate(draft.approveInput(note), { onSuccess: draft.clear })
+              }
               onRevise={(reason) => revise.mutate({ reason })}
             />
           ) : null

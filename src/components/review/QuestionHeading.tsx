@@ -43,6 +43,12 @@ export function QuestionHeading({ document, ref, statusRef, action }: QuestionHe
         {document.status === 'approved' && (
           <>
             Approved <ActionByline action={document.approval} />
+            {document.approval.note ? (
+              <>
+                {': '}
+                <q>{document.approval.note}</q>
+              </>
+            ) : null}
           </>
         )}
         {document.status === 'revision-needed' && (

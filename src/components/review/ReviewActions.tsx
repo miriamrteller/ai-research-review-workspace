@@ -25,7 +25,8 @@ export type ReviewActionsProps = {
   /** Editing blocks both decisions; saved edits are named in the confirmation. */
   editState: EditState
   editedCount: number
-  onApprove: () => void
+  /** The reviewer's optional note, already trimmed; undefined when left empty. */
+  onApprove: (note?: string) => void
   onRevise: (reason: string) => void
 }
 
@@ -35,15 +36,13 @@ const editNote: Record<EditState, string> = {
   edited: 'Changes not approved yet.',
 }
 
-/** The Approve dialog's points, each a checkbox the reviewer ticks before approving. */
+/** What approving means, listed above the one box that confirms them all. */
 const approvePoints = (editedCount: number): string[] => [
   'The claims are published as they are shown.',
-  'The document becomes read-only, with my name and the time recorded.',
+  'The document becomes read-only, with your name and the time recorded.',
   ...(editedCount === 0
     ? []
-    : [
-        `${editedCount === 1 ? '1 claim was' : `${editedCount} claims were`} edited, and ${editedCount === 1 ? 'its' : 'their'} sources have not been re-checked.`,
-      ]),
+    : [`${editedCount === 1 ? '1 claim was' : `${editedCount} claims were`} edited.`]),
 ]
 
 const popupClass =
@@ -161,7 +160,7 @@ export function ReviewActions({
         trigger="Approve"
         triggerVariant="filled"
         title="Approve this review?"
-        description="Tick each point to confirm it. Approve is available once all are ticked."
+        description="Read what approving means, tick the box to confirm, and add a note if you want one."
         finalFocus={finalFocus}
         disabled={editing}
         describedBy={note ? noteId : undefined}

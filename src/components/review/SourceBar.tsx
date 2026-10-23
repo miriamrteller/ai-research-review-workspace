@@ -23,8 +23,6 @@ export type SourceBarProps = {
   /** The claim's certainty, shown in every card so it is never unclear which source it sits
    * with (Miriam, 2026-10-23). */
   certainty: Grade
-  /** The claim was edited after its sources were checked (ADR 002). */
-  edited: boolean
   /** The source's citation number, shown before the title and after the claim words it backs. */
   citation: number
   /** Leaves out the quotes, for the list of all sources beside an open one. */
@@ -40,7 +38,6 @@ export function SourceBar({
   onToggle,
   onHighlight,
   certainty,
-  edited,
   citation,
   compact = false,
 }: SourceBarProps) {
@@ -107,8 +104,7 @@ export function SourceBar({
           </span>
         ) : null}
       </span>
-      {/* Why the certainty was lowered, and whether the claim changed since its sources were
-          checked (ADR 002). Empty for a high, unedited claim. */}
+      {/* Why the certainty was lowered. Empty for a high-certainty claim. */}
       <span id={`${id}-why`} className="grid type-body-small text-on-surface-variant empty:hidden">
         {certainty.value === 'high' ? null : (
           <span className="italic">
@@ -116,7 +112,6 @@ export function SourceBar({
             {certainty.reasonLowered}{' '}
           </span>
         )}
-        {edited ? <span className="type-label-medium">Edited, sources not re-checked</span> : null}
       </span>
       {/* Open, the quotes are shown in place in the document instead; compact leaves them out. */}
       {open || compact ? null : (

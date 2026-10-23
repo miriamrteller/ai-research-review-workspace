@@ -60,6 +60,24 @@ describe('ReviewDocument schema', () => {
     expect(result.success).toBe(false)
     if (!result.success) expect(result.error.issues[0]?.path).toEqual(['claims', 0, 'editedAt'])
   })
+
+  it('keeps an optional approval note with who and when, and refuses an empty one', () => {
+    expect(
+      ReviewDocument.safeParse({
+        ...reviewDocumentFixture,
+        status: 'approved',
+        approval: { ...action, note: 'Checked the Q3 figures.' },
+      }).success,
+    ).toBe(true)
+    const [first] = reviewDocumentFixture.claims
+    if (!first) throw new Error('fixture shape changed')
+    const claims = [{ id: first.id, text: first.text }]
+    expect(ApproveInput.safeParse({ claims, note: 'Checked.' }).success).toBe(true)
+
+    const result = ApproveInput.safeParse({ claims, note: '' })
+    expect(result.success).toBe(false)
+    if (!result.success) expect(result.error.issues[0]?.path).toEqual(['note'])
+  })
 })
 
 describe('Stance schema', () => {

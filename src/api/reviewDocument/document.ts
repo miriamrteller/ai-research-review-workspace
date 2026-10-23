@@ -18,7 +18,12 @@ const documentBase = {
 export const ReviewDocument = z
   .discriminatedUnion('status', [
     z.strictObject({ ...documentBase, status: z.literal('review') }),
-    z.strictObject({ ...documentBase, status: z.literal('approved'), approval: UserAction }),
+    z.strictObject({
+      ...documentBase,
+      status: z.literal('approved'),
+      // The reviewer's optional note travels with who approved and when (Miriam's instruction).
+      approval: UserAction.extend({ note: text.optional() }),
+    }),
     z.strictObject({
       ...documentBase,
       status: z.literal('revision-needed'),
@@ -64,6 +69,8 @@ export const ApproveInput = z.strictObject({
   claims: z
     .array(z.strictObject({ id: ClaimId, text, editedAt: z.iso.datetime().optional() }))
     .min(1),
+  /** Optional note from the reviewer, saved with the approval. */
+  note: text.optional(),
 })
 
 /** Revise request: why the document is sent back. */

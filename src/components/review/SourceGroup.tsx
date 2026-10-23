@@ -6,7 +6,6 @@
 // that covers the whole panel, with every source on one line on top.
 import type { ReactNode } from 'react'
 import type { Claim, ClaimSource, Reference, ReferenceId } from '../../api/reviewDocument'
-import { isEdited } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
 import { isBarHighlighted } from '../../lib/linkedHighlight'
@@ -77,7 +76,6 @@ export function SourceGroup({
                 <SourceBar
                   citation={citation}
                   certainty={claim.certainty}
-                  edited={isEdited(claim)}
                   claimId={claim.id}
                   reference={reference}
                   source={source}

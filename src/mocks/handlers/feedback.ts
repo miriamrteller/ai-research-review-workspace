@@ -1,14 +1,13 @@
 import { http, HttpResponse } from 'msw'
 import { FeedbackInput, type FeedbackReceipt } from '../../api/feedback/schema'
 import { applyScenario } from '../applyScenario'
+import { REVIEWER } from '../../lib/reviewer'
 
 /**
  * POST /api/feedback: stores workspace feedback in memory and answers with a receipt.
  * One reviewer, one tab (ADR 002): the mock knows who is signed in and stamps the
  * author and ISO timestamp on every record (Miriam's rule for user actions).
  */
-
-const REVIEWER = 'Prof. I. C. Everything'
 
 export type FeedbackRecord = FeedbackInput & FeedbackReceipt
 

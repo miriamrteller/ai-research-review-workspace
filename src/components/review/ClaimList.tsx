@@ -17,13 +17,11 @@ import type {
   Reference,
   ReferenceId,
 } from '../../api/reviewDocument'
-import { isEdited } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
 import { ClaimEditBar } from './ClaimEditBar'
 import { ClaimRow } from './ClaimRow'
 import { DecisionMark } from './DecisionMark'
-import { EditedDisclaimer } from './EditedDisclaimer'
 import { SourceNav } from './SourceNav'
 import { decisionTone } from './decision'
 import { editTone, type EditState } from './editState'
@@ -104,7 +102,6 @@ export function ClaimList({
     : editState && editState !== 'unedited'
       ? editTone[editState].paper
       : null
-  const showDisclaimer = editState === 'edited' || (decided !== null && claims.some(isEdited))
 
   const rows = (
     // An open source covers the panel column of this list, so the list keeps room for its text.
@@ -208,10 +205,6 @@ export function ClaimList({
           {sourcesHeader}
         </div>
       </div>
-      {/* Above the claims, so it is read before any claim. */}
-      {showDisclaimer ? (
-        <EditedDisclaimer className="mt-3 mb-2 md:mr-[calc(var(--sources-w)+1.5rem)]" />
-      ) : null}
       {body}
       {/* Static on short screens (landscape phones, high zoom) so it never fills the viewport. */}
       {actions ? (
