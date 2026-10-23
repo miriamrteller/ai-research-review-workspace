@@ -1,7 +1,7 @@
 # Architecture for Workspace Flow
 
 How a reviewer checks AI claims against their sources, corrects them and approves the document.
-The decisions are in ADR 001 (source cards and trust signals) and ADR 002 (claim editing).
+The decisions are in ADR 001 (source bars and trust signals) and ADR 002 (claim editing).
 
 ## Application architecture
 
@@ -10,8 +10,8 @@ flowchart TB
   subgraph UI["Review screen"]
     direction TB
     List["ClaimList<br/>claims · edited badges"]
-    Cards["SourceCard, left margin<br/>trust badges always visible"]
-    Panel["SourcePanel<br/>accordion · full text, passage highlighted"]
+    Cards["SourceGroup · SourceBar, beside each claim<br/>trust badges always visible"]
+    Panel["SourceReader<br/>fills the panel · full text, passage highlighted"]
     Bar["Toolbar<br/>Edit/Save toggle · Approve"]
     Form["EditForm<br/>a textarea per claim · Discard"]
     Confirm["ConfirmDialog<br/>only if claims were edited"]
@@ -51,8 +51,8 @@ flowchart TB
 ```
 
 **Shows:** the review screen, what lives in browser state versus TanStack Query, and that Approve
-is the only write to the server. Picking a card sets the active claim, which highlights the claim
-and opens the side panel at the cited passage.
+is the only write to the server. Hovering or focusing a bar highlights its claim, and opening it
+fills the Sources panel with the document at the cited passage.
 **Leaves out:** theming, read retries and the test setup.
 
 ## Review workflow states

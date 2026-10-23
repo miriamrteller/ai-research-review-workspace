@@ -1,5 +1,5 @@
-// sourceOrder.ts — margin cards stack weakest signal first (ADR 001), so a problem is the
-// first thing the reviewer's eye meets.
+// sourceOrder.ts — a claim's source bars stack weakest signal first (ADR 001), so a problem
+// is the first thing the reviewer's eye meets.
 import type { ClaimSource, Reference, ReferenceId } from '../api/reviewDocument'
 
 const checkRank: Record<Reference['verification']['value'], number> = {
@@ -24,23 +24,4 @@ export function weakestFirst(
     return check * 10 + supportRank[source.support.value]
   }
   return [...sources].sort((a, b) => rank(a) - rank(b))
-}
-
-/**
- * The one signal a narrow-screen chip shows: the worst of the reference check, the support
- * and a disagreeing stance. A failed check outranks weak support, which outranks a
- * disagreeing stance; a sound source shows its support.
- */
-export function weakestSignal(
-  reference: Reference,
-  source: ClaimSource,
-): Reference['verification'] | ClaimSource['support'] | ClaimSource['stance'] {
-  const check = reference.verification
-  const support = source.support
-  if (check.value === 'retracted') return check
-  if (support.value === 'unsupported') return support
-  if (check.value === 'unresolved') return check
-  if (support.value === 'partial') return support
-  if (source.stance.value === 'disagrees') return source.stance
-  return support
 }

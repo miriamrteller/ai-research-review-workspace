@@ -241,11 +241,31 @@ One line per commit: the piece, what the assistant produced, what the human chan
   size against the type scale; Miriam chose it. AI kept it upright and regular weight, advising
   against italic.
 
+- Source bars beside each claim (Miriam's instruction and approval of the mock-ups, 2026-10-23):
+  the margin cards, claim chips and side panel are replaced by one Sources panel on the right
+  with each claim's bars in its row. Her decisions: one border and tint, no numbering, no Sources
+  chip, hover and focus highlight both ways, open only from a bar, the document fills the panel,
+  and below 840px each claim's sources sit under it in one region. Certainty and the edited flag
+  appear once per claim. This also fixes the panel overlap bug. AI researched, implemented and
+  updated ADR 001, the unit and e2e specs; Miriam decided the design.
+
+- Laptop fit and one-line bars (Miriam's rule and her pick on the decision card, 2026-10-23): the
+  review screen fits 1366×657 with no page scroll, sources closed or open. The panel is 40rem
+  at `lg`, quotes are body-small there, bars are tighter, and while a source is open every
+  source stays in view on one line above the document (SourceNav). AI measured, proposed the
+  options and implemented; Miriam chose.
 - Quieter edited tone (Miriam's instruction, 2026-10-23): she found the edited claims' mauve tint
   too overt and asked to merge the recommended option. AI compared three options (neutral outline,
   per-claim change bar, grey tint) with contrast checks and recommended the neutral outline: the
   paper keeps its normal fill with an `outline` border, the mark uses `secondary-container`, and
   the disclaimer sits on `surface-container-highest`. AI implemented; Miriam chose to merge.
+
+- Source cards (Miriam's corrections, 2026-10-23): each source has its own border and tint, as
+  the margin cards did, instead of one around the panel; the title comes first, then the badges,
+  then the quotes, and opening removes only the quotes so nothing else moves; no "Claim n"
+  labels. The open card holds the document, which scrolls inside it; the fixture documents are
+  longer so the scrolling shows. Small-screen layout is not reworked further (out of the
+  two-hour scope). AI implemented; Miriam specified.
 
 ## Out of scope / known gaps
 
