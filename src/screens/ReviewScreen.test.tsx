@@ -26,11 +26,24 @@ if (quarterlyReview.availability !== 'available' || namingRetro.availability !==
 
 const loaded = () => screen.findByRole('heading', { level: 2, name: doc.question })
 
-/** The margin card for a source inside the n-th claim (a source shared by two claims has two cards). */
-const cardIn = (claimIndex: number, title: string) => {
-  const rows = within(screen.getByRole('list', { name: 'AI claims' })).getAllByRole('listitem')
-  return within(rows[claimIndex]!).getByRole('button', { name: new RegExp(title) })
-}
+const claimRows = () =>
+  within(screen.getByRole('list', { name: 'AI claims' })).getAllByRole('listitem')
+
+/**
+ * jsdom applies no CSS, so both layouts are in the tree: the margin card (from 840px; its name
+ * starts with the claim's certainty) and the narrow-screen chip (its name starts "Source n:").
+ * The browser suites check that only one of them is displayed at each width.
+ */
+const cardIn = (claimIndex: number, title: string) =>
+  within(claimRows()[claimIndex]!).getByRole('button', {
+    name: new RegExp(`certainty.*${title}`),
+  })
+const chipIn = (claimIndex: number, title: string) =>
+  within(claimRows()[claimIndex]!).getByRole('button', {
+    name: new RegExp(`^Source \\d+: ${title}`),
+  })
+const cardsIn = (claimIndex: number) =>
+  within(claimRows()[claimIndex]!).getAllByRole('button', { name: /certainty/ })
 
 describe('ReviewScreen · reviewing', () => {
   beforeEach(() => resetReviewDocument())
@@ -50,28 +63,24 @@ describe('ReviewScreen · reviewing', () => {
   it('sees a margin card per source with its trust badges as words, and the claim certainty', async () => {
     renderWithProviders(<ReviewScreen />)
     await loaded()
-    const claims = within(screen.getByRole('list', { name: 'AI claims' })).getAllByRole('listitem')
-
     // Claim 1: one verified, supported source; high certainty needs no reason.
-    const first = within(claims[0]!)
-    expect(first.getByText('High certainty')).toBeInTheDocument()
-    expect(claims[0]!.querySelectorAll('button')).toHaveLength(1)
+    expect(cardsIn(0)).toHaveLength(1)
+    const card = cardIn(0, quarterlyReview.title)
+    expect(card).toHaveTextContent(/^High certainty/)
 
     // Claim 2: a lowered grade shows why it was lowered.
-    const second = within(claims[1]!)
-    expect(second.getByText('Low certainty')).toBeInTheDocument()
     if (claim2.certainty.value === 'high') throw new Error('fixture: claim 2 should be lowered')
-    expect(second.getByText(claim2.certainty.reasonLowered)).toBeInTheDocument()
+    expect(cardIn(1, namingRetro.title)).toHaveTextContent(
+      `Low certaintyVerifiedPartial${claim2.certainty.reasonLowered}`,
+    )
 
-    const card = first.getByRole('button', { name: new RegExp(quarterlyReview.title) })
     expect(card).toHaveTextContent('Internal review · 2026')
     expect(card).toHaveTextContent('Verified')
     expect(card).toHaveTextContent('Supported')
     expect(card).toHaveAttribute('aria-expanded', 'false')
 
     // Claim 3: two cards, weakest first; the unresolved source is visible without a click.
-    const third = within(claims[2]!)
-    const cards = third.getAllByRole('button')
+    const cards = cardsIn(2)
     for (const c of cards) expect(c).toHaveTextContent('Moderate certainty')
     expect(cards).toHaveLength(2)
     expect(cards[0]).toHaveTextContent('Unresolved') // a failed reference check is the gate
@@ -103,10 +112,10 @@ describe('ReviewScreen · reviewing', () => {
     expect(within(region).getAllByText(/End of cited passage/)).toHaveLength(2)
     expect(screen.queryByText('Quoted, but not found in this text')).not.toBeInTheDocument()
 
-    // The panel also says which claims cite it and how well.
-    const citedBy = within(panel).getByRole('list', { name: 'Cited by' })
-    expect(within(citedBy).getByText('Claim 1')).toBeInTheDocument()
-    expect(within(citedBy).getByText('Claim 3')).toBeInTheDocument()
+    // The source's bar carries every badge: per citing claim its certainty, support and stance.
+    const bar = within(panel).getByRole('button', { name: new RegExp(quarterlyReview.title) })
+    expect(bar).toHaveTextContent('Claim 1High certaintySupportedAgrees')
+    expect(bar).toHaveTextContent('Claim 3Moderate certaintyUnsupportedNeutral')
   })
 
   it('expands a source in the side panel and finds its link to the original', async () => {
@@ -118,6 +127,7 @@ describe('ReviewScreen · reviewing', () => {
     const trigger = within(panel).getByRole('button', { name: new RegExp(namingRetro.title) })
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).toHaveTextContent('Verified')
+    expect(trigger).toHaveTextContent('Claim 2Low certaintyPartialAgrees')
     await user.click(trigger)
 
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
@@ -152,6 +162,67 @@ describe('ReviewScreen · reviewing', () => {
     expect(within(quotes).getByText(claim3.sources[0]!.evidence[0]!.excerpt)).toBeInTheDocument()
   })
 
+  it('sees, on a narrow screen, the certainty once and a numbered chip per source with its weakest signal', async () => {
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    // The chip's number is the source's place in the panel, and its bar shows the same number.
+    const panel = screen.getByRole('complementary', { name: 'Sources' })
+    const bars = within(panel).getAllByRole('button', { name: /^Source \d+:/ })
+    expect(bars[0]).toHaveAccessibleName(new RegExp(`^Source 1: ${quarterlyReview.title}`))
+    expect(bars[1]).toHaveAccessibleName(new RegExp(`^Source 2: ${namingRetro.title}`))
+    expect(bars[2]).toHaveAccessibleName(new RegExp(`^Source 3: ${readinessChecklist.title}`))
+
+    const chip = chipIn(0, quarterlyReview.title)
+    expect(chip).toHaveAccessibleName(`Source 1: ${quarterlyReview.title} Supported`)
+    expect(chip).not.toHaveTextContent('certainty')
+    expect(chip).toHaveAttribute('aria-expanded', 'false')
+
+    // Claim 2: partial support is the one weak signal, so the chip shows it.
+    expect(chipIn(1, namingRetro.title)).toHaveAccessibleName(
+      `Source 2: ${namingRetro.title} Partial`,
+    )
+
+    // Claim 3: weakest first; a failed check outranks support, unsupported outranks a pass.
+    const chips = within(claimRows()[2]!).getAllByRole('button', { name: /^Source \d+:/ })
+    expect(chips[0]).toHaveAccessibleName(`Source 3: ${readinessChecklist.title} Unresolved`)
+    expect(chips[1]).toHaveAccessibleName(`Source 1: ${quarterlyReview.title} Unsupported`)
+  })
+
+  it('highlights the panel bar while a chip has focus', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    const panel = screen.getByRole('complementary', { name: 'Sources' })
+    const bar = within(panel).getByRole('heading', {
+      name: new RegExp(namingRetro.title),
+    }).parentElement
+    if (!bar) throw new Error('panel item missing')
+    expect(bar).not.toHaveAttribute('data-highlighted')
+    chipIn(1, namingRetro.title).focus()
+    await user.keyboard('{Shift}') // a key press, so the focus is a keyboard user's
+    expect(bar).toHaveAttribute('data-highlighted', 'true')
+  })
+
+  it('opens a source from its chip, lands on the highlighted passage, and goes back to the claim', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    const chip = chipIn(1, namingRetro.title)
+    await user.click(chip)
+    expect(chip).toHaveAttribute('aria-expanded', 'true')
+    const panel = screen.getByRole('complementary', { name: 'Sources' })
+    const region = within(panel).getByRole('region', { name: `Full text: ${namingRetro.title}` })
+    const mark = within(region).getByText(claim2.sources[0]!.evidence[0]!.excerpt, {
+      exact: false,
+    })
+    expect(mark).toHaveFocus()
+
+    // The way back returns focus to the chip (Tab order from the passage is checked in e2e).
+    await user.click(within(panel).getByRole('button', { name: 'Back to claim 2' }))
+    expect(chip).toHaveFocus()
+  })
+
   it('sees the page shape as a skeleton while loading, hidden from assistive tech', async () => {
     setScenario('slow')
     setSlowMs(500)
@@ -171,6 +242,7 @@ describe('ReviewScreen · reviewing', () => {
           claim={claim}
           number={1}
           referenceById={new Map()}
+          sourceNumberById={new Map()}
           active={null}
           openReferenceId={null}
           onActiveChange={() => {}}

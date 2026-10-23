@@ -23,12 +23,51 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
 
 /**
  * The tree a screen reader walks on the page at rest, in reading order: question, then the
- * AI caveat and the Edit button that share the claim box's top row, then per claim its margin
- * cards (weakest first, each naming the claim's certainty and the source's badges, then the
- * source) and the claim text, the Approve and Revise buttons; then
+ * AI caveat and the Edit button that share the claim box's top row, then per claim (from 840px;
+ * below it, see claimsTree) its margin cards (weakest first, each naming the claim's certainty
+ * and the source's badges, then the source) and the claim text, the Approve and Revise
+ * buttons; then
  * the Sources panel with one heading + button per source and a link where there is one.
  */
-function expectedTree(): string {
+function claimsTree(wide: boolean): string {
+  if (wide)
+    return `
+          - listitem:
+            - button /^High certainty.*Verified.*Supported.*${quarterly.title}/
+            - paragraph: Claim 1. ${claim1.text}
+          - listitem:
+            - button /^Low certainty.*Verified.*Partial.*${naming.title}/
+            - paragraph: Claim 2. ${claim2.text}
+          - listitem:
+            - button /^Moderate certainty.*Unresolved.*Supported.*${checklist.title}.*Full text unavailable$/
+            - button /^Moderate certainty.*Verified.*Unsupported.*${quarterly.title}/
+            - paragraph: Claim 3. ${claim3.text}`
+  // Below 840px (ADR 001 trial): the claim, its certainty once, then a numbered chip per source
+  // with its weakest signal.
+  return `
+          - listitem:
+            - paragraph: Claim 1. ${claim1.text}
+            - text: /^High certainty/
+            - button /^Source 1:\\s${quarterly.title}.*Supported$/
+          - listitem:
+            - paragraph: Claim 2. ${claim2.text}
+            - text: /^Low certainty/
+            - button /^Source 2:\\s${naming.title}.*Partial$/
+          - listitem:
+            - paragraph: Claim 3. ${claim3.text}
+            - text: /^Moderate certainty/
+            - button /^Source 3:\\s${checklist.title}.*Unresolved$/
+            - button /^Source 1:\\s${quarterly.title}.*Unsupported$/`
+}
+
+/** Each panel bar: its number and title, the reference check, then per citing claim its badges. */
+const bar = {
+  quarterly: `/^Source 1:\\s${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported/`,
+  naming: `/^Source 2:\\s${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial/`,
+  checklist: `/^Source 3:\\s${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported/`,
+}
+
+function expectedTree(wide: boolean): string {
   return `
     - main:
       - heading "AI Research Review Workspace" [level=1]
@@ -41,31 +80,21 @@ function expectedTree(): string {
             - strong: AI-generated answer, needs human review.
             - text: ${doc.caveat}
         - button "Edit"
-        - list "AI claims":
-          - listitem:
-            - button /^High certainty.*Verified.*Supported.*${quarterly.title}/
-            - paragraph: Claim 1. ${claim1.text}
-          - listitem:
-            - button /^Low certainty.*Verified.*Partial.*${naming.title}/
-            - paragraph: Claim 2. ${claim2.text}
-          - listitem:
-            - button /^Moderate certainty.*Unresolved.*Supported.*${checklist.title}.*Full text unavailable$/
-            - button /^Moderate certainty.*Verified.*Unsupported.*${quarterly.title}/
-            - paragraph: Claim 3. ${claim3.text}
+        - list "AI claims":${claimsTree(wide)}
         - button "Approve"
         - button "Revise"
       - complementary "Sources":
         - heading "Sources" [level=2]
-        - heading /^${quarterly.title}.*Verified$/ [level=3]:
-          - button /^${quarterly.title}.*Verified$/
+        - heading ${bar.quarterly} [level=3]:
+          - button ${bar.quarterly}
         - paragraph:
           - link "Open original (opens in a new tab)"
-        - heading /^${naming.title}.*Verified$/ [level=3]:
-          - button /^${naming.title}.*Verified$/
+        - heading ${bar.naming} [level=3]:
+          - button ${bar.naming}
         - paragraph:
           - link "Open original (opens in a new tab)"
-        - heading /^${checklist.title}.*Unresolved$/ [level=3]:
-          - button /^${checklist.title}.*Unresolved$/
+        - heading ${bar.checklist} [level=3]:
+          - button ${bar.checklist}
         - paragraph: No link. This source could not be opened.
     - complementary "Feedback":
       - status
@@ -102,7 +131,8 @@ test.describe('screen reader experience', () => {
     await gotoApp()
     await waitForApi(page)
     await waitForDocument(page)
-    await expect(page.locator('body')).toMatchAriaSnapshot(expectedTree())
+    const wide = (page.viewportSize()?.width ?? 0) >= 840
+    await expect(page.locator('body')).toMatchAriaSnapshot(expectedTree(wide))
   })
 
   test('landmarks and heading outline (WCAG 1.3.1, 2.4.6)', async ({ page, gotoApp }) => {
@@ -136,8 +166,10 @@ test.describe('screen reader experience', () => {
 
     // Margin cards: the name carries the source and its trust words; the state says whether
     // the source is open in the panel.
+    // Below 840px the first control is a chip: its number, title and weakest signal.
     const card = firstCard(page)
-    await expect(card).toHaveAccessibleName(/Verified/)
+    const wide = (page.viewportSize()?.width ?? 0) >= 840
+    await expect(card).toHaveAccessibleName(wide ? /Verified/ : /^Source 1: /)
     await expect(card).toHaveAccessibleName(/Supported/)
     await expect(card).toHaveAttribute('aria-expanded', 'false')
     await card.click()

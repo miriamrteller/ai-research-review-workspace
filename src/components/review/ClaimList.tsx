@@ -1,6 +1,6 @@
 // ClaimList — the AI answer as an ordered list of claims, one ClaimRow each, keyed by claim.id.
 // The claim column sits on a "paper" (an elevated surface behind it, not behind the margin);
-// below `lg` the paper spans the whole list. The paper has a look per state: in review it is
+// below `md` the paper spans the whole list. The paper has a look per state: in review it is
 // unedited, editing or edited (ADR 002), with the Edit/Save button in its top-right corner;
 // once decided it is tinted for the decision, with a tick or lock and the word in that corner.
 // A header (the AI caveat) shares the top row with that corner, so it is read before any claim
@@ -88,6 +88,9 @@ export function ClaimList({
       formRef.current?.querySelector<HTMLTextAreaElement>('textarea[aria-invalid]')?.focus()
   }, [refusals])
 
+  // Panel order, so a chip's number matches its Sources panel bar.
+  const sourceNumberById = new Map([...referenceById.keys()].map((id, i) => [id, i + 1]))
+
   const paperTone = decided
     ? decisionTone[decided].paper
     : editState && editState !== 'unedited'
@@ -103,6 +106,7 @@ export function ClaimList({
           claim={claim}
           number={index + 1}
           referenceById={referenceById}
+          sourceNumberById={sourceNumberById}
           active={active}
           openReferenceId={openReferenceId}
           onActiveChange={onActiveChange}
@@ -142,17 +146,17 @@ export function ClaimList({
 
   return (
     <div className="relative isolate">
-      {/* The paper: behind the claim column only (from `lg`), never behind the margin. */}
+      {/* The paper: behind the claim column only (from `md`), never behind the margin. */}
       <div
         aria-hidden="true"
         className={cn(
-          'absolute inset-0 -z-10 rounded-lg border-2 border-transparent bg-surface-container-low shadow-elevation-1 lg:left-[calc(400px+1rem)]',
+          'absolute inset-0 -z-10 rounded-lg border-2 border-transparent bg-surface-container-low shadow-elevation-1 md:left-[calc(240px+1.5rem)] lg:left-[calc(400px+1rem)]',
           'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
           paperTone,
         )}
       />
       {/* Top row: the caveat, then the corner (decision mark or edit controls); wraps when narrow. */}
-      <div className="flex flex-wrap items-start justify-end gap-x-3 gap-y-2 border-b border-outline-variant px-4 pt-4 pb-3 sm:px-6 lg:mr-2 lg:ml-[calc(400px+2rem)] lg:px-0 lg:pt-1.5 lg:pb-1.5">
+      <div className="flex flex-wrap items-start justify-end gap-x-3 gap-y-2 border-b border-outline-variant px-4 pt-4 pb-3 sm:px-6 md:mr-2 md:ml-[calc(240px+2.5rem)] md:px-0 lg:ml-[calc(400px+2rem)] lg:pt-1.5 lg:pb-1.5">
         {header ? <div className="min-w-0 flex-1 basis-64">{header}</div> : null}
         {decided ? <DecisionMark status={decided} /> : null}
         {edit ? (
@@ -170,7 +174,7 @@ export function ClaimList({
       {body}
       {/* Static on short screens (landscape phones, high zoom) so it never fills the viewport. */}
       {actions ? (
-        <div className="sticky bottom-0 z-10 rounded-b-lg border-t border-outline-variant bg-surface-container px-4 py-3 shadow-elevation-2 sm:px-6 lg:ml-[calc(400px+1rem)] lg:py-2 [@media(max-height:500px)]:static">
+        <div className="sticky bottom-0 z-10 rounded-b-lg border-t border-outline-variant bg-surface-container px-4 py-3 shadow-elevation-2 sm:px-6 md:ml-[calc(240px+1.5rem)] lg:ml-[calc(400px+1rem)] lg:py-2 [@media(max-height:500px)]:static">
           {actions}
         </div>
       ) : null}
