@@ -67,11 +67,11 @@ function lookOf(signal: BadgeKind): Look {
     case 'stance': {
       const word = stanceLabel[signal.value]
       switch (signal.value) {
-        case 'supporting':
+        case 'agrees':
           return { icon: ThumbsUp, tone: good, word }
-        case 'contrasting':
+        case 'disagrees':
           return { icon: ArrowLeftRight, tone: contrast, word }
-        case 'mentioning':
+        case 'neutral':
           return { icon: MessageSquareText, tone: muted, word }
       }
       break

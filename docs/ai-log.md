@@ -168,6 +168,11 @@ One line per commit: the piece, what the assistant produced, what the human chan
   button floats in the claim box's corner, compact, with the first claim wrapping around it, so
   the page at rest still fits 1366x657 and 1440x789 with no scroll. Editing and edited states
   are taller and scroll inside main. AI resolved the conflicts and measured.
+- Stance rename (Miriam's instruction, 2026-10-23): she found "Supported" (claim support) and
+  "Supporting" (stance) too similar. AI researched the conventions (FNC-1 agree/disagree, NLI
+  neutral; only scite says supporting) and renamed the stance values to agrees, disagrees and
+  neutral in the schema, labels, badge, card and fixture, with a schema test and a badge key test.
+  Claim support is unchanged.
 
 ## Out of scope / known gaps
 
