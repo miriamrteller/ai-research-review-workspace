@@ -260,6 +260,13 @@ One line per commit: the piece, what the assistant produced, what the human chan
   paper keeps its normal fill with an `outline` border, the mark uses `secondary-container`, and
   the disclaimer sits on `surface-container-highest`. AI implemented; Miriam chose to merge.
 
+- Source cards (Miriam's corrections, 2026-10-23): each source has its own border and tint, as
+  the margin cards did, instead of one around the panel; the title comes first, then the badges,
+  then the quotes, and opening removes only the quotes so nothing else moves; no "Claim n"
+  labels. The open card holds the document, which scrolls inside it; the fixture documents are
+  longer so the scrolling shows. Small-screen layout is not reworked further (out of the
+  two-hour scope). AI implemented; Miriam specified.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the
