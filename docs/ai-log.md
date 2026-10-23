@@ -277,6 +277,18 @@ One line per commit: the piece, what the assistant produced, what the human chan
   amber to the M3 error red on the header, the claims paper and the corner mark, so each state
   has one look everywhere (`decision.ts`). Contrast tests added for the header pairs.
   AI implemented, awaiting Miriam's review.
+- Page frame on laptops (Miriam's instruction, 2026-10-23): the page felt cluttered, and she
+  asked for space around the page edges rather than between parts, with no smaller text and no
+  scroll caused by the margins. AI measured 1200 to 1440 wide and 657 to 900 tall, then widened
+  the side margin with the window (24px to 64px) and the top with its height, kept a bottom
+  margin that holds the Feedback button (it used to sit on the last source card; from lg it is
+  40px tall, same 14px text), let the decision bar sit under the last claim so the claims box
+  ends level with the sources, and sized the open-source room to the viewport so opening a
+  source no longer scrolls the page. AI first moved Feedback to the top right; Miriam corrected
+  it: Feedback stays bottom right and the Badge key goes top right, beside the question. Before
+  and after screenshots shown to Miriam before the PR.
+  CI's keyboard test then found the open document only 147px tall at 1366×768, so the open
+  source's room was widened by 2rem (still no scroll at any measured size).
 - Edit label (Miriam's choice, 2026-10-23): each claim's edit box is labelled "Claim 1" instead
   of "Claim 1 of 3", matching what screen readers hear in the read view; ADR 002 and CLAUDE.md
   updated. AI laid out the options and implemented; Miriam chose.
@@ -317,6 +329,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - AI caveat after approval (Miriam, 2026-10-23: "once it's approved we don't need the ai
   disclaimer anymore"): the "AI-generated answer, needs human review" note is hidden once the
   review is approved, and stays while in review or sent back. AI built it.
+
+- Merge of #26 and #27 into the source cards (2026-10-23): kept #24's h1 and badge key, #26's
+  page frame, and #27's removal of "sources not re-checked" (also taken off the source cards).
+  The gap under the question went from 20px to 10px, so 1366×657 still has no scroll. AI merged it.
 
 ## Out of scope / known gaps
 

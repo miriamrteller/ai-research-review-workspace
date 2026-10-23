@@ -22,7 +22,7 @@ export type QuestionHeadingProps = {
 export function QuestionHeading({ document, ref, statusRef, action }: QuestionHeadingProps) {
   const Icon = statusIcon[document.status]
   return (
-    <div className="grid gap-2 pb-2 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-4 lg:gap-y-0 lg:pb-5">
+    <div className="grid gap-2 pb-2 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-4 lg:gap-y-0 lg:pb-2.5">
       <h1
         id="review-question"
         ref={ref}
