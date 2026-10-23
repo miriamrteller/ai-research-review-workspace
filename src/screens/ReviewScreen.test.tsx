@@ -276,6 +276,148 @@ describe('ReviewScreen · deciding', () => {
   })
 })
 
+describe('ReviewScreen · editing claims', () => {
+  beforeEach(() => resetReviewDocument())
+
+  const article = () => screen.getByRole('article')
+  const button = (name: string) => within(article()).getByRole('button', { name })
+  const field = (n: number) =>
+    within(article()).getByRole('textbox', { name: `Claim ${n} of ${doc.claims.length}` })
+  const reworded = 'Most failed submissions in the quarter had a required field left empty.'
+
+  it('opens the claims for editing from the Edit button, and Approve waits until edits are saved', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(button('Edit'))
+    expect(field(1)).toHaveFocus()
+    expect(field(1)).toHaveValue(claim1.text)
+    expect(field(1)).toHaveAccessibleDescription(new RegExp(quarterlyReview.title))
+    expect(within(article()).getAllByRole('textbox')).toHaveLength(doc.claims.length)
+    expect(within(article()).getByText('Editing')).toBeInTheDocument()
+
+    // Text in an open form is never sent: both decisions wait, and the note says why.
+    expect(button('Approve')).toBeDisabled()
+    expect(button('Revise')).toBeDisabled()
+    expect(button('Approve')).toHaveAccessibleDescription(
+      'Edits are unsaved. Save or discard them before you approve.',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('edits a claim, saves, and sees "edited, sources not re-checked" with the disclaimer', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(button('Edit'))
+    await user.clear(field(1))
+    await user.type(field(1), reworded)
+    await user.click(button('Save'))
+
+    // Same button, now Edit again, keeps focus.
+    expect(button('Edit')).toHaveFocus()
+    expect(within(article()).queryByRole('textbox')).not.toBeInTheDocument()
+    const claimText = screen.getByText(reworded, { exact: false })
+    expect(claimText).toHaveTextContent(/Edited by you on/)
+    expect(cardIn(0, quarterlyReview.title)).toHaveTextContent('Edited, sources not re-checked')
+    expect(cardIn(1, namingRetro.title)).not.toHaveTextContent('Edited')
+
+    expect(within(article()).getByText('Edited')).toBeInTheDocument()
+    expect(
+      screen.getByText('Sources are not re-checked automatically after editing.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/the author's responsibility/)).toBeInTheDocument()
+    expect(button('Approve')).toBeEnabled()
+    expect(button('Approve')).toHaveAccessibleDescription('Changes not approved yet.')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('discards and the text returns, with the Discard button or Escape', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(button('Edit'))
+    await user.type(field(2), ' Extra words.')
+    await user.click(button('Discard changes'))
+    expect(button('Edit')).toHaveFocus()
+    expect(screen.getByText(claim2.text)).toBeInTheDocument()
+    expect(within(article()).queryByText('Edited')).not.toBeInTheDocument()
+
+    await user.click(button('Edit'))
+    await user.type(field(3), ' More words.')
+    await user.keyboard('{Escape}')
+    expect(button('Edit')).toHaveFocus()
+    expect(screen.getByText(claim3.text)).toBeInTheDocument()
+    expect(button('Approve')).toBeEnabled()
+  })
+
+  it('cannot save an empty claim, and is told why', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(button('Edit'))
+    await user.clear(field(2))
+    await user.click(button('Save'))
+
+    expect(field(2)).toHaveFocus()
+    expect(field(2)).toBeInvalid()
+    expect(field(2)).toHaveAccessibleDescription(/A claim cannot be empty/)
+    await user.type(field(2), 'A new second claim.')
+    expect(field(2)).toBeValid()
+  })
+
+  it('is warned before leaving the page with edits that are not approved', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    const leave = () => {
+      const event = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    expect(leave()).toBe(false)
+
+    await user.click(button('Edit'))
+    await user.type(field(1), ' Changed.')
+    expect(leave()).toBe(true)
+    await user.click(button('Save'))
+    expect(leave()).toBe(true)
+  })
+
+  it('approves edited claims after a confirmation that names them, then sees who edited and when', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(button('Edit'))
+    await user.clear(field(1))
+    await user.type(field(1), reworded)
+    await user.click(button('Save'))
+
+    await user.click(button('Approve'))
+    const dialog = await screen.findByRole('dialog', { name: 'Approve this review?' })
+    expect(dialog).toHaveAccessibleDescription(
+      /1 claim was edited, and its sources have not been re-checked\./,
+    )
+    await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
+
+    expect(await screen.findByText(/^Approved by Reviewer \(fictional\) on$/)).toHaveFocus()
+    const claimText = screen.getByText(reworded, { exact: false })
+    expect(claimText).toHaveTextContent(/Edited by Reviewer \(fictional\) on/)
+    expect(within(claimText).getByText(/\d:\d\d/).tagName).toBe('TIME')
+    expect(cardIn(0, quarterlyReview.title)).toHaveTextContent('Edited, sources not re-checked')
+    expect(
+      screen.getByText('Sources are not re-checked automatically after editing.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
 describe('ReviewScreen · loading and errors', () => {
   beforeEach(() => resetReviewDocument())
 
@@ -288,7 +430,7 @@ describe('ReviewScreen · loading and errors', () => {
     expect(status).toHaveTextContent('Loading the review…')
     expect(await axe(container)).toHaveNoViolations()
     await loaded()
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByText('Loading the review…')).not.toBeInTheDocument()
   })
 
   it('sees the error, retries, and lands on the question when it loads', async () => {

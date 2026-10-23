@@ -1,5 +1,6 @@
 export * from './ids'
 export * from './signals'
+export * from './userAction'
 export * from './reference'
 export * from './claim'
 export * from './document'

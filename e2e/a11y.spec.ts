@@ -74,6 +74,43 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
+  test('claims open for editing, Approve disabled with its note', async ({
+    page,
+    gotoApp,
+    makeAxe,
+  }) => {
+    await gotoApp()
+    const main = page.getByRole('main')
+    await main.getByRole('button', { name: 'Edit', exact: true }).click()
+    await main.getByRole('textbox', { name: 'Claim 1 of 3' }).waitFor()
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
+  test('claim edited and saved, disclaimer shown', async ({ page, gotoApp, makeAxe }) => {
+    await gotoApp()
+    const main = page.getByRole('main')
+    await main.getByRole('button', { name: 'Edit', exact: true }).click()
+    await main.getByRole('textbox', { name: 'Claim 2 of 3' }).fill('A reworded second claim.')
+    await main.getByRole('button', { name: 'Save', exact: true }).click()
+    await main.getByText('Sources are not re-checked automatically after editing.').waitFor()
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
+  test('edited claims approved, read-only', async ({ page, gotoApp, makeAxe }) => {
+    await gotoApp()
+    const main = page.getByRole('main')
+    await main.getByRole('button', { name: 'Edit', exact: true }).click()
+    await main.getByRole('textbox', { name: 'Claim 2 of 3' }).fill('A reworded second claim.')
+    await main.getByRole('button', { name: 'Save', exact: true }).click()
+    await main.getByRole('button', { name: 'Approve', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
+    await main.getByText(/Edited by Reviewer/).waitFor()
+    const { violations } = await makeAxe().analyze()
+    expect(violations, formatViolations(violations)).toEqual([])
+  })
+
   test('approved, read-only', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
     await page.getByRole('main').getByRole('button', { name: 'Approve' }).click()

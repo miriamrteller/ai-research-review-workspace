@@ -59,13 +59,14 @@ test.describe('keyboard operability', () => {
     await expect(page.getByRole('status').filter({ hasText: 'API ok' })).toBeVisible()
     await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
 
-    // Cards go claim by claim (weakest first inside a claim, each naming the claim's certainty
+    // Edit sits in the claim box's top-right corner, so it comes first. Cards go claim by claim (weakest first inside a claim, each naming the claim's certainty
     // first), then the decision buttons, then the panel: each source's
     // header button followed by its link when it has one.
     const expectedOrder: Array<string | RegExp> = [
       `Theme: ${THEME_LABELS[theme]}`,
       'Scheme',
       'Badge key',
+      'Edit',
       new RegExp(`High certainty.*Verified.*Supported.*${quarterly.title}`),
       new RegExp(`Low certainty.*Verified.*Partial.*${naming.title}`),
       new RegExp(
@@ -131,6 +132,47 @@ test.describe('keyboard operability', () => {
     // The passage is inside the scrollable region and the region is not a focus trap.
     await page.keyboard.press('Tab')
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
+  })
+
+  test('Edit opens the claims at claim 1, Escape discards and returns focus to Edit', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    const main = page.getByRole('main')
+    const edit = main.getByRole('button', { name: 'Edit', exact: true })
+    await edit.focus()
+    await page.keyboard.press('Enter')
+
+    const first = main.getByRole('textbox', { name: 'Claim 1 of 3' })
+    await expect(first).toBeFocused()
+    await expect(main.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled()
+    await page.keyboard.type(' Typed by keyboard.')
+    await page.keyboard.press('Escape')
+
+    await expect(main.getByRole('textbox')).toHaveCount(0)
+    await expect(edit).toBeFocused()
+    await expect(main.getByText('Typed by keyboard.')).toHaveCount(0)
+  })
+
+  test('Save keeps the edit on the page and focus on the same button, now Edit again', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    const main = page.getByRole('main')
+    await main.getByRole('button', { name: 'Edit', exact: true }).focus()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Control+End')
+    await page.keyboard.type(' Typed by keyboard.')
+
+    const save = main.getByRole('button', { name: 'Save', exact: true })
+    await save.focus()
+    await page.keyboard.press('Enter')
+
+    await expect(main.getByRole('button', { name: 'Edit', exact: true })).toBeFocused()
+    await expect(main.getByText(/Typed by keyboard\.\s*Edited by you on/)).toBeVisible()
+    await expect(main.getByRole('button', { name: 'Approve', exact: true })).toBeEnabled()
   })
 
   test('feedback dialog opens with Enter, closes on Escape, and returns focus to its trigger', async ({

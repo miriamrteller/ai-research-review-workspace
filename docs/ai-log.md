@@ -148,6 +148,26 @@ One line per commit: the piece, what the assistant produced, what the human chan
   under the AI caveat on the claims paper, offset to the new 400px margin, a little shorter
   from lg so the page still fits 1366x657 and 1440x789 with no scroll; main's own scroll
   padding keeps focus clear of it. AI resolved the conflicts and measured.
+- Edit schema (Miriam's instruction, 2026-10-22): AI moved `UserAction` to its own module, added
+  an optional `edit` (who, when) to each claim and `editedAt` to the approve request; the mock
+  records the reviewer and the save time on each edited claim. AI-generated, awaiting review.
+- Edit flow UI (Miriam's instruction, 2026-10-22): Miriam specified Edit in the claim box's top
+  right and three distinct looks: unedited, editing (Approve disabled with an unsaved note) and
+  edited (disclaimer that sources are not re-checked, the author's responsibility). AI built
+  `ClaimEditBar`, `ClaimField` (auto-grow, "Claim n of N"), `EditedDisclaimer`, the
+  `useClaimDraft` draft (Save on the page, Discard/Escape, beforeunload) and the per-claim
+  "Edited by … on …" line, and chose the copy and the tertiary tone. Awaiting review.
+- Edit flow tests: AI wrote journey tests by role (opens for editing, edits and sees the flag
+  and disclaimer, discards by button and Escape, empty claim refused, warned on leaving,
+  approves edited claims), contrast pairs for the new tones, and browser tests (tab order,
+  tree, keyboard Edit/Escape/Save, editing group, three new axe states). Awaiting review.
+- Edit flow docs: AI marked claim editing as built in `docs/architecture.md` and updated the
+  known gaps. Awaiting review.
+- Edit flow after laptop fit and decision bar (Miriam's standing rule to merge main in): the
+  edit note and "Changes not approved yet" sit in the decision bar beside Approve; the Edit
+  button floats in the claim box's corner, compact, with the first claim wrapping around it, so
+  the page at rest still fits 1366x657 and 1440x789 with no scroll. Editing and edited states
+  are taller and scroll inside main. AI resolved the conflicts and measured.
 
 ## Out of scope / known gaps
 
@@ -156,4 +176,5 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Hover and focus highlight is in; the panel item's "Back to claim" button and skip links from
   the research doc are not built.
 - Panel items keep document order; the research doc's "sort by risk" is not applied.
-- Edit flow: next task (ADR 002). Approve and Revise are in.
+- Edit flow: no undo, versions or saved drafts (ADR 002); unapproved edits are lost on reload,
+  and the page warns first.

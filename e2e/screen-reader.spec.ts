@@ -23,9 +23,10 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
   throw new Error('fixture shape changed')
 
 /**
- * The tree a screen reader walks on the page at rest, in reading order: question, then per
- * claim its margin cards (weakest first, each naming the claim's certainty and the source's
- * badges, then the source) and the claim text, the AI caveat at the foot of the claims, the Approve and Revise buttons; then
+ * The tree a screen reader walks on the page at rest, in reading order: question, then the
+ * Edit button in the claim box's corner, then per claim its margin cards (weakest first, each
+ * naming the claim's certainty and the source's badges, then the source) and the claim text,
+ * the AI caveat at the foot of the claims, the Approve and Revise buttons; then
  * the Sources panel with one heading + button per source and a link where there is one.
  */
 function expectedTree(themeLabel: string): string {
@@ -41,6 +42,7 @@ function expectedTree(themeLabel: string): string {
       - article "${doc.question}":
         - heading "${doc.question}" [level=2]
         - paragraph: In review
+        - button "Edit"
         - list "AI claims":
           - listitem:
             - button /^High certainty.*Verified.*Supported.*${quarterly.title}/
@@ -272,7 +274,13 @@ test.describe('screen reader experience', () => {
     await expect(status).toHaveAttribute('aria-busy', 'true')
     await expect(status).not.toHaveAttribute('aria-live', 'assertive')
     await waitForDocument(page)
-    await expect(page.getByRole('main').getByRole('status')).toHaveCount(0)
+    // The loading status is gone; the empty decision note under the claims is its own region.
+    await expect(
+      page
+        .getByRole('main')
+        .getByRole('status')
+        .filter({ hasText: /Loading the review/ }),
+    ).toHaveCount(0)
   })
 
   test('errors are announced assertively and Retry does not strand focus (WCAG 4.1.3, 2.4.3)', async ({
@@ -426,6 +434,39 @@ test.describe('screen reader experience', () => {
     const status = page.getByRole('main').getByText(/^Revision needed\. Sent back by/)
     await expect(status).toContainText('Claim 2 overstates what the retrospective found.')
     expect(await focusedDescription(page)).toMatch(/^p "Revision needed/)
+  })
+
+  test('editing reads as a group of labelled claim fields, and Approve says why it waits (WCAG 1.3.1, 3.3.2, 4.1.3)', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    await waitForDocument(page)
+    const main = page.getByRole('main')
+    await main.getByRole('button', { name: 'Edit', exact: true }).click()
+
+    const group = main.getByRole('group', { name: 'Claim wording' })
+    await expect(group.getByRole('textbox')).toHaveCount(3)
+    const first = group.getByRole('textbox', { name: 'Claim 1 of 3' })
+    await expect(first).toBeFocused()
+    // Each field is described by its margin cards, so the sources are heard with the claim.
+    await expect(first).toHaveAccessibleDescription(new RegExp(quarterly.title))
+    await expect(main.getByText('Editing', { exact: true })).toBeVisible()
+
+    const approve = main.getByRole('button', { name: 'Approve', exact: true })
+    await expect(approve).toBeDisabled()
+    await expect(approve).toHaveAccessibleDescription(
+      'Edits are unsaved. Save or discard them before you approve.',
+    )
+
+    await first.fill('A reworded first claim.')
+    await main.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(main.getByText('Edited', { exact: true })).toBeVisible()
+    await expect(
+      main.getByText('Sources are not re-checked automatically after editing.'),
+    ).toBeVisible()
+    await expect(firstCard(page)).toHaveAccessibleName(/Edited, sources not re-checked/)
+    await expect(approve).toHaveAccessibleDescription('Changes not approved yet.')
   })
 
   test('choosing a theme from the menu returns focus to the trigger (WCAG 2.4.3)', async ({

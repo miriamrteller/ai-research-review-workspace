@@ -1,11 +1,13 @@
 // ReviewScreen — the container. Calls the document query and the two decision mutations,
-// owns the interaction state (what is highlighted, which source is open) and lays out the
-// presentational pieces: question, caveat, claims with their margin cards, actions, side panel.
+// owns the interaction state (what is highlighted, which source is open), holds the edit draft
+// (useClaimDraft, ADR 002) and lays out the presentational pieces: question, caveat, claims
+// with their margin cards, actions, side panel.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   useApproveReviewDocument,
   useReviewDocument,
   useReviseReviewDocument,
+  type Claim,
   type Reference,
   type ReferenceId,
 } from '../api/reviewDocument'
@@ -18,6 +20,9 @@ import { ReviewActions } from '../components/review/ReviewActions'
 import { ReviewSkeleton } from '../components/review/ReviewSkeleton'
 import { SourcePanel, type OpenSource } from '../components/review/SourcePanel'
 import type { ActiveLink } from '../lib/linkedHighlight'
+import { useClaimDraft } from './useClaimDraft'
+
+const noClaims: readonly Claim[] = []
 
 export function ReviewScreen() {
   const { data, error, isPending, isError, failureCount, refetch } = useReviewDocument()
@@ -25,6 +30,7 @@ export function ReviewScreen() {
   const revise = useReviseReviewDocument()
   const [active, setActive] = useState<ActiveLink | null>(null)
   const [openSource, setOpenSource] = useState<OpenSource | null>(null)
+  const draft = useClaimDraft(data?.claims ?? noClaims, data?.status === 'review')
 
   const statusRef = useRef<HTMLOutputElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -91,7 +97,7 @@ export function ReviewScreen() {
       >
         <QuestionHeading document={data} ref={headingRef} statusRef={decisionRef} />
         <ClaimList
-          claims={data.claims}
+          claims={draft.shownClaims}
           status={data.status}
           referenceById={referenceById}
           active={active}
@@ -105,15 +111,28 @@ export function ReviewScreen() {
                 : { referenceId, claimId: claim.id },
             )
           }
+          edit={
+            data.status === 'review'
+              ? {
+                  state: draft.editState,
+                  emptyIds: draft.emptyIds,
+                  refusals: draft.refusals,
+                  onEdit: draft.edit,
+                  onSave: draft.save,
+                  onDiscard: draft.discard,
+                  onTextChange: draft.changeText,
+                }
+              : undefined
+          }
           actions={
             data.status === 'review' ? (
               <ReviewActions
                 pending={approve.isPending ? 'approve' : revise.isPending ? 'revise' : null}
                 error={approve.error ?? revise.error}
                 finalFocus={decisionRef}
-                onApprove={() =>
-                  approve.mutate({ claims: data.claims.map(({ id, text }) => ({ id, text })) })
-                }
+                editState={draft.editState}
+                editedCount={draft.editedCount}
+                onApprove={() => approve.mutate(draft.approveInput(), { onSuccess: draft.clear })}
                 onRevise={(reason) => revise.mutate({ reason })}
               />
             ) : null
@@ -122,7 +141,7 @@ export function ReviewScreen() {
       </article>
       <SourcePanel
         references={data.references}
-        claims={data.claims}
+        claims={draft.shownClaims}
         active={active}
         openSource={openSource}
         onActiveChange={setActive}
