@@ -1,6 +1,6 @@
 # ADR 001: Sources as margin cards with always-visible trust signals
 
-Status: Proposed · Date: 2026-10-22 · Last revised: 2026-10-22
+Status: Proposed · Date: 2026-10-22 · Last revised: 2026-10-23
 
 ## Context
 
@@ -34,7 +34,11 @@ Show each claim's sources as cards in a left margin, aligned with the claim, wit
 
 ## Trial: claim chips on narrow screens
 
-After the build, the margin cards and the side panel repeated each other. Below the medium-expanded window class (840px), a phone or small tablet, the margin cards are replaced by a single-line chip per source under each claim, with its trust badges. Click or Enter opens that source in the side panel at the highlighted passage. Laptops and large tablets keep the margin cards. We will compare the two in the real app and add to this record once we see how it holds up.
+After the build, the margin cards and the side panel repeated each other. Below the medium-expanded window class (840px), a phone or small tablet, the margin cards are replaced by an inline chip per source under each claim. Laptops and large tablets keep the margin cards. We will compare the two in the real app and add to this record once we see how it holds up.
+
+- Every bar in the Sources panel carries all of its source's badges at every width: its number, the reference check, and per citing claim the certainty, support and stance.
+- A chip shows the source's panel number, a short title, and its one weakest signal as icon, colour and word. The bar has the rest, so the chip stays on one line.
+- Hover or focus on a chip highlights its panel bar. Click or Enter opens the source at the highlighted passage, and "Back to claim n" returns focus to the chip.
 
 ## Changelog
 
@@ -42,3 +46,4 @@ After the build, the margin cards and the side panel repeated each other. Below 
 | ---------- | ------ | --------------------------------------------------------------------------------- |
 | 2026-10-22 | Miriam | First version.                                                                    |
 | 2026-10-22 | Miriam | Status corrected from Accepted to Proposed. Narrow-screen claim chip trial added. |
+| 2026-10-23 | Miriam | All badges in every panel bar. Chips show number, short title and weakest signal. |
