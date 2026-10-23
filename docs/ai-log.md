@@ -278,6 +278,11 @@ One line per commit: the piece, what the assistant produced, what the human chan
   has one look everywhere (`decision.ts`). Contrast tests added for the header pairs.
   AI implemented, awaiting Miriam's review.
 
+- Certainty inside each card (Miriam, 2026-10-23: "why isn't the grade measurement within the
+  panel box", "it's ambiguous as to what source it's referring to"): the claim's certainty,
+  reason and edited flag now open every source card, and the separate group head is gone.
+  Bars are a little tighter at `lg` so 1366×657 still fits. AI implemented; Miriam specified.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the
