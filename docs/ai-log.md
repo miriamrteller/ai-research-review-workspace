@@ -283,6 +283,11 @@ One line per commit: the piece, what the assistant produced, what the human chan
   reason and edited flag now open every source card, and the separate group head is gone.
   Bars are a little tighter at `lg` so 1366×657 still fits. AI implemented; Miriam specified.
 
+- Card layout (Miriam's choices, 2026-10-23): title on top with the certainty chip at its far
+  right; the reason labelled "Why lowered:" in italic grey; quotes set off by a left rule, so the
+  note and the quote no longer look alike. The note stays visible (trust signals are never
+  behind a click). Panel 43rem at `lg` to keep 1366×657. AI proposed and built; Miriam chose.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the
