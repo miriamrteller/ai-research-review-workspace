@@ -103,7 +103,7 @@ export function ReviewScreen() {
           active={active}
           openReferenceId={openSource?.referenceId ?? null}
           onActiveChange={setActive}
-          footer={<DocumentCaveat caveat={data.caveat} />}
+          header={<DocumentCaveat caveat={data.caveat} />}
           onOpenSource={(claim, referenceId) =>
             setOpenSource((current) =>
               current?.referenceId === referenceId && current.claimId === claim.id
