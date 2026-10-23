@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
 import { reviewDocumentFixture } from './mocks/fixtures/reviewDocument'
@@ -26,10 +26,10 @@ describe('App', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('exposes one banner, one main, one h1 and no skipped heading levels', async () => {
+  it('has no top bar: one main, one h1 and no skipped heading levels', async () => {
     renderWithProviders(<App />)
     await screen.findByRole('heading', { level: 2, name: reviewDocumentFixture.question })
-    expect(screen.getAllByRole('banner')).toHaveLength(1)
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
     expect(screen.getAllByRole('main')).toHaveLength(1)
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
 
@@ -38,6 +38,13 @@ describe('App', () => {
     levels.forEach((level, i) => {
       if (i > 0) expect(level).toBeLessThanOrEqual(levels[i - 1]! + 1)
     })
+  })
+
+  it('shows the API health as a notification, not a top bar', async () => {
+    renderWithProviders(<App />)
+    const notifications = screen.getByRole('region', { name: 'Notifications' })
+    expect(await within(notifications).findByText(/^API ok · v/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Theme:/ })).not.toBeInTheDocument()
   })
 
   it('hides every decorative icon from assistive technology', async () => {

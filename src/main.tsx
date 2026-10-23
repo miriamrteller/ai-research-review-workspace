@@ -5,7 +5,12 @@ import { createRoot } from 'react-dom/client'
 import './styles/index.css'
 import { queryClient } from './api/queryClient'
 import App from './App.tsx'
+import { applyColorScheme, applyTheme, readInitialColorScheme, readInitialTheme } from './lib/theme'
 import { enableMocking } from './mocks/enable'
+
+// Theme and scheme come from the URL only (?theme=brand&scheme=dark); there is no switcher.
+applyTheme(readInitialTheme())
+applyColorScheme(readInitialColorScheme())
 
 // The mock worker must be registered before the first query fires.
 await enableMocking()

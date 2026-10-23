@@ -217,6 +217,29 @@ One line per commit: the piece, what the assistant produced, what the human chan
   (Signal, Values, Question it answers), showed light and dark screenshots before committing,
   dropped the now unused per-value meanings and their types from `labels.ts`, and updated the
   unit and keyboard tests.
+- Health toast, no top bar (Miriam's instruction, 2026-10-23): the top bar is gone. The API
+  health is one Base UI toast in the bottom-left corner that updates in place: "Checking API…"
+  and "Retrying n/3…" stay until there is an outcome, "API ok" closes after 6 s, "API unavailable"
+  stays with Retry until used or dismissed. Miriam asked for the timing; AI checked it against
+  M3 snackbar guidance, Base UI Toast and WCAG 2.2.1 and 4.1.3 and added a close button, pause on
+  hover, focus and window blur, F6 to reach it, and focus that stays on the toast after Retry.
+  AI chose polite announcements for the error too, because Base UI's urgent mode hides Retry from
+  screen readers and fails axe. The theme switcher went with the bar (AI's call: `?theme=` and
+  `?scheme=` already cover the demo); the page title is now a visually hidden h1. AI generated
+  the code, unit and browser tests; awaiting Miriam's review.
+
+- Approve checklist (Miriam's instruction, 2026-10-23): the Approve dialog's notes are now a
+  bulleted list of Base UI checkboxes, and Approve is enabled only when every point is ticked;
+  ticks reset when the dialog closes. AI implemented `ApproveChecklist` with tests by role, axe
+  and a keyboard-only browser check; Miriam specified.
+- Send for revision (Miriam's instruction, 2026-10-23): the Revise dialog's button is renamed
+  "Send for revision". Miriam reported a "not found" error on it; it did not reproduce on main in
+  a fresh dev server, with or without saved edits, so AI added a test for revising after a saved
+  edit and suggested restarting the local dev server. Miriam specified; AI implemented.
+- Question size (Miriam's choice, 2026-10-23): on desktop the question is now 22px (title large),
+  the same as the claim text, instead of 16px; below 1200px both stay 28px. AI recommended the
+  size against the type scale; Miriam chose it. AI kept it upright and regular weight, advising
+  against italic.
 
 - Quieter edited tone (Miriam's instruction, 2026-10-23): she found the edited claims' mauve tint
   too overt and asked to merge the recommended option. AI compared three options (neutral outline,

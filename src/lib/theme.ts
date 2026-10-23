@@ -5,9 +5,8 @@
  *   data-theme="brand"           → brand.css palette (absent = M3 baseline)
  *   data-color-scheme="light|dark" → forced scheme (absent = OS preference)
  *
- * Initial values are read from the URL (`?theme=brand&scheme=dark`) so any
- * combination can be deep-linked, which is also how the browser test matrix
- * drives them.
+ * Values are read from the URL (`?theme=brand&scheme=dark`) once at startup; there is no
+ * switcher on the page. The browser test matrix drives them the same way.
  */
 
 export const THEMES = ['material', 'brand'] as const
@@ -15,17 +14,6 @@ export type Theme = (typeof THEMES)[number]
 
 export const COLOR_SCHEMES = ['system', 'light', 'dark'] as const
 export type ColorScheme = (typeof COLOR_SCHEMES)[number]
-
-export const THEME_LABELS: Record<Theme, string> = {
-  material: 'Material baseline',
-  brand: 'Brand (placeholder)',
-}
-
-export const COLOR_SCHEME_LABELS: Record<ColorScheme, string> = {
-  system: 'System',
-  light: 'Light',
-  dark: 'Dark',
-}
 
 function isTheme(value: string | null | undefined): value is Theme {
   return THEMES.includes(value as Theme)
