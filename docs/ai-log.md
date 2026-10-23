@@ -212,6 +212,11 @@ One line per commit: the piece, what the assistant produced, what the human chan
   flow. The margin keeps main's 400px at `lg` and uses 240px from 840px; chips carry the edited
   flag in their name like the cards. AI resolved; awaiting Miriam's review.
 
+- Approve checklist (Miriam's instruction, 2026-10-23): the Approve dialog's notes are now a
+  bulleted list of Base UI checkboxes, and Approve is enabled only when every point is ticked;
+  ticks reset when the dialog closes. AI implemented `ApproveChecklist` with tests by role, axe
+  and a keyboard-only browser check; Miriam specified.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the

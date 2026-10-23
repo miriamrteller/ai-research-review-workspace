@@ -1,5 +1,5 @@
-// ReviewActions — the reviewer's decision: Approve (a confirmation) or Revise (asks for a
-// reason). Each opens a Base UI dialog; the dialog stays open while the request runs and
+// ReviewActions — the reviewer's decision: Approve (a checklist to confirm) or Revise (asks for
+// a reason). Each opens a Base UI dialog; the dialog stays open while the request runs and
 // shows the error, with the same button as the retry, so focus is never lost. Once the
 // document is decided the buttons go away and focus lands on the status line. While the claims
 // are open for editing both are disabled and a note says why (ADR 002: text in an open form
@@ -12,6 +12,7 @@ import { describeError } from '../../lib/describeError'
 import { Button } from '../Button'
 import { buttonClass } from '../button-styles'
 import { TextAreaField } from '../TextField'
+import { ApproveChecklist } from './ApproveChecklist'
 import type { EditState } from './editState'
 
 export type ReviewActionsProps = {
@@ -34,11 +35,16 @@ const editNote: Record<EditState, string> = {
   edited: 'Changes not approved yet.',
 }
 
-const approveDescription = (editedCount: number) =>
-  'The claims are published as they are shown. The document becomes read-only, with your name and the time recorded.' +
-  (editedCount === 0
-    ? ''
-    : ` ${editedCount === 1 ? '1 claim was' : `${editedCount} claims were`} edited, and ${editedCount === 1 ? 'its' : 'their'} sources have not been re-checked.`)
+/** The Approve dialog's points, each a checkbox the reviewer ticks before approving. */
+const approvePoints = (editedCount: number): string[] => [
+  'The claims are published as they are shown.',
+  'The document becomes read-only, with my name and the time recorded.',
+  ...(editedCount === 0
+    ? []
+    : [
+        `${editedCount === 1 ? '1 claim was' : `${editedCount} claims were`} edited, and ${editedCount === 1 ? 'its' : 'their'} sources have not been re-checked.`,
+      ]),
+]
 
 const popupClass =
   'fixed top-1/2 left-1/2 grid w-[min(90vw,28rem)] -translate-x-1/2 -translate-y-1/2 gap-4 ' +
@@ -155,24 +161,23 @@ export function ReviewActions({
         trigger="Approve"
         triggerVariant="filled"
         title="Approve this review?"
-        description={approveDescription(editedCount)}
+        description="Tick each point to confirm it. Approve is available once all are ticked."
         finalFocus={finalFocus}
         disabled={editing}
         describedBy={note ? noteId : undefined}
       >
-        <RequestState
-          pending={pending === 'approve'}
-          error={pending ? null : error}
-          label="Approving…"
+        <ApproveChecklist
+          points={approvePoints(editedCount)}
+          busy={pending !== null}
+          onApprove={onApprove}
+          requestState={
+            <RequestState
+              pending={pending === 'approve'}
+              error={pending ? null : error}
+              label="Approving…"
+            />
+          }
         />
-        <div className="flex justify-end gap-2">
-          <Dialog.Close className={buttonClass('text')} disabled={pending !== null}>
-            Cancel
-          </Dialog.Close>
-          <Button onClick={onApprove} disabled={pending !== null}>
-            Approve
-          </Button>
-        </div>
       </DecisionDialog>
 
       <DecisionDialog

@@ -45,6 +45,11 @@ const chipIn = (claimIndex: number, title: string) =>
 const cardsIn = (claimIndex: number) =>
   within(claimRows()[claimIndex]!).getAllByRole('button', { name: /certainty/ })
 
+/** Ticks every point in the Approve dialog, the way a reviewer confirms them. */
+const confirmEveryPoint = async (user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) => {
+  for (const box of within(dialog).getAllByRole('checkbox')) await user.click(box)
+}
+
 describe('ReviewScreen · reviewing', () => {
   beforeEach(() => resetReviewDocument())
 
@@ -278,18 +283,43 @@ describe('ReviewScreen · deciding', () => {
 
     await user.click(decide('Approve'))
     const dialog = await screen.findByRole('dialog', { name: 'Approve this review?' })
-    expect(dialog).toHaveAccessibleDescription(/read-only/)
+    const points = within(dialog).getByRole('group', {
+      name: 'Before you approve, confirm each point',
+    })
+    const boxes = within(points).getAllByRole('checkbox')
+    expect(within(points).getAllByRole('listitem')).toHaveLength(boxes.length)
+    expect(
+      within(points).getByRole('checkbox', { name: /read-only, with my name and the time/ }),
+    ).not.toBeChecked()
+    const confirm = within(dialog).getByRole('button', { name: 'Approve' })
+    expect(confirm).toBeDisabled()
+    expect(confirm).toHaveAccessibleDescription('2 of 2 points still to confirm.')
     expect(await axe(document.body)).toHaveNoViolations()
 
-    // Cancel changes nothing.
+    // Ticking one point is not enough; unticking takes it back.
+    await user.click(boxes[0]!)
+    expect(boxes[0]).toBeChecked()
+    expect(confirm).toBeDisabled()
+    expect(confirm).toHaveAccessibleDescription('1 of 2 points still to confirm.')
+    await user.click(within(points).getByText('The claims are published as they are shown.'))
+    expect(boxes[0]).not.toBeChecked() // the words are the label: clicking them toggles too
+
+    // Cancel changes nothing, and the ticks do not survive closing.
+    await confirmEveryPoint(user, dialog)
+    expect(confirm).toBeEnabled()
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(screen.getByText('In review')).toBeInTheDocument()
 
     await user.click(decide('Approve'))
-    await user.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Approve' }),
+    const reopened = await screen.findByRole('dialog')
+    for (const box of within(reopened).getAllByRole('checkbox')) expect(box).not.toBeChecked()
+    await confirmEveryPoint(user, reopened)
+    expect(within(reopened).getByRole('button', { name: 'Approve' })).toHaveAccessibleDescription(
+      'All points confirmed.',
     )
+    expect(await axe(document.body)).toHaveNoViolations()
+    await user.click(within(reopened).getByRole('button', { name: 'Approve' }))
 
     const status = await screen.findByText(/^Approved by Reviewer \(fictional\) on$/)
     expect(status).toHaveFocus() // the outcome is read out, focus is not dropped
@@ -334,6 +364,7 @@ describe('ReviewScreen · deciding', () => {
     await loaded()
     await user.click(decide('Approve'))
     const dialog = await screen.findByRole('dialog')
+    await confirmEveryPoint(user, dialog)
 
     setScenario('down')
     await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
@@ -472,9 +503,13 @@ describe('ReviewScreen · editing claims', () => {
 
     await user.click(button('Approve'))
     const dialog = await screen.findByRole('dialog', { name: 'Approve this review?' })
-    expect(dialog).toHaveAccessibleDescription(
-      /1 claim was edited, and its sources have not been re-checked\./,
-    )
+    expect(
+      within(dialog).getByRole('checkbox', {
+        name: '1 claim was edited, and its sources have not been re-checked.',
+      }),
+    ).not.toBeChecked()
+    expect(within(dialog).getAllByRole('checkbox')).toHaveLength(3)
+    await confirmEveryPoint(user, dialog)
     await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
 
     expect(await screen.findByText(/^Approved by Reviewer \(fictional\) on$/)).toHaveFocus()

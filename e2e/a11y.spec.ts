@@ -64,6 +64,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     await gotoApp()
     await page.getByRole('main').getByRole('button', { name: 'Approve' }).click()
     await page.getByRole('dialog', { name: 'Approve this review?' }).waitFor()
+    await page.getByRole('dialog').getByRole('checkbox').first().check()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })
@@ -109,6 +110,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     await main.getByRole('textbox', { name: 'Claim 2 of 3' }).fill('A reworded second claim.')
     await main.getByRole('button', { name: 'Save', exact: true }).click()
     await main.getByRole('button', { name: 'Approve', exact: true }).click()
+    for (const box of await page.getByRole('dialog').getByRole('checkbox').all()) await box.check()
     await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
     await main.getByText(/Edited by Reviewer/).waitFor()
     const { violations } = await makeAxe().analyze()
@@ -118,6 +120,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
   test('approved, read-only', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
     await page.getByRole('main').getByRole('button', { name: 'Approve' }).click()
+    for (const box of await page.getByRole('dialog').getByRole('checkbox').all()) await box.check()
     await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
     await page
       .getByRole('main')
