@@ -1,7 +1,7 @@
-// SourceGroup — one claim's band of the Sources panel: its certainty once, then one bar per
-// source, weakest first. From `md` the bands of all claims stack into one bordered, tinted
-// panel beside the claims, each band in its claim's row, so a bar sits level with its claim
-// (ADR 001). Below `md` the band sits under its claim, inside the claim's own region.
+// SourceGroup — one claim's band of the Sources panel: its certainty once, then one card per
+// source, weakest first, each with its own border and tint. From `md` each band sits in its
+// claim's row, so a card sits level with its claim (ADR 001). Below `md` the band sits under its
+// claim, inside the claim's own region.
 // While a source is open, the bands are hidden from `md`, and the open one becomes the reader
 // that covers the whole panel, with every source on one line on top.
 import type { ReactNode } from 'react'
@@ -14,14 +14,12 @@ import { CertaintyHead } from './CertaintyHead'
 import { ClaimSourcesEmpty } from './ClaimSourcesEmpty'
 import { SourceBar } from './SourceBar'
 import { SourceReader } from './SourceReader'
+import { sourceCard } from './sourceCard'
 
 export type SourceGroupProps = {
   claim: Claim
   number: number
   sources: readonly { source: ClaimSource; reference: Reference }[]
-  /** Where the band sits in the panel, for its border and corners. */
-  first: boolean
-  last: boolean
   active: ActiveLink | null
   /** The open source, when it is one of this claim's; null otherwise. */
   open: { referenceId: ReferenceId; request: object } | null
@@ -30,16 +28,14 @@ export type SourceGroupProps = {
   onActiveChange: (active: ActiveLink | null) => void
   onToggle: (referenceId: ReferenceId) => void
   onClose: () => void
-  /** Every source on one line, for the open reader from `md`. */
-  nav: ReactNode
+  /** Places the open card among every other source (SourceNav). */
+  nav: (card: ReactNode) => ReactNode
 }
 
 export function SourceGroup({
   claim,
   number,
   sources,
-  first,
-  last,
   active,
   open,
   anyOpen,
@@ -53,12 +49,7 @@ export function SourceGroup({
   return (
     <div
       id={`${claim.id}-sources`}
-      className={cn(
-        'rounded-b-md border-t border-outline-variant bg-surface-container-high md:rounded-none',
-        'md:border-x-2 md:border-outline',
-        first ? 'md:rounded-t-lg md:border-t-2' : 'md:border-t',
-        last && 'md:rounded-b-lg md:border-b-2',
-      )}
+      className="grid gap-1.5 border-t border-outline-variant px-3 pb-3 md:border-0 md:px-0 md:py-1.5 lg:gap-1 lg:py-1"
     >
       <div className={hidden}>
         <CertaintyHead certainty={claim.certainty} edited={isEdited(claim)} />
@@ -68,10 +59,7 @@ export function SourceGroup({
           <ClaimSourcesEmpty />
         </div>
       ) : (
-        <ul
-          aria-label={`Sources for claim ${number}`}
-          className="divide-y divide-outline-variant border-t border-outline-variant"
-        >
+        <ul aria-label={`Sources for claim ${number}`} className="grid gap-1.5 lg:gap-1">
           {sources.map(({ source, reference }) => {
             const onHighlight = (on: boolean) =>
               onActiveChange(on ? { claimId: claim.id, referenceId: reference.id } : null)
@@ -88,7 +76,7 @@ export function SourceGroup({
                 />
               </li>
             ) : (
-              <li key={reference.id} className={hidden}>
+              <li key={reference.id} className={cn(sourceCard, hidden)}>
                 <SourceBar
                   claimId={claim.id}
                   reference={reference}

@@ -118,7 +118,6 @@ export function ClaimList({
           claim={claim}
           number={index + 1}
           first={index === 0}
-          last={index === claims.length - 1}
           referenceById={referenceById}
           active={active}
           open={
@@ -130,18 +129,17 @@ export function ClaimList({
           onActiveChange={onActiveChange}
           onToggleSource={(referenceId) => onToggleSource(claim, referenceId)}
           onCloseSource={onCloseSource}
-          sourceNav={
-            openSource?.claimId === claim.id ? (
-              <SourceNav
-                claims={claims}
-                referenceById={referenceById}
-                active={active}
-                open={openSource}
-                onActiveChange={onActiveChange}
-                onToggleSource={onToggleSource}
-              />
-            ) : null
-          }
+          sourceNav={(card) => (
+            <SourceNav
+              claims={claims}
+              referenceById={referenceById}
+              active={active}
+              open={openSource ?? { claimId: claim.id }}
+              onActiveChange={onActiveChange}
+              onToggleSource={onToggleSource}
+              openCard={card}
+            />
+          )}
           field={
             editing && edit
               ? {
@@ -177,7 +175,7 @@ export function ClaimList({
 
   return (
     // `--sources-w` is the Sources panel's width; rows, paper and reader all read it.
-    <div className="relative isolate [--sources-w:22rem] lg:[--sources-w:40rem]">
+    <div className="relative isolate [--sources-w:22rem] lg:[--sources-w:42rem]">
       {/* The paper: behind the claim column only (from `md`), never behind the panel. */}
       <div
         aria-hidden="true"

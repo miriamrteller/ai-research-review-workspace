@@ -19,7 +19,6 @@ export type ClaimRowProps = {
   claim: Claim
   number: number
   first: boolean
-  last: boolean
   referenceById: ReadonlyMap<ReferenceId, Reference>
   active: ActiveLink | null
   /** The open source, when it is one of this claim's. */
@@ -28,8 +27,8 @@ export type ClaimRowProps = {
   onActiveChange: (active: ActiveLink | null) => void
   onToggleSource: (referenceId: ReferenceId) => void
   onCloseSource: () => void
-  /** Every source on one line, for the open reader from `md`. */
-  sourceNav: ReactNode
+  /** Places the open card among every other source (SourceNav), when this claim's is open. */
+  sourceNav: (card: ReactNode) => ReactNode
   /** Present while the claims are open for editing. */
   field?: {
     total: number
@@ -50,7 +49,6 @@ export function ClaimRow({
   claim,
   number,
   first,
-  last,
   referenceById,
   active,
   open,
@@ -111,8 +109,6 @@ export function ClaimRow({
         claim={claim}
         number={number}
         sources={sources}
-        first={first}
-        last={last}
         active={active}
         open={open}
         anyOpen={anyOpen}

@@ -142,7 +142,8 @@ describe('ReviewScreen · reviewing', () => {
     expect(claimLine(claim2.text)).toHaveAttribute('data-highlighted', 'true')
     // Every source stays in view on one line, the open one marked expanded.
     const all = screen.getByRole('list', { name: 'All sources' })
-    expect(within(all).getAllByRole('button')).toHaveLength(4)
+    expect(within(all).getAllByRole('button', { name: quarterlyReview.title })).toHaveLength(2)
+    expect(within(all).getByRole('button', { name: readinessChecklist.title })).toBeInTheDocument()
     expect(within(all).getByRole('button', { name: namingRetro.title })).toHaveAttribute(
       'aria-expanded',
       'true',
@@ -211,7 +212,6 @@ describe('ReviewScreen · reviewing', () => {
           claim={claim}
           number={1}
           first
-          last
           referenceById={new Map()}
           active={null}
           open={null}
@@ -219,7 +219,7 @@ describe('ReviewScreen · reviewing', () => {
           onActiveChange={() => {}}
           onToggleSource={() => {}}
           onCloseSource={() => {}}
-          sourceNav={null}
+          sourceNav={(card) => card}
         />
       </ol>,
     )

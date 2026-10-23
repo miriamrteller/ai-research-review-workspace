@@ -1,12 +1,14 @@
-// SourceReader — an open source. On a laptop or large tablet it covers the whole Sources panel:
-// every source on one line on top (SourceNav), so no badge leaves view, then the document paper
-// flush beneath, scrolled to the quote, which is highlighted and focused.
+// SourceReader — an open source, as one bordered card: its bar, the passage controls, then the
+// document, scrolled to the quote, which is highlighted and focused. On a laptop or large tablet
+// it covers the Sources panel, with every other source as a one-line card around it in panel
+// order (SourceNav), so no badge leaves view and nothing moves but the quotes.
 // On smaller screens it opens in place inside the claim's region. Close, Escape or the bar
 // itself closes it, and the screen returns focus to the bar.
 import { ExternalLink } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { Claim, ClaimSource, Reference } from '../../api/reviewDocument'
+import { cn } from '../../lib/cn'
 import { SourceBar } from './SourceBar'
 import { SourceFullText } from './SourceFullText'
 import { SourceUnavailable } from './SourceUnavailable'
@@ -20,8 +22,8 @@ export type SourceReaderProps = {
   openRequest: object
   onClose: () => void
   onHighlight: (on: boolean) => void
-  /** Every source on one line, shown in place of this source's bar from `md`. */
-  nav: ReactNode
+  /** Places the open card among every other source, each on one line (SourceNav). */
+  nav: (card: ReactNode) => ReactNode
 }
 
 const linkClass =
@@ -55,35 +57,32 @@ export function SourceReader({
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  // With no text to land on, focus goes to this source's bar in the reader (the one-line bar
-  // from `md`, the full bar below it), never <body>. With text, SourceFullText lands on the quote.
+  // With no text to land on, focus goes to the open card's bar, never <body>. With text,
+  // SourceFullText lands on the quote.
   const unavailable = reference.availability === 'unavailable'
   useEffect(() => {
-    if (!unavailable) return
-    const id = sourceBarId(claim.id, reference.id)
-    const compact = document.getElementById(`${id}-compact`)
-    ;(compact?.offsetParent ? compact : document.getElementById(id))?.focus()
+    if (unavailable) document.getElementById(sourceBarId(claim.id, reference.id))?.focus()
   }, [unavailable, openRequest, claim.id, reference.id])
 
-  return (
+  // The open source is one card: its bar (the same first line as when closed, only the quotes
+  // are gone), the passage controls, and the document, which scrolls inside the card.
+  const card = (
     <div
-      ref={ref}
-      className="grid bg-surface-container-high md:absolute md:inset-y-0 md:right-0 md:z-10 md:flex md:w-(--sources-w) md:flex-col md:rounded-lg md:border-2 md:border-outline"
+      className={cn(
+        'flex flex-col rounded-md border-2 border-primary bg-surface-container-high',
+        'md:min-h-0 md:flex-1',
+      )}
     >
-      <div className="border-b border-outline-variant max-md:hidden">{nav}</div>
-      {/* Below `md` the claim's band shows its certainty right above, and other bars stay put. */}
-      <div className="md:hidden">
-        <SourceBar
-          claimId={claim.id}
-          reference={reference}
-          source={source}
-          open
-          highlighted
-          onToggle={onClose}
-          onHighlight={onHighlight}
-        />
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1 type-body-small max-md:pt-0">
+      <SourceBar
+        claimId={claim.id}
+        reference={reference}
+        source={source}
+        open
+        highlighted
+        onToggle={onClose}
+        onHighlight={onHighlight}
+      />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 pb-1 type-body-small">
         {excerpts.length > 1 ? (
           <>
             <output className="text-on-surface-variant">
@@ -124,6 +123,15 @@ export function SourceReader({
       ) : (
         <SourceUnavailable title={reference.title} excerpts={excerpts} />
       )}
+    </div>
+  )
+
+  return (
+    <div
+      ref={ref}
+      className="md:absolute md:inset-y-0 md:right-0 md:z-10 md:flex md:w-(--sources-w) md:flex-col md:bg-surface"
+    >
+      {nav(card)}
     </div>
   )
 }

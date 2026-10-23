@@ -160,7 +160,7 @@ test.describe('keyboard operability', () => {
       const r = await row.boundingBox()
       const b = await sources.boundingBox()
       if (!r || !b) throw new Error('claim or sources not laid out')
-      if (beside) expect(b.x, `${width}px: beside the claim`).toBeGreaterThan(r.x + r.width / 2)
+      if (beside) expect(b.x, `${width}px: beside the claim`).toBeGreaterThan(r.x + r.width / 3)
       else expect(b.y, `${width}px: under the claim`).toBeGreaterThan(r.y + 60)
     }
 
@@ -171,7 +171,8 @@ test.describe('keyboard operability', () => {
     await expect(region).toBeVisible()
     // Every source stays in view on one line above the document.
     const all = main.getByRole('list', { name: 'All sources' })
-    await expect(all.getByRole('button')).toHaveCount(4)
+    await expect(all.getByRole('button', { name: quarterly.title })).toHaveCount(2)
+    await expect(all.getByRole('button', { name: checklist.title })).toBeVisible()
     await expect(all.getByRole('button', { name: naming.title })).toBeVisible()
     const box = await region.boundingBox()
     expect(box?.height ?? 0, 'the document keeps a readable height').toBeGreaterThan(150)
