@@ -6,7 +6,6 @@
 // that covers the whole panel, with every source on one line on top.
 import type { ReactNode } from 'react'
 import type { Claim, ClaimSource, Reference, ReferenceId } from '../../api/reviewDocument'
-import { isEdited } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
 import { isBarHighlighted } from '../../lib/linkedHighlight'
@@ -52,7 +51,7 @@ export function SourceGroup({
       className="grid gap-1.5 border-t border-outline-variant px-3 pb-3 md:border-0 md:px-0 md:py-1.5 lg:gap-1 lg:py-1"
     >
       <div className={hidden}>
-        <CertaintyHead certainty={claim.certainty} edited={isEdited(claim)} />
+        <CertaintyHead certainty={claim.certainty} />
       </div>
       {sources.length === 0 ? (
         <div className={cn('px-3 pb-3', hidden)}>

@@ -280,6 +280,16 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Edit label (Miriam's choice, 2026-10-23): each claim's edit box is labelled "Claim 1" instead
   of "Claim 1 of 3", matching what screen readers hear in the read view; ADR 002 and CLAUDE.md
   updated. AI laid out the options and implemented; Miriam chose.
+- Approve note and one confirm box (Miriam's instruction, 2026-10-23): the Approve dialog lists
+  its points as bullets, then an optional note, then one "I confirm all of the above" checkbox
+  as the last control before Approve. The note is saved with who and when and quoted in the
+  status line. The "sources not re-checked" wording and the disclaimer note are gone; edited claims keep the outline and the
+  "Edited" mark, and a README assumption says the reviewer is trusted to check the sources.
+  ADR 001, ADR 002 and CLAUDE.md updated. AI implemented; Miriam specified.
+- Edited by name (Miriam's instruction, 2026-10-23): a saved edit shows "Edited by Reviewer
+  (fictional) on [date, time]" before approval too, instead of "Edited by you". The one fictional
+  reviewer name now lives in `src/lib/reviewer.ts`, shared by the screen and the mock server.
+  AI implemented; Miriam specified.
 
 ## Out of scope / known gaps
 

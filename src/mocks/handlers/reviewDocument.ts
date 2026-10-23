@@ -4,6 +4,7 @@ import { applyScenario } from '../applyScenario'
 import { ApproveInput, ReviseInput, type ReviewDocument } from '../../api/reviewDocument'
 import { documentFixtureFor, type DocumentState } from '../fixtures/decidedDocuments'
 import { reviewDocumentFixture } from '../fixtures/reviewDocument'
+import { REVIEWER } from '../../lib/reviewer'
 
 let current: ReviewDocument = structuredClone(reviewDocumentFixture)
 
@@ -13,7 +14,6 @@ export const setReviewDocumentState = (state: DocumentState) => {
 }
 
 /** One reviewer, one tab (ADR 002): the mock knows who is signed in. */
-const REVIEWER = 'Reviewer (fictional)'
 const actionNow = () => ({ by: REVIEWER, at: new Date().toISOString() })
 
 /** Call in test setup so each test starts from the fixture. */
@@ -37,7 +37,8 @@ export const reviewDocumentHandlers = [
     if (current.status !== 'review')
       return HttpResponse.json({ error: 'Already decided' }, { status: 409 })
 
-    const approval = actionNow()
+    const { note } = parsed.data
+    const approval = note ? { ...actionNow(), note } : actionNow()
     const sent = new Map(parsed.data.claims.map((c) => [c.id, c]))
     current = {
       ...current,
