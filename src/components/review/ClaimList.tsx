@@ -3,7 +3,8 @@
 // below `md` the paper spans the whole list. The paper has a look per state: in review it is
 // unedited, editing or edited (ADR 002), with the Edit/Save button in its top-right corner;
 // once decided it is tinted for the decision, with a tick or lock and the word in that corner.
-// A footer (the AI caveat) sits at the bottom of the paper, under the last claim.
+// A header (the AI caveat) shares the top row with that corner, so it is read before any claim
+// and the sticky decision bar at the bottom never covers it.
 // While in review, the decision buttons sit on the paper's bottom edge as a sticky bar, so they
 // stay in view while the claims are on screen and rest under the last claim at the end.
 import { useEffect, useRef, type ReactNode } from 'react'
@@ -46,8 +47,8 @@ export type ClaimListProps = {
   onActiveChange: (active: ActiveLink | null) => void
   onOpenSource: (claim: Claim, referenceId: ReferenceId) => void
   edit?: ClaimListEdit
-  /** Shown at the bottom of the paper, after the claims. */
-  footer?: ReactNode
+  /** Shown at the top of the paper, beside the corner controls, before the claims. */
+  header?: ReactNode
   /** The decision buttons, shown as a sticky bar on the paper's bottom edge. */
   actions?: ReactNode
 }
@@ -61,7 +62,7 @@ export function ClaimList({
   onActiveChange,
   onOpenSource,
   edit,
-  footer,
+  header,
   actions,
 }: ClaimListProps) {
   const decided = status === 'review' ? null : status
@@ -98,10 +99,7 @@ export function ClaimList({
   const showDisclaimer = editState === 'edited' || (decided !== null && claims.some(isEdited))
 
   const rows = (
-    <ol
-      aria-label="AI claims"
-      className={cn(decided && !showDisclaimer && 'pt-8', editing && 'pt-12 lg:pt-10')}
-    >
+    <ol aria-label="AI claims">
       {claims.map((claim, index) => (
         <ClaimRow
           key={claim.id}
@@ -113,7 +111,6 @@ export function ClaimList({
           openReferenceId={openReferenceId}
           onActiveChange={onActiveChange}
           onOpenSource={(referenceId) => onOpenSource(claim, referenceId)}
-          clearCorner={index === 0 && editState === 'unedited'}
           field={
             editing && edit
               ? {
@@ -158,24 +155,23 @@ export function ClaimList({
           paperTone,
         )}
       />
-      {decided ? <DecisionMark status={decided} className="absolute top-3 right-3 z-10" /> : null}
-      {edit ? (
-        <ClaimEditBar
-          state={edit.state}
-          toggleRef={toggleRef}
-          onEdit={edit.onEdit}
-          onSave={edit.onSave}
-          onDiscard={edit.onDiscard}
-        />
-      ) : null}
-      {/* Under the corner, above the claims, so it is read before any claim. */}
-      {showDisclaimer ? <EditedDisclaimer className="mt-14" /> : null}
+      {/* Top row: the caveat, then the corner (decision mark or edit controls); wraps when narrow. */}
+      <div className="flex flex-wrap items-start justify-end gap-x-3 gap-y-2 border-b border-outline-variant px-4 pt-4 pb-3 sm:px-6 md:mr-2 md:ml-[calc(240px+2.5rem)] md:px-0 lg:ml-[calc(400px+2rem)] lg:pt-1.5 lg:pb-1.5">
+        {header ? <div className="min-w-0 flex-1 basis-64">{header}</div> : null}
+        {decided ? <DecisionMark status={decided} /> : null}
+        {edit ? (
+          <ClaimEditBar
+            state={edit.state}
+            toggleRef={toggleRef}
+            onEdit={edit.onEdit}
+            onSave={edit.onSave}
+            onDiscard={edit.onDiscard}
+          />
+        ) : null}
+      </div>
+      {/* Above the claims, so it is read before any claim. */}
+      {showDisclaimer ? <EditedDisclaimer className="mt-3 mb-2" /> : null}
       {body}
-      {footer ? (
-        <div className="px-4 pb-4 sm:px-6 md:mr-4 md:ml-[calc(240px+2.5rem)] md:px-0 lg:ml-[calc(400px+2rem)] lg:pb-3">
-          {footer}
-        </div>
-      ) : null}
       {/* Static on short screens (landscape phones, high zoom) so it never fills the viewport. */}
       {actions ? (
         <div className="sticky bottom-0 z-10 rounded-b-lg border-t border-outline-variant bg-surface-container px-4 py-3 shadow-elevation-2 sm:px-6 md:ml-[calc(240px+1.5rem)] lg:ml-[calc(400px+1rem)] lg:py-2 [@media(max-height:500px)]:static">

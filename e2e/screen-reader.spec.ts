@@ -24,10 +24,10 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
 
 /**
  * The tree a screen reader walks on the page at rest, in reading order: question, then the
- * Edit button in the claim box's corner, then per claim (from 840px; below it, see claimsTree)
- * its margin cards (weakest first, each naming the claim's certainty and the source's badges,
- * then the source) and the claim text, the AI caveat at the foot of the claims, the Approve and
- * Revise buttons; then
+ * AI caveat and the Edit button that share the claim box's top row, then per claim (from 840px;
+ * below it, see claimsTree) its margin cards (weakest first, each naming the claim's certainty
+ * and the source's badges, then the source) and the claim text, the Approve and Revise
+ * buttons; then
  * the Sources panel with one heading + button per source and a link where there is one.
  */
 function claimsTree(wide: boolean): string {
@@ -81,12 +81,12 @@ function expectedTree(themeLabel: string, wide: boolean): string {
       - article "${doc.question}":
         - heading "${doc.question}" [level=2]
         - paragraph: In review
-        - button "Edit"
-        - list "AI claims":${claimsTree(wide)}
         - note:
           - paragraph:
             - strong: AI-generated answer, needs human review.
             - text: ${doc.caveat}
+        - button "Edit"
+        - list "AI claims":${claimsTree(wide)}
         - button "Approve"
         - button "Revise"
       - complementary "Sources":

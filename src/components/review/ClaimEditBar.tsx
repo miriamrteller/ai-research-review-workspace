@@ -1,7 +1,7 @@
 // ClaimEditBar — the top-right corner of the claim box in review: the state mark (Editing or
 // Edited, icon plus word, never colour alone), Discard changes while editing, and the one
-// Edit/Save button. It floats in the corner rather than taking a row, so the page at rest
-// still fits a laptop screen; the first claim's text wraps around it. It is one element whose label changes, so focus stays on it after Save.
+// Edit/Save button. It shares the top row with the AI caveat. The button is one element whose
+// label changes, so focus stays on it after Save.
 import { Check, Pencil, PencilLine } from 'lucide-react'
 import type { Ref } from 'react'
 import { cn } from '../../lib/cn'
@@ -36,7 +36,7 @@ const compact = 'min-h-8 px-4'
 export function ClaimEditBar({ state, toggleRef, onEdit, onSave, onDiscard }: ClaimEditBarProps) {
   const editing = state === 'editing'
   return (
-    <div className="absolute top-1 right-2 z-10 flex flex-wrap items-center justify-end gap-2">
+    <div className="flex flex-wrap items-center justify-end gap-2">
       {state === 'unedited' ? null : <EditMark state={state} />}
       {editing ? (
         <Button variant="text" className={compact} onClick={onDiscard}>
