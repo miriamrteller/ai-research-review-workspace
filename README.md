@@ -53,7 +53,7 @@ On a wide screen the sources are margin cards beside the text, showing the key i
 
 ### Uncertainty
 
-Each source shows its confidence as a badge: an icon, a colour, and a word. From research on what a reviewer needs in order to judge a claim, the scale has four measures of reliability, each with three or four values, and a fifth measure of the source itself with eight possible values. With that information marked on the page, the human-in-the-loop task stays the review. A "Badge key" button beside the question opens a key listing every badge with a one-line meaning, in the order the badges read on screen (certainty, reference check, claim support, stance), so a reviewer never has to remember the scale. Stance reads Agrees, Disagrees or Neutral, so it is never mistaken for claim support (Supported).
+Each source shows its confidence as a badge: an icon, a colour, and a word. From research on what a reviewer needs in order to judge a claim, the scale has four measures of reliability, each with three or four values, and a fifth measure of the source itself with eight possible values. With that information marked on the page, the human-in-the-loop task stays the review. A "Badge key" button beside the question opens a key: one row per signal, in the order the badges read on screen (certainty, reference check, claim support, stance), showing all its badges and the question it answers, so a reviewer never has to remember the scale. Stance reads Agrees, Disagrees or Neutral, so it is never mistaken for claim support (Supported).
 
 ### Feedback
 
