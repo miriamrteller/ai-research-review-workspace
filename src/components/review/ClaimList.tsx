@@ -107,7 +107,7 @@ export function ClaimList({
 
   const rows = (
     // An open source covers the panel column of this list, so the list keeps room for its text.
-    <ol aria-label="AI claims" className={cn('relative', openSource && 'md:min-h-[30rem]')}>
+    <ol aria-label="AI claims" className={cn('relative', openSource && 'md:min-h-[26rem]')}>
       {claims.map((claim, index) => (
         <ClaimRow
           key={claim.id}
@@ -161,7 +161,7 @@ export function ClaimList({
 
   return (
     // `--sources-w` is the Sources panel's width; rows, paper and reader all read it.
-    <div className="relative isolate [--sources-w:22rem] lg:[--sources-w:36rem]">
+    <div className="relative isolate [--sources-w:22rem] lg:[--sources-w:40rem]">
       {/* The paper: behind the claim column only (from `md`), never behind the panel. */}
       <div
         aria-hidden="true"
@@ -173,7 +173,7 @@ export function ClaimList({
       />
       {/* Top row: over the claims, the caveat and the corner (decision mark or edit controls);
           over the panel, its name and the badge key. Stacks when narrow. */}
-      <div className="grid gap-y-2 px-4 pt-4 pb-3 sm:px-6 md:grid-cols-[minmax(0,1fr)_var(--sources-w)] md:gap-x-6 md:px-0 md:pt-1.5 md:pb-2">
+      <div className="grid gap-y-2 px-4 pt-4 pb-3 sm:px-6 md:grid-cols-[minmax(0,1fr)_var(--sources-w)] md:gap-x-6 md:px-0 md:pt-1.5 md:pb-2 lg:pt-1 lg:pb-1">
         <div className="flex flex-wrap items-start justify-end gap-x-3 gap-y-2 border-b border-outline-variant pb-3 md:mx-4 md:pb-1.5 lg:mx-5">
           {header ? <div className="min-w-0 flex-1 basis-64">{header}</div> : null}
           {decided ? <DecisionMark status={decided} /> : null}

@@ -38,7 +38,7 @@ export function SourceBar({
       onPointerLeave={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'relative grid gap-1 px-3 py-2 hover:bg-on-surface/8 lg:gap-0.5 lg:py-1.5',
+        'relative grid gap-1 px-3 py-2 hover:bg-on-surface/8 lg:gap-0.5 lg:py-1',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
         highlighted && 'bg-primary/8 inset-ring-2 inset-ring-primary hover:bg-primary/8',
       )}
@@ -78,9 +78,9 @@ export function SourceBar({
       </span>
       {/* Open, the quotes are shown in place in the document instead. */}
       {open ? null : (
-        <span id={`${id}-quotes`} className="grid gap-1 lg:gap-0.5">
+        <span id={`${id}-quotes`} className="grid gap-1 lg:gap-0">
           {source.evidence.map((e) => (
-            <span key={e.excerpt} className="type-body-medium text-on-surface">
+            <span key={e.excerpt} className="type-body-medium text-on-surface lg:type-body-small">
               “{e.excerpt}”{' '}
             </span>
           ))}
