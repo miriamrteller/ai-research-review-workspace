@@ -287,6 +287,8 @@ One line per commit: the piece, what the assistant produced, what the human chan
   source no longer scrolls the page. AI first moved Feedback to the top right; Miriam corrected
   it: Feedback stays bottom right and the Badge key goes top right, beside the question. Before
   and after screenshots shown to Miriam before the PR.
+  CI's keyboard test then found the open document only 147px tall at 1366×768, so the open
+  source's room was widened by 2rem (still no scroll at any measured size).
 - Edit label (Miriam's choice, 2026-10-23): each claim's edit box is labelled "Claim 1" instead
   of "Claim 1 of 3", matching what screen readers hear in the read view; ADR 002 and CLAUDE.md
   updated. AI laid out the options and implemented; Miriam chose.

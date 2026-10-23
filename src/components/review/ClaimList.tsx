@@ -111,7 +111,7 @@ export function ClaimList({
       className={cn(
         'relative',
         openSource &&
-          'md:min-h-[max(34rem,calc(100dvh-13rem))] lg:min-h-[calc(100dvh-var(--page-top)-14rem)]',
+          'md:min-h-[max(34rem,calc(100dvh-13rem))] lg:min-h-[calc(100dvh-var(--page-top)-12rem)]',
       )}
     >
       {claims.map((claim, index) => (
