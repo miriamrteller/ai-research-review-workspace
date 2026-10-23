@@ -5,6 +5,9 @@ The two questions I researched before building, what I found and what I decided.
 - **A.** How to show how certain a source is in AI research, and the best practices for it. Decided in [ADR 001](adr/001-ADR-Sources.md).
 - **B.** How to keep sources attached to text that the reviewer can edit. Decided in [ADR 002](adr/002-ADR-Edits.md).
 
+The wider set of questions this brief raised, with the conclusion reached on each, is in
+[research-questions.md](research-questions.md).
+
 ## A. Showing source certainty
 
 ### My questions and decisions
