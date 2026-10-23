@@ -168,6 +168,12 @@ One line per commit: the piece, what the assistant produced, what the human chan
   button floats in the claim box's corner, compact, with the first claim wrapping around it, so
   the page at rest still fits 1366x657 and 1440x789 with no scroll. Editing and edited states
   are taller and scroll inside main. AI resolved the conflicts and measured.
+- AI caveat at the top (Miriam's instruction, 2026-10-23): the sticky decision bar covered the
+  "AI-generated answer, needs human review" caveat at the foot of the claims, so Miriam asked for
+  it at the top of the claim box, in line with Edit. AI made the caveat and the corner (Edit
+  controls or the Approved/Revision needed mark) one top row that wraps when narrow, dropped the
+  first-claim float spacer, updated the screen-reader tree, added an e2e check that the caveat is
+  fully in view at rest, and measured 1366x657 and 1440x789 with no scroll. Awaiting review.
 - Health toast, no top bar (Miriam's instruction, 2026-10-23): the top bar is gone. The API
   health is one Base UI toast in the bottom-left corner that updates in place: "Checking API…"
   and "Retrying n/3…" stay until there is an outcome, "API ok" closes after 6 s, "API unavailable"

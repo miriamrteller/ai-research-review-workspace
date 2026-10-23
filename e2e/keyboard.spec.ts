@@ -213,6 +213,8 @@ test.describe('keyboard operability', () => {
       const revise = main.getByRole('button', { name: 'Revise' })
       await expect(approve).toBeInViewport()
       await expect(revise).toBeInViewport()
+      // The AI caveat heads the claims, so the bar never covers it at rest.
+      await expect(main.getByRole('note')).toBeInViewport({ ratio: 1 })
 
       // Halfway down the claims, the bar is pinned to the bottom of the window.
       await page.evaluate(() => {
