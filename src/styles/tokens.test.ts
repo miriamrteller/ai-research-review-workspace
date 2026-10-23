@@ -56,6 +56,8 @@ const textPairs: Array<[foreground: string, background: string]> = [
   ['on-surface-variant', 'surface-container-high'],
   ['on-background', 'background'],
   ['inverse-on-surface', 'inverse-surface'],
+  // The toast (M3 snackbar) action button.
+  ['inverse-primary', 'inverse-surface'],
   ['on-primary-fixed', 'primary-fixed'],
   ['on-primary-fixed', 'primary-fixed-dim'],
   ['on-primary-fixed-variant', 'primary-fixed'],
@@ -98,6 +100,8 @@ const nonTextPairs: Array<[foreground: string, background: string]> = [
   ['primary', 'surface-container-low'],
   ['tertiary', 'surface-container-low'],
   ['tertiary', 'surface-container-lowest'],
+  // Focus ring on the toast's Retry and close buttons.
+  ['inverse-primary', 'inverse-surface'],
 ]
 
 describe.each(scopes)('$name', ({ palette, scheme }) => {
