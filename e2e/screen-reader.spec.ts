@@ -380,7 +380,7 @@ test.describe('screen reader experience', () => {
     await expect(trigger).toBeFocused()
   })
 
-  test('approving confirms in a dialog, then the status line takes focus and reads who and when (WCAG 2.4.3, 4.1.2)', async ({
+  test('approving asks to tick each point, then the status line takes focus and reads who and when (WCAG 2.4.3, 4.1.2)', async ({
     page,
     gotoApp,
   }) => {
@@ -392,8 +392,31 @@ test.describe('screen reader experience', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Approve this review?' })
     await expect(dialog).toBeVisible()
-    await expect(dialog).toHaveAccessibleDescription(/read-only/)
-    await dialog.getByRole('button', { name: 'Approve' }).focus()
+    await expect(dialog).toHaveAccessibleDescription(/Tick each point/)
+
+    // Each point is a checkbox in a list; Approve stays disabled until all are ticked.
+    const points = dialog.getByRole('group', { name: 'Before you approve, confirm each point' })
+    await expect(points).toMatchAriaSnapshot(`
+      - group "Before you approve, confirm each point":
+        - list:
+          - listitem:
+            - checkbox "The claims are published as they are shown." [checked=false]
+          - listitem:
+            - checkbox /read-only, with my name and the time recorded/ [checked=false]
+    `)
+    const confirm = dialog.getByRole('button', { name: 'Approve' })
+    await expect(confirm).toBeDisabled()
+    await expect(confirm).toHaveAccessibleDescription('2 of 2 points still to confirm.')
+
+    // Keyboard only: Space ticks each box.
+    for (const box of await points.getByRole('checkbox').all()) {
+      await box.focus()
+      await page.keyboard.press('Space')
+      await expect(box).toBeChecked()
+    }
+    await expect(confirm).toBeEnabled()
+    await expect(confirm).toHaveAccessibleDescription('All points confirmed.')
+    await confirm.focus()
     await page.keyboard.press('Enter')
 
     await expect(dialog).toBeHidden()
@@ -417,12 +440,12 @@ test.describe('screen reader experience', () => {
     await expect(reason).toBeFocused()
     await page.keyboard.press('Tab')
     await page.keyboard.press('Tab')
-    await page.keyboard.press('Enter') // Send back with nothing typed
+    await page.keyboard.press('Enter') // Send for revision with nothing typed
     await expect(reason).toHaveAttribute('aria-invalid', 'true')
     await expect(reason).toHaveAccessibleDescription(/Enter a reason/)
 
     await reason.fill('Claim 2 overstates what the retrospective found.')
-    await dialog.getByRole('button', { name: 'Send back' }).click()
+    await dialog.getByRole('button', { name: 'Send for revision' }).click()
 
     await expect(dialog).toBeHidden()
     const status = page.getByRole('main').getByText(/^Revision needed\. Sent back by/)

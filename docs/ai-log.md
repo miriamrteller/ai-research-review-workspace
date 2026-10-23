@@ -228,6 +228,19 @@ One line per commit: the piece, what the assistant produced, what the human chan
   `?scheme=` already cover the demo); the page title is now a visually hidden h1. AI generated
   the code, unit and browser tests; awaiting Miriam's review.
 
+- Approve checklist (Miriam's instruction, 2026-10-23): the Approve dialog's notes are now a
+  bulleted list of Base UI checkboxes, and Approve is enabled only when every point is ticked;
+  ticks reset when the dialog closes. AI implemented `ApproveChecklist` with tests by role, axe
+  and a keyboard-only browser check; Miriam specified.
+- Send for revision (Miriam's instruction, 2026-10-23): the Revise dialog's button is renamed
+  "Send for revision". Miriam reported a "not found" error on it; it did not reproduce on main in
+  a fresh dev server, with or without saved edits, so AI added a test for revising after a saved
+  edit and suggested restarting the local dev server. Miriam specified; AI implemented.
+- Question size (Miriam's choice, 2026-10-23): on desktop the question is now 22px (title large),
+  the same as the claim text, instead of 16px; below 1200px both stay 28px. AI recommended the
+  size against the type scale; Miriam chose it. AI kept it upright and regular weight, advising
+  against italic.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the
