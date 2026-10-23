@@ -64,12 +64,12 @@ test.describe('keyboard operability', () => {
     ).toBeVisible()
     await page.getByRole('main').getByRole('heading', { level: 1 }).first().waitFor()
 
-    // Edit in the claim box's top-right corner, the badge key above the Sources panel, then
+    // The badge key at the right of the question, Edit in the claim box's top-right corner, then
     // claim by claim its source bars, weakest first, each named by the source's title. The
     // order is the same at every width. Then the decision buttons and Feedback.
     const expectedOrder: Array<string | RegExp> = [
-      'Edit',
       'Badge key',
+      'Edit',
       quarterly.title,
       naming.title,
       checklist.title,

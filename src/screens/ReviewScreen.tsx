@@ -105,7 +105,12 @@ export function ReviewScreen() {
 
   return (
     <article aria-labelledby="review-question" className="grid gap-6 lg:gap-2">
-      <QuestionHeading document={data} ref={headingRef} statusRef={decisionRef} />
+      <QuestionHeading
+        document={data}
+        ref={headingRef}
+        statusRef={decisionRef}
+        action={<BadgeKey />}
+      />
       <ClaimList
         claims={draft.shownClaims}
         status={data.status}
@@ -114,7 +119,6 @@ export function ReviewScreen() {
         openSource={openSource}
         onActiveChange={setActive}
         header={<DocumentCaveat caveat={data.caveat} />}
-        sourcesHeader={<BadgeKey />}
         onToggleSource={(claim, referenceId) =>
           setOpenSource((current) =>
             current?.referenceId === referenceId && current.claimId === claim.id

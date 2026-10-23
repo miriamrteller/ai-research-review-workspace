@@ -23,8 +23,8 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
 
 /**
  * The tree a screen reader walks on the page at rest, in reading order: question, then the
- * AI caveat and the Edit button that share the claim box's top row, the badge key above the
- * Sources panel, then per claim the claim text followed by its sources (weakest first), each
+ * badge key at the right of the question, the AI caveat and the Edit button that share the
+ * claim box's top row, then per claim the claim text followed by its sources (weakest first), each
  * a button named by the source's title alone; then the Approve and Revise buttons. The order is
  * the same at every width: from 840px the sources sit beside their claim, below it under it.
  * Snapshots match a subset, so the badges and quotes between these nodes are not restated.
@@ -35,12 +35,12 @@ function expectedTree(): string {
       - article "${doc.question}":
         - heading "${doc.question}" [level=1]
         - paragraph: In review
+        - button "Badge key"
         - note:
           - paragraph:
             - strong: AI-generated answer, needs human review.
             - text: ${doc.caveat}
         - button "Edit"
-        - button "Badge key"
         - list "AI claims":
           - listitem:
             - paragraph: Claim 1. ${claim1.text}

@@ -200,15 +200,13 @@ export function ClaimList({
             />
           ) : null}
         </div>
-        {sourcesHeader ? (
-          <div className="flex items-end justify-end gap-3 md:justify-between md:self-end">
-            {/* A visual label only: each claim's sources are a list named for the claim. */}
-            <p aria-hidden="true" className="type-title-medium text-on-surface max-md:hidden">
-              Sources
-            </p>
-            {sourcesHeader}
-          </div>
-        ) : null}
+        <div className="flex items-end justify-end gap-3 max-md:hidden md:justify-between md:self-end">
+          {/* A visual label only: each claim's sources are a list named for the claim. */}
+          <p aria-hidden="true" className="type-title-medium text-on-surface">
+            Sources
+          </p>
+          {sourcesHeader}
+        </div>
       </div>
       {/* Above the claims, so it is read before any claim. */}
       {showDisclaimer ? (

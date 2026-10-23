@@ -5,7 +5,7 @@
 // Both the heading and the status are focusable (tabIndex -1) so the screen can land focus
 // on them after a retry or a decision. The quotation marks are visual only, so the
 // heading's name stays the question.
-import type { Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
 import type { ReviewDocument } from '../../api/reviewDocument'
 import { ActionByline } from './ActionByline'
 import { statusIcon } from './decision'
@@ -15,9 +15,11 @@ export type QuestionHeadingProps = {
   ref?: Ref<HTMLHeadingElement>
   /** The status line, focused after Approve or Revise so the outcome is read out. */
   statusRef?: Ref<HTMLParagraphElement>
+  /** A control at the far right of the heading row: the badge key (Miriam, 2026-10-23). */
+  action?: ReactNode
 }
 
-export function QuestionHeading({ document, ref, statusRef }: QuestionHeadingProps) {
+export function QuestionHeading({ document, ref, statusRef, action }: QuestionHeadingProps) {
   const Icon = statusIcon[document.status]
   return (
     <div className="grid gap-2 pb-2 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-4 lg:gap-y-0 lg:pb-5">
@@ -51,6 +53,7 @@ export function QuestionHeading({ document, ref, statusRef }: QuestionHeadingPro
           </>
         )}
       </p>
+      {action ? <div className="justify-self-end lg:ml-auto">{action}</div> : null}
     </div>
   )
 }
