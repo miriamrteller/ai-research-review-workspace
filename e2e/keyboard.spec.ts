@@ -1,4 +1,3 @@
-import { THEME_LABELS } from '../src/lib/theme'
 import { reviewDocumentFixture } from '../src/mocks/fixtures/reviewDocument'
 import { expect, test } from './fixtures'
 
@@ -56,18 +55,17 @@ test.describe('keyboard operability', () => {
   test('tab order follows reading order and every stop has a visible M3 focus ring', async ({
     page,
     gotoApp,
-    theme,
   }) => {
     await gotoApp()
-    await expect(page.getByRole('status').filter({ hasText: 'API ok' })).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Notifications' }).getByText(/^API ok/),
+    ).toBeVisible()
     await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
 
     // Edit in the claim box's top-right corner, the badge key above the Sources panel, then
     // claim by claim its source bars, weakest first, each named by the source's title. The
     // order is the same at every width. Then the decision buttons and Feedback.
     const expectedOrder: Array<string | RegExp> = [
-      `Theme: ${THEME_LABELS[theme]}`,
-      'Scheme',
       'Edit',
       'Badge key',
       quarterly.title,
@@ -325,6 +323,46 @@ test.describe('keyboard operability', () => {
     }
   })
 
+  for (const viewport of [
+    { width: 1024, height: 480 },
+    { width: 360, height: 640 },
+    { width: 1366, height: 480 },
+  ]) {
+    test(`the API toast never covers a focused control at ${viewport.width}×${viewport.height} (WCAG 2.4.11)`, async ({
+      page,
+      gotoApp,
+    }) => {
+      await page.setViewportSize(viewport)
+      await gotoApp()
+      // Rest the pointer on the toast so it stays (its timer pauses on hover) while focus moves.
+      const toast = page.getByRole('region', { name: 'Notifications' }).getByRole('dialog')
+      await expect(toast).toHaveAccessibleName(/^API ok/)
+      const box = await toast.boundingBox()
+      await page.mouse.move(box!.x + 8, box!.y + 8)
+      const fab = page
+        .getByRole('complementary', { name: 'Feedback' })
+        .getByRole('button', { name: 'Feedback' })
+
+      for (let i = 0; i < 30; i += 1) {
+        await page.keyboard.press('Tab')
+        const overlap = await page.evaluate(() => {
+          const focused = document.activeElement
+          const toast = document.getElementById('api-health')
+          if (!focused || !toast || toast.contains(focused) || focused === document.body)
+            return null
+          const a = focused.getBoundingClientRect()
+          const b = toast.getBoundingClientRect()
+          const covered =
+            a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom
+          return covered ? (focused.textContent ?? focused.tagName).trim() : null
+        })
+        expect(overlap, `focused control entirely hidden under the API toast`).toBeNull()
+        if (await fab.evaluate((el) => el === document.activeElement)) break
+      }
+      await expect(toast).toBeVisible()
+    })
+  }
+
   test('Enter on Badge key opens the key, Escape closes it and returns focus', async ({
     page,
     gotoApp,
@@ -342,23 +380,31 @@ test.describe('keyboard operability', () => {
     await expect(button).toBeFocused()
   })
 
-  test('theme menu is operable with arrow keys and applies the selection', async ({
+  test('theme and scheme come from the URL, with no switcher on the page', async ({
     page,
     gotoApp,
     theme,
   }) => {
-    await gotoApp()
-    const other = theme === 'material' ? 'brand' : 'material'
+    await gotoApp('/?scheme=dark')
+    const applied = await page.evaluate(() => ({ ...document.documentElement.dataset }))
+    expect(applied.theme ?? 'material').toBe(theme)
+    expect(applied.colorScheme).toBe('dark')
+    await expect(page.getByRole('button', { name: /^Theme:/ })).toHaveCount(0)
+  })
 
-    await page.getByRole('button', { name: /^Theme:/ }).focus()
-    await page.keyboard.press('Enter')
-    await expect(page.getByRole('menu')).toBeVisible()
-
-    await page.getByRole('menuitemradio', { name: THEME_LABELS[other] }).press('Enter')
-
-    await expect(page.getByRole('menu')).toBeHidden()
-    const applied = await page.evaluate(() => document.documentElement.dataset.theme ?? 'material')
-    expect(applied).toBe(other)
+  test('the API toast closes with Escape from the keyboard and focus returns to the page', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp('/?mock=down')
+    const toast = page.getByRole('dialog', { name: 'API unavailable' })
+    await expect(toast).toBeVisible({ timeout: 15_000 })
+    await page.keyboard.press('F6')
+    await page.keyboard.press('Tab')
+    await expect(toast).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(toast).toBeHidden()
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
   })
 
   test('honours prefers-reduced-motion', async ({ page, gotoApp }) => {

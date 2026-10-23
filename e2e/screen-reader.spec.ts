@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test'
-import { THEME_LABELS } from '../src/lib/theme'
 import { reviewDocumentFixture } from '../src/mocks/fixtures/reviewDocument'
-import { expect, revealTopBar, test } from './fixtures'
+import { expect, test } from './fixtures'
 
 /**
  * What a screen reader user gets — asserted from the accessibility tree, not the DOM.
@@ -30,15 +29,10 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
  * the same at every width: from 840px the sources sit beside their claim, below it under it.
  * Snapshots match a subset, so the badges and quotes between these nodes are not restated.
  */
-function expectedTree(themeLabel: string): string {
+function expectedTree(): string {
   return `
-    - banner:
-      - heading "AI Research Review Workspace" [level=1]
-      - status: /API ok/
-      - 'button "Theme: ${themeLabel}"'
-      - text: Scheme
-      - combobox "Scheme": System
     - main:
+      - heading "AI Research Review Workspace" [level=1]
       - article "${doc.question}":
         - heading "${doc.question}" [level=2]
         - paragraph: In review
@@ -71,11 +65,14 @@ function expectedTree(themeLabel: string): string {
     - complementary "Feedback":
       - status
       - button "Feedback"
+    - region "Notifications"
   `
 }
 
+const notifications = (page: Page) => page.getByRole('region', { name: 'Notifications' })
+
 async function waitForApi(page: Page) {
-  await expect(page.getByRole('status').filter({ hasText: 'API ok' })).toBeVisible()
+  await expect(notifications(page).getByText(/^API ok/)).toBeVisible()
 }
 
 async function waitForDocument(page: Page) {
@@ -99,21 +96,18 @@ async function focusedDescription(page: Page): Promise<string> {
 }
 
 test.describe('screen reader experience', () => {
-  test('accessibility tree matches the expected reading order', async ({
-    page,
-    gotoApp,
-    theme,
-  }) => {
+  test('accessibility tree matches the expected reading order', async ({ page, gotoApp }) => {
     await gotoApp()
     await waitForApi(page)
     await waitForDocument(page)
-    await expect(page.locator('body')).toMatchAriaSnapshot(expectedTree(THEME_LABELS[theme]))
+    await expect(page.locator('body')).toMatchAriaSnapshot(expectedTree())
   })
 
   test('landmarks and heading outline (WCAG 1.3.1, 2.4.6)', async ({ page, gotoApp }) => {
     await gotoApp()
     await waitForDocument(page)
-    await expect(page.getByRole('banner')).toHaveCount(1)
+    // No top bar: the review is the page, and the API health is a toast.
+    await expect(page.getByRole('banner')).toHaveCount(0)
     await expect(page.getByRole('main')).toHaveCount(1)
     // One aside, named. The sources are not a landmark: each claim's sources are a list
     // inside the claim, so they are heard with the claim they back.
@@ -133,11 +127,7 @@ test.describe('screen reader experience', () => {
     }
   })
 
-  test('every control exposes its name, role and state (WCAG 4.1.2)', async ({
-    page,
-    gotoApp,
-    theme,
-  }) => {
+  test('every control exposes its name, role and state (WCAG 4.1.2)', async ({ page, gotoApp }) => {
     await gotoApp()
     await waitForApi(page)
     await waitForDocument(page)
@@ -156,38 +146,6 @@ test.describe('screen reader experience', () => {
     ).toHaveCount(1)
     await page.keyboard.press('Escape')
     await expect(firstBar(page)).toHaveAttribute('aria-expanded', 'false')
-
-    // The scheme select is a combobox named by its visible label and reads its current value.
-    const scheme = page.getByRole('combobox', { name: 'Scheme' })
-    await expect(scheme).toHaveText('System')
-    await expect(scheme).toHaveAttribute('aria-haspopup', 'listbox')
-    await expect(scheme).toHaveAttribute('aria-expanded', 'false')
-    await revealTopBar(page)
-    await scheme.click()
-    await expect(scheme).toHaveAttribute('aria-expanded', 'true')
-    await expect(page.getByRole('option', { name: 'System' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    await expect(page.getByRole('option')).toHaveCount(3)
-    await page.keyboard.press('Escape')
-    await expect(scheme).toHaveAttribute('aria-expanded', 'false')
-
-    // The theme menu announces as a menu with the current theme checked.
-    const menuTrigger = page.getByRole('button', { name: `Theme: ${THEME_LABELS[theme]}` })
-    await expect(menuTrigger).toHaveAttribute('aria-haspopup', 'menu')
-    await expect(menuTrigger).toHaveAttribute('aria-expanded', 'false')
-    await menuTrigger.click()
-    await expect(menuTrigger).toHaveAttribute('aria-expanded', 'true')
-    const menu = page.getByRole('menu', { name: 'Choose theme' })
-    await expect(menu).toBeVisible()
-    await expect(menu.getByRole('menuitemradio', { name: THEME_LABELS[theme] })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    )
-    await expect(menu.getByRole('menuitemradio', { checked: true })).toHaveCount(1)
-    await page.keyboard.press('Escape')
-    await expect(menu).toBeHidden()
   })
 
   test('decorative icons are hidden and images have meaningful alt text (WCAG 1.1.1)', async ({
@@ -234,25 +192,26 @@ test.describe('screen reader experience', () => {
     expect(badAlts, 'images whose alt is missing, a filename or a generic word').toEqual([])
   })
 
-  test('status updates are announced from a persistent polite live region (WCAG 4.1.3)', async ({
+  test('API health updates one toast in a polite live region (WCAG 4.1.3)', async ({
     page,
     gotoApp,
   }) => {
     await gotoApp('/?mock=slow')
-    const status = page.getByRole('banner').getByRole('status')
-    await expect(status).toHaveText(/Checking API/)
-    await expect(status).toHaveAttribute('aria-busy', 'true')
-    await expect(status).not.toHaveAttribute('aria-live', 'assertive')
+    const region = notifications(page)
+    await expect(region).toHaveAttribute('aria-live', 'polite')
+    const toast = region.getByRole('dialog')
+    await expect(toast).toHaveAccessibleName('Checking API…')
 
     // A live region only announces changes to content that is already in the tree.
-    // The element that said "Checking API…" must be the one that later says "API ok".
-    const initial = await status.elementHandle()
-    await expect(status).toHaveText(/API ok/, { timeout: 15_000 })
-    await expect(status).toHaveAttribute('aria-busy', 'false')
+    // The toast that said "Checking API…" must be the one that later says "API ok".
+    const initial = await toast.elementHandle()
+    await expect(toast).toHaveAccessibleName(/^API ok/, { timeout: 15_000 })
     expect(
       await initial!.evaluate((el) => el.isConnected && /API ok/.test(el.textContent ?? '')),
-      'the status element was replaced instead of updated, so nothing was announced',
+      'the toast was replaced instead of updated, so nothing was announced',
     ).toBe(true)
+    // It does not take focus when it appears.
+    expect(await focusedDescription(page)).toBe('body')
   })
 
   test('the review loads behind a polite status and the question then takes over (WCAG 4.1.3)', async ({
@@ -274,26 +233,29 @@ test.describe('screen reader experience', () => {
     ).toHaveCount(0)
   })
 
-  test('errors are announced assertively and Retry does not strand focus (WCAG 4.1.3, 2.4.3)', async ({
+  test('the API error is announced without taking focus, F6 reaches Retry, and Retry does not strand focus (WCAG 4.1.3, 2.4.3)', async ({
     page,
     gotoApp,
   }) => {
     await gotoApp('/?mock=down')
-    const alert = page.getByRole('banner').getByRole('alert')
-    await expect(alert).toContainText('API unavailable', { timeout: 15_000 })
-    await expect(page.getByRole('banner').getByRole('status')).toHaveCount(0)
+    const toast = notifications(page).getByRole('dialog', { name: 'API unavailable' })
+    await expect(toast).toHaveAccessibleDescription(/HTTP 503/, { timeout: 15_000 })
+    await expect(notifications(page)).toHaveAttribute('aria-live', 'polite')
+    expect(await focusedDescription(page), 'the toast must not steal focus').toBe('body')
 
-    // Retry from the keyboard. The alert (and the button under focus) is replaced by the
-    // polite status chip; focus must land somewhere a screen reader can follow, not on <body>.
-    const retry = page.getByRole('banner').getByRole('button', { name: 'Retry' })
-    await retry.focus()
+    // F6 then Tab reaches the toast and its Retry, without walking the whole page.
+    await page.keyboard.press('F6')
+    await page.keyboard.press('Tab')
+    await expect(toast).toBeFocused()
+    await page.keyboard.press('Tab')
+    const retry = toast.getByRole('button', { name: 'Retry' })
+    await expect(retry).toBeFocused()
     await page.keyboard.press('Enter')
 
-    await expect(page.getByRole('banner').getByRole('status')).toHaveText(/Retrying/)
-    expect(
-      await focusedDescription(page),
-      'focus fell back to <body> after the Retry button disappeared',
-    ).not.toBe('body')
+    // The Retry button is gone; focus stays on the toast, which reads out the progress.
+    const updated = notifications(page).getByRole('dialog')
+    await expect(updated).toHaveAccessibleName(/Retrying|Checking/)
+    await expect(updated).toBeFocused()
   })
 
   test('the review error is an alert with Retry, and Retry does not strand focus (WCAG 4.1.3, 2.4.3)', async ({
@@ -377,7 +339,7 @@ test.describe('screen reader experience', () => {
     await expect(trigger).toBeFocused()
   })
 
-  test('approving confirms in a dialog, then the status line takes focus and reads who and when (WCAG 2.4.3, 4.1.2)', async ({
+  test('approving asks to tick each point, then the status line takes focus and reads who and when (WCAG 2.4.3, 4.1.2)', async ({
     page,
     gotoApp,
   }) => {
@@ -389,8 +351,31 @@ test.describe('screen reader experience', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Approve this review?' })
     await expect(dialog).toBeVisible()
-    await expect(dialog).toHaveAccessibleDescription(/read-only/)
-    await dialog.getByRole('button', { name: 'Approve' }).focus()
+    await expect(dialog).toHaveAccessibleDescription(/Tick each point/)
+
+    // Each point is a checkbox in a list; Approve stays disabled until all are ticked.
+    const points = dialog.getByRole('group', { name: 'Before you approve, confirm each point' })
+    await expect(points).toMatchAriaSnapshot(`
+      - group "Before you approve, confirm each point":
+        - list:
+          - listitem:
+            - checkbox "The claims are published as they are shown." [checked=false]
+          - listitem:
+            - checkbox /read-only, with my name and the time recorded/ [checked=false]
+    `)
+    const confirm = dialog.getByRole('button', { name: 'Approve' })
+    await expect(confirm).toBeDisabled()
+    await expect(confirm).toHaveAccessibleDescription('2 of 2 points still to confirm.')
+
+    // Keyboard only: Space ticks each box.
+    for (const box of await points.getByRole('checkbox').all()) {
+      await box.focus()
+      await page.keyboard.press('Space')
+      await expect(box).toBeChecked()
+    }
+    await expect(confirm).toBeEnabled()
+    await expect(confirm).toHaveAccessibleDescription('All points confirmed.')
+    await confirm.focus()
     await page.keyboard.press('Enter')
 
     await expect(dialog).toBeHidden()
@@ -414,12 +399,12 @@ test.describe('screen reader experience', () => {
     await expect(reason).toBeFocused()
     await page.keyboard.press('Tab')
     await page.keyboard.press('Tab')
-    await page.keyboard.press('Enter') // Send back with nothing typed
+    await page.keyboard.press('Enter') // Send for revision with nothing typed
     await expect(reason).toHaveAttribute('aria-invalid', 'true')
     await expect(reason).toHaveAccessibleDescription(/Enter a reason/)
 
     await reason.fill('Claim 2 overstates what the retrospective found.')
-    await dialog.getByRole('button', { name: 'Send back' }).click()
+    await dialog.getByRole('button', { name: 'Send for revision' }).click()
 
     await expect(dialog).toBeHidden()
     const status = page.getByRole('main').getByText(/^Revision needed\. Sent back by/)
@@ -458,23 +443,5 @@ test.describe('screen reader experience', () => {
     ).toBeVisible()
     await expect(main.getByText('Edited, sources not re-checked')).toBeVisible()
     await expect(approve).toHaveAccessibleDescription('Changes not approved yet.')
-  })
-
-  test('choosing a theme from the menu returns focus to the trigger (WCAG 2.4.3)', async ({
-    page,
-    gotoApp,
-    theme,
-  }) => {
-    await gotoApp()
-    const other = theme === 'material' ? 'brand' : 'material'
-    const trigger = page.getByRole('button', { name: /^Theme:/ })
-
-    await trigger.focus()
-    await page.keyboard.press('Enter')
-    await page.getByRole('menuitemradio', { name: THEME_LABELS[other] }).press('Enter')
-
-    await expect(page.getByRole('menu')).toBeHidden()
-    await expect(trigger).toHaveText(`Theme: ${THEME_LABELS[other]}`)
-    await expect(trigger).toBeFocused()
   })
 })

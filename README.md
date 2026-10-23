@@ -89,7 +89,7 @@ npm install          # also installs git hooks via husky
 npm run dev          # http://localhost:5173
 ```
 
-Deep-link a theme and colour scheme with `/?theme=brand&scheme=dark`. Themes: `material` (Material 3 baseline), `brand` (generic placeholder).
+Set a theme and colour scheme with `/?theme=brand&scheme=dark`; the page has no switcher. Themes: `material` (Material 3 baseline), `brand` (generic placeholder). There is no top bar: the API's health shows as a toast in the bottom-left corner (Material 3 snackbar, Base UI Toast). "API ok" closes itself after 6 seconds, paused while the pointer or keyboard focus is on it; "API unavailable" stays with Retry until it is used or dismissed. F6 jumps to it.
 
 In development the app talks to a mock API (MSW). Drive it from the URL with `?mock=<scenario>`:
 

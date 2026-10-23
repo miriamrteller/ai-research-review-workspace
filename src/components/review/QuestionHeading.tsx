@@ -21,7 +21,7 @@ export function QuestionHeading({ document, ref, statusRef }: QuestionHeadingPro
         id="review-question"
         ref={ref}
         tabIndex={-1}
-        className="type-headline-medium text-on-surface lg:type-title-medium"
+        className="type-headline-medium text-on-surface lg:type-title-large"
       >
         <span aria-hidden="true">“</span>
         {document.question}

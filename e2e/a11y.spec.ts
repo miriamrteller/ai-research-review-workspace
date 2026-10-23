@@ -1,4 +1,4 @@
-import { expect, formatViolations, revealTopBar, test } from './fixtures'
+import { expect, formatViolations, test } from './fixtures'
 import { reviewDocumentFixture } from '../src/mocks/fixtures/reviewDocument'
 
 /**
@@ -69,6 +69,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     await gotoApp()
     await page.getByRole('main').getByRole('button', { name: 'Approve' }).click()
     await page.getByRole('dialog', { name: 'Approve this review?' }).waitFor()
+    await page.getByRole('dialog').getByRole('checkbox').first().check()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })
@@ -77,7 +78,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     await gotoApp()
     await page.getByRole('main').getByRole('button', { name: 'Revise' }).click()
     const dialog = page.getByRole('dialog', { name: /back for revision/ })
-    await dialog.getByRole('button', { name: 'Send back' }).click()
+    await dialog.getByRole('button', { name: 'Send for revision' }).click()
     await dialog.getByRole('alert').waitFor()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
@@ -114,6 +115,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     await main.getByRole('textbox', { name: 'Claim 2 of 3' }).fill('A reworded second claim.')
     await main.getByRole('button', { name: 'Save', exact: true }).click()
     await main.getByRole('button', { name: 'Approve', exact: true }).click()
+    for (const box of await page.getByRole('dialog').getByRole('checkbox').all()) await box.check()
     await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
     await main.getByText(/Edited by Reviewer/).waitFor()
     const { violations } = await makeAxe().analyze()
@@ -123,6 +125,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
   test('approved, read-only', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
     await page.getByRole('main').getByRole('button', { name: 'Approve' }).click()
+    for (const box of await page.getByRole('dialog').getByRole('checkbox').all()) await box.check()
     await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
     await page
       .getByRole('main')
@@ -137,7 +140,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     await page.getByRole('main').getByRole('button', { name: 'Revise' }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', { name: 'Reason for revision' }).fill('Claim 2 overstates.')
-    await dialog.getByRole('button', { name: 'Send back' }).click()
+    await dialog.getByRole('button', { name: 'Send for revision' }).click()
     await page
       .getByRole('main')
       .getByText(/^Revision needed\. Sent back by/)
@@ -154,27 +157,10 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
-  test('theme menu open', async ({ page, gotoApp, makeAxe }) => {
-    await gotoApp()
-    await revealTopBar(page)
-    await page.getByRole('button', { name: /^Theme:/ }).click()
-    await page.getByRole('menu').waitFor()
-    const { violations } = await makeAxe().analyze()
-    expect(violations, formatViolations(violations)).toEqual([])
-  })
-
-  test('color scheme select open', async ({ page, gotoApp, makeAxe }) => {
-    await gotoApp()
-    await revealTopBar(page)
-    await page.getByRole('combobox', { name: 'Scheme' }).click()
-    await page.getByRole('listbox').waitFor()
-    const { violations } = await makeAxe().analyze()
-    expect(violations, formatViolations(violations)).toEqual([])
-  })
-
-  test('API loading state (mock=slow)', async ({ page, gotoApp, makeAxe }) => {
+  test('API loading toast (mock=slow)', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp('/?mock=slow')
-    await expect(page.getByRole('status').filter({ hasText: 'Checking API' })).toBeVisible()
+    const notifications = page.getByRole('region', { name: 'Notifications' })
+    await expect(notifications.getByText('Checking API…')).toBeVisible()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })
@@ -200,13 +186,14 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     })
   }
 
-  test('API error state with retry (mock=down)', async ({ page, gotoApp, makeAxe }) => {
+  test('API error toast with retry (mock=down)', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp('/?mock=down')
     // 1 request + 3 retries honouring Retry-After: 1 → ~3 s before the alert appears.
-    await expect(page.getByRole('banner').getByRole('alert')).toContainText('API unavailable', {
-      timeout: 15_000,
-    })
-    await expect(page.getByRole('banner').getByRole('button', { name: 'Retry' })).toBeVisible()
+    const toast = page
+      .getByRole('region', { name: 'Notifications' })
+      .getByRole('dialog', { name: 'API unavailable' })
+    await expect(toast).toBeVisible({ timeout: 15_000 })
+    await expect(toast.getByRole('button', { name: 'Retry' })).toBeVisible()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })
