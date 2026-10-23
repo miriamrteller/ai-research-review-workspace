@@ -41,7 +41,7 @@ function App() {
       {/* Bottom padding keeps the last controls clear of the fixed feedback FAB, which sits
           higher below 1200px to clear the decision bar (WCAG 2.4.11). From lg, main scrolls
           on its own, so its scroll padding keeps focus clear of the sticky decision bar. */}
-      <main className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6 sm:pb-40 lg:min-h-0 lg:flex-1 lg:scroll-pb-20 lg:overflow-y-auto lg:pt-5 lg:pb-3">
+      <main className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6 sm:pb-40 lg:min-h-0 lg:flex-1 lg:scroll-pb-20 lg:overflow-y-auto lg:pt-5 lg:pb-20">
         <ReviewScreen />
       </main>
 

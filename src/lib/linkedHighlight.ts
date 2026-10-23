@@ -1,43 +1,20 @@
-// linkedHighlight.ts — which claim lines, margin cards and panel items light up together.
-// Hover or focus on any one of them sets the active link; everything else derives from it.
+// linkedHighlight.ts — which claim and which source bars light up together. Hovering a claim,
+// or hovering or focusing one of its bars, sets the active link; everything else derives from it.
 import type { Claim, ClaimId, ReferenceId } from '../api/reviewDocument'
 
-/** A claim line ({ claimId }), a margin card ({ claimId, referenceId }) or a panel item ({ referenceId }). */
-export type ActiveLink =
-  | { claimId: ClaimId; referenceId?: ReferenceId }
-  | { claimId?: undefined; referenceId: ReferenceId }
-
-const cites = (claim: Claim, referenceId: ReferenceId) =>
-  claim.sources.some((source) => source.referenceId === referenceId)
+/** A claim ({ claimId }) or one of its source bars ({ claimId, referenceId }). */
+export type ActiveLink = { claimId: ClaimId; referenceId?: ReferenceId }
 
 export function isClaimHighlighted(active: ActiveLink | null, claim: Claim): boolean {
-  if (!active) return false
-  if (active.claimId !== undefined) return active.claimId === claim.id
-  return cites(claim, active.referenceId)
+  return active?.claimId === claim.id
 }
 
-export function isCardHighlighted(
+/** A bar lights up with its claim, or alone when it is the bar being hovered or focused. */
+export function isBarHighlighted(
   active: ActiveLink | null,
   claim: Claim,
   referenceId: ReferenceId,
 ): boolean {
-  if (!active) return false
-  if (active.claimId !== undefined) {
-    return (
-      active.claimId === claim.id &&
-      (active.referenceId === undefined || active.referenceId === referenceId)
-    )
-  }
-  return active.referenceId === referenceId
-}
-
-export function isReferenceHighlighted(
-  active: ActiveLink | null,
-  claims: readonly Claim[],
-  referenceId: ReferenceId,
-): boolean {
-  if (!active) return false
-  if (active.referenceId !== undefined) return active.referenceId === referenceId
-  const claim = claims.find((c) => c.id === active.claimId)
-  return claim ? cites(claim, referenceId) : false
+  if (active?.claimId !== claim.id) return false
+  return active.referenceId === undefined || active.referenceId === referenceId
 }

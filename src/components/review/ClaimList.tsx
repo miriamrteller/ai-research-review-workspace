@@ -1,6 +1,8 @@
 // ClaimList — the AI answer as an ordered list of claims, one ClaimRow each, keyed by claim.id.
-// The claim column sits on a "paper" (an elevated surface behind it, not behind the margin);
-// below `md` the paper spans the whole list. The paper has a look per state: in review it is
+// From `md` two columns: the claims on the left, and on the right the Sources panel, built from
+// each claim's band so every source sits level with its claim (ADR 001). The claim column sits
+// on a "paper" (an elevated surface behind it, not behind the panel); below `md` the paper spans
+// the whole list. The paper has a look per state: in review it is
 // unedited, editing or edited (ADR 002), with the Edit/Save button in its top-right corner;
 // once decided it is tinted for the decision, with a tick or lock and the word in that corner.
 // A header (the AI caveat) shares the top row with that corner, so it is read before any claim
@@ -38,17 +40,23 @@ export type ClaimListEdit = {
   onTextChange: (id: ClaimId, text: string) => void
 }
 
+/** The open source: which claim's bar opened it. A new object each time it is opened. */
+export type OpenSource = { claimId: ClaimId; referenceId: ReferenceId }
+
 export type ClaimListProps = {
   claims: readonly Claim[]
   status: DocumentStatus
   referenceById: ReadonlyMap<ReferenceId, Reference>
   active: ActiveLink | null
-  openReferenceId: ReferenceId | null
+  openSource: OpenSource | null
   onActiveChange: (active: ActiveLink | null) => void
-  onOpenSource: (claim: Claim, referenceId: ReferenceId) => void
+  onToggleSource: (claim: Claim, referenceId: ReferenceId) => void
+  onCloseSource: () => void
   edit?: ClaimListEdit
   /** Shown at the top of the paper, beside the corner controls, before the claims. */
   header?: ReactNode
+  /** Shown at the top of the Sources panel column (the badge key). */
+  sourcesHeader?: ReactNode
   /** The decision buttons, shown as a sticky bar on the paper's bottom edge. */
   actions?: ReactNode
 }
@@ -58,11 +66,13 @@ export function ClaimList({
   status,
   referenceById,
   active,
-  openReferenceId,
+  openSource,
   onActiveChange,
-  onOpenSource,
+  onToggleSource,
+  onCloseSource,
   edit,
   header,
+  sourcesHeader,
   actions,
 }: ClaimListProps) {
   const decided = status === 'review' ? null : status
@@ -88,9 +98,6 @@ export function ClaimList({
       formRef.current?.querySelector<HTMLTextAreaElement>('textarea[aria-invalid]')?.focus()
   }, [refusals])
 
-  // Panel order, so a chip's number matches its Sources panel bar.
-  const sourceNumberById = new Map([...referenceById.keys()].map((id, i) => [id, i + 1]))
-
   const paperTone = decided
     ? decisionTone[decided].paper
     : editState && editState !== 'unedited'
@@ -99,18 +106,26 @@ export function ClaimList({
   const showDisclaimer = editState === 'edited' || (decided !== null && claims.some(isEdited))
 
   const rows = (
-    <ol aria-label="AI claims">
+    // An open source covers the panel column of this list, so the list keeps room for its text.
+    <ol aria-label="AI claims" className={cn('relative', openSource && 'md:min-h-[30rem]')}>
       {claims.map((claim, index) => (
         <ClaimRow
           key={claim.id}
           claim={claim}
           number={index + 1}
+          first={index === 0}
+          last={index === claims.length - 1}
           referenceById={referenceById}
-          sourceNumberById={sourceNumberById}
           active={active}
-          openReferenceId={openReferenceId}
+          open={
+            openSource?.claimId === claim.id
+              ? { referenceId: openSource.referenceId, request: openSource }
+              : null
+          }
+          anyOpen={openSource !== null}
           onActiveChange={onActiveChange}
-          onOpenSource={(referenceId) => onOpenSource(claim, referenceId)}
+          onToggleSource={(referenceId) => onToggleSource(claim, referenceId)}
+          onCloseSource={onCloseSource}
           field={
             editing && edit
               ? {
@@ -145,36 +160,51 @@ export function ClaimList({
     )
 
   return (
-    <div className="relative isolate">
-      {/* The paper: behind the claim column only (from `md`), never behind the margin. */}
+    // `--sources-w` is the Sources panel's width; rows, paper and reader all read it.
+    <div className="relative isolate [--sources-w:22rem] lg:[--sources-w:36rem]">
+      {/* The paper: behind the claim column only (from `md`), never behind the panel. */}
       <div
         aria-hidden="true"
         className={cn(
-          'absolute inset-0 -z-10 rounded-lg border-2 border-transparent bg-surface-container-low shadow-elevation-1 md:left-[calc(240px+1.5rem)] lg:left-[calc(400px+1rem)]',
+          'absolute inset-0 -z-10 rounded-lg border-2 border-transparent bg-surface-container-low shadow-elevation-1 md:right-[calc(var(--sources-w)+1.5rem)]',
           'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
           paperTone,
         )}
       />
-      {/* Top row: the caveat, then the corner (decision mark or edit controls); wraps when narrow. */}
-      <div className="flex flex-wrap items-start justify-end gap-x-3 gap-y-2 border-b border-outline-variant px-4 pt-4 pb-3 sm:px-6 md:mr-2 md:ml-[calc(240px+2.5rem)] md:px-0 lg:ml-[calc(400px+2rem)] lg:pt-1.5 lg:pb-1.5">
-        {header ? <div className="min-w-0 flex-1 basis-64">{header}</div> : null}
-        {decided ? <DecisionMark status={decided} /> : null}
-        {edit ? (
-          <ClaimEditBar
-            state={edit.state}
-            toggleRef={toggleRef}
-            onEdit={edit.onEdit}
-            onSave={edit.onSave}
-            onDiscard={edit.onDiscard}
-          />
+      {/* Top row: over the claims, the caveat and the corner (decision mark or edit controls);
+          over the panel, its name and the badge key. Stacks when narrow. */}
+      <div className="grid gap-y-2 px-4 pt-4 pb-3 sm:px-6 md:grid-cols-[minmax(0,1fr)_var(--sources-w)] md:gap-x-6 md:px-0 md:pt-1.5 md:pb-2">
+        <div className="flex flex-wrap items-start justify-end gap-x-3 gap-y-2 border-b border-outline-variant pb-3 md:mx-4 md:pb-1.5 lg:mx-5">
+          {header ? <div className="min-w-0 flex-1 basis-64">{header}</div> : null}
+          {decided ? <DecisionMark status={decided} /> : null}
+          {edit ? (
+            <ClaimEditBar
+              state={edit.state}
+              toggleRef={toggleRef}
+              onEdit={edit.onEdit}
+              onSave={edit.onSave}
+              onDiscard={edit.onDiscard}
+            />
+          ) : null}
+        </div>
+        {sourcesHeader ? (
+          <div className="flex items-end justify-end gap-3 md:justify-between md:self-end">
+            {/* A visual label only: each claim's sources are a list named for the claim. */}
+            <p aria-hidden="true" className="type-title-medium text-on-surface max-md:hidden">
+              Sources
+            </p>
+            {sourcesHeader}
+          </div>
         ) : null}
       </div>
       {/* Above the claims, so it is read before any claim. */}
-      {showDisclaimer ? <EditedDisclaimer className="mt-3 mb-2" /> : null}
+      {showDisclaimer ? (
+        <EditedDisclaimer className="mt-3 mb-2 md:mr-[calc(var(--sources-w)+1.5rem)]" />
+      ) : null}
       {body}
       {/* Static on short screens (landscape phones, high zoom) so it never fills the viewport. */}
       {actions ? (
-        <div className="sticky bottom-0 z-10 rounded-b-lg border-t border-outline-variant bg-surface-container px-4 py-3 shadow-elevation-2 sm:px-6 md:ml-[calc(240px+1.5rem)] lg:ml-[calc(400px+1rem)] lg:py-2 [@media(max-height:500px)]:static">
+        <div className="sticky bottom-0 z-10 rounded-b-lg border-t border-outline-variant bg-surface-container px-4 py-3 shadow-elevation-2 sm:px-6 md:mr-[calc(var(--sources-w)+1.5rem)] lg:py-2 [@media(max-height:500px)]:static">
           {actions}
         </div>
       ) : null}

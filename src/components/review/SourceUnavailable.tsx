@@ -1,4 +1,4 @@
-// SourceUnavailable — what the side panel shows in place of the full text when a source cannot
+// SourceUnavailable — what an open source shows in place of the full text when a source cannot
 // be opened: a clear error, a faded placeholder where the paper would be, and the passages the
 // AI quoted so the reviewer can still see what was relied on. Not a live region: the state is
 // part of the data, not an event, and it is announced when the item is opened.
@@ -14,7 +14,7 @@ export function SourceUnavailable({ title, excerpts }: SourceUnavailableProps) {
   return (
     <section
       aria-label={`Full text unavailable: ${title}`}
-      className="grid gap-3 bg-surface-container-lowest px-4 py-3"
+      className="grid content-start gap-3 bg-surface-container-lowest px-3 py-2 md:flex-1 md:overflow-y-auto md:rounded-b-md"
     >
       <p className="flex items-start gap-2 type-title-small text-error">
         <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
