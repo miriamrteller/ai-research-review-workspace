@@ -108,7 +108,10 @@ export function ClaimList({
 
   const rows = (
     // An open source covers the panel column of this list, so the list keeps room for its text.
-    <ol aria-label="AI claims" className={cn('relative', openSource && 'md:min-h-[28rem]')}>
+    <ol
+      aria-label="AI claims"
+      className={cn('relative', openSource && 'md:min-h-[max(34rem,calc(100dvh-13rem))]')}
+    >
       {claims.map((claim, index) => (
         <ClaimRow
           key={claim.id}

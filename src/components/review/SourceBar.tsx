@@ -1,9 +1,10 @@
-// SourceBar — one source of one claim, in the claim's band of the Sources panel: the source's
-// badges on one line (reference check, support, stance, and a flag when its full text cannot be
-// opened), its title with type and year, and the passages the claim quotes. Click, Enter or Space
+// SourceBar — one source of one claim, in the claim's band of the Sources panel: its title with
+// type and year, then its badges (reference check, support, stance, and a flag when its full
+// text cannot be opened), then on the next lines the passages the claim quotes, in quotation
+// marks. Click, Enter or Space
 // opens the document at the quote; hover and focus only highlight (WCAG 3.2.1). Its button is
 // the title alone; the badges and quotes are its description, so nothing is read twice.
-// Compact, it is one line of badges and title, for the list of every source beside an open one.
+// Compact, it leaves out the quotes, for the list of every source beside an open one.
 import { ChevronDown, CircleAlert } from 'lucide-react'
 import type { ClaimId, ClaimSource, Reference } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
@@ -42,10 +43,7 @@ export function SourceBar({
       onPointerLeave={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'relative px-3 hover:bg-on-surface/8',
-        compact
-          ? 'flex flex-wrap items-center gap-x-2 gap-y-0.5 py-1 pr-8'
-          : 'grid gap-1 py-2 lg:gap-0.5 lg:py-1',
+        'relative grid gap-0.5 px-3 py-1.5 hover:bg-on-surface/8 lg:py-1',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
         highlighted && 'bg-primary/8 inset-ring-2 inset-ring-primary hover:bg-primary/8',
       )}
@@ -54,37 +52,37 @@ export function SourceBar({
         aria-hidden="true"
         className={cn('absolute top-2.5 right-2 size-4 transition-transform', open && 'rotate-180')}
       />
-      <span id={`${id}-signals`} className={cn('flex flex-wrap gap-1', !compact && 'pr-6')}>
-        {/* Spaces between badges, so a screen reader reads them as separate words. */}
-        <TrustBadge signal={reference.verification} /> <TrustBadge signal={source.support} />{' '}
-        <TrustBadge signal={source.stance} />{' '}
-        {reference.availability === 'unavailable' ? (
-          <span className="inline-flex items-center gap-1 px-0.5 type-label-medium text-error">
-            <CircleAlert aria-hidden="true" className="size-3.5 shrink-0" />
-            Full text unavailable
-          </span>
-        ) : null}
-      </span>
-      <span className="type-title-small text-on-surface">
-        <button
-          id={id}
-          type="button"
-          aria-expanded={open}
-          aria-describedby={open || compact ? `${id}-signals` : `${id}-signals ${id}-quotes`}
-          onClick={onToggle}
-          onFocus={() => onHighlight(true)}
-          onBlur={() => onHighlight(false)}
-          className="rounded-xs text-left after:absolute after:inset-0 after:content-['']"
-        >
-          {reference.title}
-        </button>
-        {compact ? null : (
+      {/* The first line is the same open, closed or compact: only the quotes come and go. */}
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pr-6">
+        <span className="type-title-small text-on-surface">
+          <button
+            id={id}
+            type="button"
+            aria-expanded={open}
+            aria-describedby={open || compact ? `${id}-signals` : `${id}-signals ${id}-quotes`}
+            onClick={onToggle}
+            onFocus={() => onHighlight(true)}
+            onBlur={() => onHighlight(false)}
+            className="rounded-xs text-left after:absolute after:inset-0 after:content-['']"
+          >
+            {reference.title}
+          </button>{' '}
           <span className="type-body-small text-on-surface-variant">
-            {' '}
             · {studyDesignLabel[reference.datedSource.value]} ·{' '}
             {publishedYear(reference.datedSource.publishedOn)}
           </span>
-        )}
+        </span>
+        <span id={`${id}-signals`} className="flex flex-wrap gap-1">
+          {/* Spaces between badges, so a screen reader reads them as separate words. */}
+          <TrustBadge signal={reference.verification} /> <TrustBadge signal={source.support} />{' '}
+          <TrustBadge signal={source.stance} />{' '}
+          {reference.availability === 'unavailable' ? (
+            <span className="inline-flex items-center gap-1 px-0.5 type-label-medium text-error">
+              <CircleAlert aria-hidden="true" className="size-3.5 shrink-0" />
+              Full text unavailable
+            </span>
+          ) : null}
+        </span>
       </span>
       {/* Open, the quotes are shown in place in the document instead; compact leaves them out. */}
       {open || compact ? null : (
