@@ -120,9 +120,9 @@ e2e/                      Playwright: axe matrix, keyboard, screen-reader tree.
 
 - **Write tests the way the reviewer uses the screen.** One `it` per journey step from the README:
   sees the question and claims with badges; opens a source and reads the highlighted passage;
-  edits a claim and sees "edited, sources not re-checked"; discards and the text returns; approves
-  with confirmation and the page goes read-only; sees the error and retries. Name tests in those
-  words.
+  edits a claim and sees it marked edited; discards and the text returns; approves with one
+  confirmation and an optional note and the page goes read-only; sees the error and retries.
+  Name tests in those words.
 - **Query by role and accessible name**, in this order: `getByRole`, `getByLabelText`,
   `getByText`. Never `getByTestId`, class names, or DOM structure. If a test cannot find an
   element by role, the markup is wrong, not the test.

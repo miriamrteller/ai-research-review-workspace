@@ -1,5 +1,6 @@
 // QuestionHeading — the review question as the document title, quoted, on its own surface,
-// with the workflow status: in review, or who approved or sent it back, when, and why.
+// with the workflow status: in review, or who approved or sent it back, when, and the note or
+// reason they gave.
 // The surface is tinted per status (grey, green, red) and the status line starts with the
 // same icon and word as the claims mark, so the state never rests on colour alone.
 // Both the heading and the status are focusable (tabIndex -1) so the screen can land focus
@@ -44,6 +45,12 @@ export function QuestionHeading({ document, ref, statusRef }: QuestionHeadingPro
         {document.status === 'approved' && (
           <>
             Approved <ActionByline action={document.approval} />
+            {document.approval.note ? (
+              <>
+                {': '}
+                <q>{document.approval.note}</q>
+              </>
+            ) : null}
           </>
         )}
         {document.status === 'revision-needed' && (

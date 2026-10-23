@@ -21,6 +21,7 @@ The user is a scientific researcher, qualified to understand the text and the so
 - There is no real backend.
 - The question is not editable. Asking for a revision starts a new flow, with new text and new sources: a new workspace.
 - Source information is provided in full as plain text, and an external link opens the original.
+- The reviewer is qualified to edit the text and is trusted to check the sources after an edit, so the screen shows no "sources not re-checked" warning. An edited claim keeps a neutral outline, the word Edited, and who edited it and when.
 
 ## Intended user journey
 

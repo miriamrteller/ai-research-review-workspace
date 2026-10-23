@@ -5,7 +5,7 @@ import { ClaimSupport, Grade, Stance } from './signals'
 import { Evidence } from './reference'
 import { UserAction } from './userAction'
 
-/** Support and stance describe originalText; after an edit the UI shows "not re-checked". */
+/** Support and stance describe originalText; the reviewer checks them after an edit (README). */
 export const ClaimSource = z.strictObject({
   referenceId: ReferenceId,
   evidence: z.array(Evidence).min(1),

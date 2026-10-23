@@ -341,7 +341,7 @@ test.describe('screen reader experience', () => {
     await expect(trigger).toBeFocused()
   })
 
-  test('approving asks to tick each point, then the status line takes focus and reads who and when (WCAG 2.4.3, 4.1.2)', async ({
+  test('approving lists what it does, takes an optional note and one confirmation, then the status line takes focus and reads who, when and the note (WCAG 2.4.3, 3.3.2, 4.1.2)', async ({
     page,
     gotoApp,
   }) => {
@@ -353,30 +353,33 @@ test.describe('screen reader experience', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Approve this review?' })
     await expect(dialog).toBeVisible()
-    await expect(dialog).toHaveAccessibleDescription(/Tick each point/)
+    await expect(dialog).toHaveAccessibleDescription(/tick the confirmation/)
 
-    // Each point is a checkbox in a list; Approve stays disabled until all are ticked.
-    const points = dialog.getByRole('group', { name: 'Before you approve, confirm each point' })
-    await expect(points).toMatchAriaSnapshot(`
-      - group "Before you approve, confirm each point":
-        - list:
-          - listitem:
-            - checkbox "The claims are published as they are shown." [checked=false]
-          - listitem:
-            - checkbox /read-only, with my name and the time recorded/ [checked=false]
+    // The points are a plain list; one checkbox at the end confirms them all.
+    await expect(dialog).toMatchAriaSnapshot(`
+      - list "When you approve":
+        - listitem: The claims are published as they are shown.
+        - listitem: /read-only, with my name and the time recorded/
+      - textbox "Note (optional)"
+      - checkbox "I have read the points above and confirm them." [checked=false]
     `)
+    await expect(dialog.getByRole('checkbox')).toHaveCount(1)
     const confirm = dialog.getByRole('button', { name: 'Approve' })
     await expect(confirm).toBeDisabled()
-    await expect(confirm).toHaveAccessibleDescription('2 of 2 points still to confirm.')
+    await expect(confirm).toHaveAccessibleDescription('Tick the confirmation to approve.')
 
-    // Keyboard only: Space ticks each box.
-    for (const box of await points.getByRole('checkbox').all()) {
-      await box.focus()
-      await page.keyboard.press('Space')
-      await expect(box).toBeChecked()
-    }
+    // Keyboard only: type the note, Tab to the box, Space ticks it, Tab on to Approve.
+    const note = dialog.getByRole('textbox', { name: 'Note (optional)' })
+    await expect(note).toHaveAccessibleDescription('Saved with your name and the time.')
+    await note.focus()
+    await page.keyboard.type('Read each passage against the wording.')
+    await page.keyboard.press('Tab')
+    const box = dialog.getByRole('checkbox')
+    await expect(box).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(box).toBeChecked()
     await expect(confirm).toBeEnabled()
-    await expect(confirm).toHaveAccessibleDescription('All points confirmed.')
+    await expect(confirm).toHaveAccessibleDescription('Confirmed.')
     await confirm.focus()
     await page.keyboard.press('Enter')
 
@@ -384,6 +387,7 @@ test.describe('screen reader experience', () => {
     const status = page.getByRole('main').getByText(/^Approved by Reviewer \(fictional\) on/)
     await expect(status).toBeVisible()
     await expect(status.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}T/)
+    await expect(status.locator('q')).toHaveText('Read each passage against the wording.')
     expect(await focusedDescription(page)).toMatch(/^p "Approved by/)
     await expect(page.getByRole('main').getByRole('button', { name: 'Approve' })).toHaveCount(0)
   })
@@ -440,10 +444,8 @@ test.describe('screen reader experience', () => {
     await first.fill('A reworded first claim.')
     await main.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(main.getByText('Edited', { exact: true })).toBeVisible()
-    await expect(
-      main.getByText('Sources are not re-checked automatically after editing.'),
-    ).toBeVisible()
-    await expect(main.getByText('Edited, sources not re-checked')).toBeVisible()
+    // The reviewer is trusted to check the sources (README): no re-check warning.
+    await expect(main.getByText(/re-checked/)).toHaveCount(0)
     await expect(approve).toHaveAccessibleDescription('Changes not approved yet.')
   })
 })

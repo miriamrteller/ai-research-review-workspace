@@ -71,7 +71,9 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     await gotoApp()
     await page.getByRole('main').getByRole('button', { name: 'Approve' }).click()
     await page.getByRole('dialog', { name: 'Approve this review?' }).waitFor()
-    await page.getByRole('dialog').getByRole('checkbox').first().check()
+    const dialog = page.getByRole('dialog', { name: 'Approve this review?' })
+    await dialog.getByRole('textbox', { name: 'Note (optional)' }).fill('A short note.')
+    await dialog.getByRole('checkbox').check()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })
@@ -99,7 +101,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
-  test('claim edited and saved, disclaimer shown', async ({ page, gotoApp, makeAxe }) => {
+  test('claim edited and saved', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
     const main = page.getByRole('main')
     await main.getByRole('button', { name: 'Edit', exact: true }).click()
@@ -107,7 +109,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
       .getByRole('textbox', { name: 'Claim 2', exact: true })
       .fill('A reworded second claim.')
     await main.getByRole('button', { name: 'Save', exact: true }).click()
-    await main.getByText('Sources are not re-checked automatically after editing.').waitFor()
+    await main.getByText('Edited', { exact: true }).waitFor()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })
@@ -121,7 +123,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
       .fill('A reworded second claim.')
     await main.getByRole('button', { name: 'Save', exact: true }).click()
     await main.getByRole('button', { name: 'Approve', exact: true }).click()
-    for (const box of await page.getByRole('dialog').getByRole('checkbox').all()) await box.check()
+    await page.getByRole('dialog').getByRole('checkbox').check()
     await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
     await main.getByText(/Edited by Reviewer/).waitFor()
     const { violations } = await makeAxe().analyze()
@@ -131,7 +133,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
   test('approved, read-only', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
     await page.getByRole('main').getByRole('button', { name: 'Approve' }).click()
-    for (const box of await page.getByRole('dialog').getByRole('checkbox').all()) await box.check()
+    await page.getByRole('dialog').getByRole('checkbox').check()
     await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
     await page
       .getByRole('main')

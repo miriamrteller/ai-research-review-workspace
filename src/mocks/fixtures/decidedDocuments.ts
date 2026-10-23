@@ -9,7 +9,11 @@ const { status: _review, ...base } = reviewDocumentFixture
 export const approvedDocumentFixture = ReviewDocument.parse({
   ...base,
   status: 'approved',
-  approval: { by: 'Reviewer (fictional)', at: '2026-10-22T16:40:00.000Z' },
+  approval: {
+    by: 'Reviewer (fictional)',
+    at: '2026-10-22T16:40:00.000Z',
+    note: 'Read each cited passage against the claim wording.',
+  },
 })
 
 export const revisionNeededDocumentFixture = ReviewDocument.parse({

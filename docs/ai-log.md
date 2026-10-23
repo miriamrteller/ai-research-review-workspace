@@ -281,6 +281,14 @@ One line per commit: the piece, what the assistant produced, what the human chan
   of "Claim 1 of 3", matching what screen readers hear in the read view; ADR 002 and CLAUDE.md
   updated. AI laid out the options and implemented; Miriam chose.
 
+- Approve confirmation and edited text (Miriam's instruction, 2026-10-23): the Approve dialog
+  lists what approving does as plain points with one checkbox at the end (`ApproveConfirm`,
+  replacing `ApproveChecklist`), plus an optional note stored on the approval with who and when
+  and shown in the status line. The "Edited, sources not re-checked" text and the disclaimer are
+  gone; the neutral outline and the Edited mark stay. README assumption: the reviewer is
+  qualified to edit and trusted to check the sources. AI implemented and worded the dialog copy;
+  Miriam specified.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the

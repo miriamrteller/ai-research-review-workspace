@@ -8,7 +8,7 @@ export const editTone: Record<Exclude<EditState, 'unedited'>, { paper: string; m
     paper: 'border-primary bg-surface-container-lowest',
     mark: 'bg-primary-container text-on-primary-container',
   },
-  // A neutral outline on the normal paper: the word, the byline and the disclaimer already say
+  // A neutral outline on the normal paper: the word and the byline already say
   // "edited", so colour is only a light reminder (Miriam found the tertiary tint too overt).
   edited: {
     paper: 'border-outline',

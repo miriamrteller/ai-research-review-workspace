@@ -35,6 +35,24 @@ describe('ReviewDocument schema', () => {
     if (!result.success) expect(result.error.issues[0]?.path).toEqual(['approval', 'at'])
   })
 
+  it('accepts an approval note, and refuses an empty one', () => {
+    const [first] = reviewDocumentFixture.claims
+    if (!first) throw new Error('fixture shape changed')
+    const claims = [{ id: first.id, text: first.text }]
+    expect(ApproveInput.safeParse({ claims, note: 'Checked claim 2 again.' }).success).toBe(true)
+    expect(ApproveInput.safeParse({ claims }).success).toBe(true)
+    const result = ApproveInput.safeParse({ claims, note: '' })
+    expect(result.success).toBe(false)
+    if (!result.success) expect(result.error.issues[0]?.path).toEqual(['note'])
+    expect(
+      ReviewDocument.safeParse({
+        ...reviewDocumentFixture,
+        status: 'approved',
+        approval: { ...action, note: 'Checked claim 2 again.' },
+      }).success,
+    ).toBe(true)
+  })
+
   it('rejects a revision without a reason', () => {
     const result = ReviewDocument.safeParse({
       ...reviewDocumentFixture,

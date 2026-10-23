@@ -1,5 +1,5 @@
-// ReviewActions — the reviewer's decision: Approve (a checklist to confirm) or Revise (asks for
-// a reason). Each opens a Base UI dialog; the dialog stays open while the request runs and
+// ReviewActions — the reviewer's decision: Approve (one confirmation and an optional note) or
+// Revise (asks for a reason). Each opens a Base UI dialog; the dialog stays open while the request runs and
 // shows the error, with the same button as the retry, so focus is never lost. Once the
 // document is decided the buttons go away and focus lands on the status line. While the claims
 // are open for editing both are disabled and a note says why (ADR 002: text in an open form
@@ -12,7 +12,7 @@ import { describeError } from '../../lib/describeError'
 import { Button } from '../Button'
 import { buttonClass } from '../button-styles'
 import { TextAreaField } from '../TextField'
-import { ApproveChecklist } from './ApproveChecklist'
+import { ApproveConfirm } from './ApproveConfirm'
 import type { EditState } from './editState'
 
 export type ReviewActionsProps = {
@@ -25,7 +25,7 @@ export type ReviewActionsProps = {
   /** Editing blocks both decisions; saved edits are named in the confirmation. */
   editState: EditState
   editedCount: number
-  onApprove: () => void
+  onApprove: (note: string | undefined) => void
   onRevise: (reason: string) => void
 }
 
@@ -35,15 +35,13 @@ const editNote: Record<EditState, string> = {
   edited: 'Changes not approved yet.',
 }
 
-/** The Approve dialog's points, each a checkbox the reviewer ticks before approving. */
+/** What approving does, listed in the Approve dialog above its one confirmation. */
 const approvePoints = (editedCount: number): string[] => [
   'The claims are published as they are shown.',
   'The document becomes read-only, with my name and the time recorded.',
   ...(editedCount === 0
     ? []
-    : [
-        `${editedCount === 1 ? '1 claim was' : `${editedCount} claims were`} edited, and ${editedCount === 1 ? 'its' : 'their'} sources have not been re-checked.`,
-      ]),
+    : [`${editedCount === 1 ? '1 claim was' : `${editedCount} claims were`} edited by me.`]),
 ]
 
 const popupClass =
@@ -161,12 +159,12 @@ export function ReviewActions({
         trigger="Approve"
         triggerVariant="filled"
         title="Approve this review?"
-        description="Tick each point to confirm it. Approve is available once all are ticked."
+        description="Read what approving does, add a note if you want, then tick the confirmation."
         finalFocus={finalFocus}
         disabled={editing}
         describedBy={note ? noteId : undefined}
       >
-        <ApproveChecklist
+        <ApproveConfirm
           points={approvePoints(editedCount)}
           busy={pending !== null}
           onApprove={onApprove}

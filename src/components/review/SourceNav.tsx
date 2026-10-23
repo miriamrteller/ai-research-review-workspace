@@ -4,7 +4,6 @@
 // or closes the open one; hover and focus highlight its claim, as in the panel.
 import type { ReactNode } from 'react'
 import type { Claim, Reference, ReferenceId } from '../../api/reviewDocument'
-import { isEdited } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
 import { isBarHighlighted } from '../../lib/linkedHighlight'
@@ -49,7 +48,7 @@ export function SourceNav({
             {/* The same head as the claim's band, so nothing moves; the claim number is for
                 screen readers only, as the claims carry no visible number. */}
             <div className="max-md:hidden">
-              <CertaintyHead certainty={claim.certainty} edited={isEdited(claim)} />
+              <CertaintyHead certainty={claim.certainty} />
             </div>
             <ul
               aria-label={`Claim ${index + 1} sources`}

@@ -18,7 +18,12 @@ const documentBase = {
 export const ReviewDocument = z
   .discriminatedUnion('status', [
     z.strictObject({ ...documentBase, status: z.literal('review') }),
-    z.strictObject({ ...documentBase, status: z.literal('approved'), approval: UserAction }),
+    z.strictObject({
+      ...documentBase,
+      status: z.literal('approved'),
+      // The reviewer's optional note is part of the approval, so it carries the same who and when.
+      approval: UserAction.extend({ note: text.optional() }),
+    }),
     z.strictObject({
       ...documentBase,
       status: z.literal('revision-needed'),
@@ -57,13 +62,15 @@ export const ReviewDocument = z
   })
 
 /**
- * Approve request: the wording of every claim. `editedAt` is when the reviewer saved an edit
- * on the page; the server records it with the reviewer as the claim's `edit`.
+ * Approve request: the wording of every claim and an optional note. `editedAt` is when the
+ * reviewer saved an edit on the page; the server records it with the reviewer as the claim's
+ * `edit`. The note is stored on the approval, with the reviewer and the time.
  */
 export const ApproveInput = z.strictObject({
   claims: z
     .array(z.strictObject({ id: ClaimId, text, editedAt: z.iso.datetime().optional() }))
     .min(1),
+  note: text.optional(),
 })
 
 /** Revise request: why the document is sent back. */
