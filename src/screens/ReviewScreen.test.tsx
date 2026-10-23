@@ -24,7 +24,7 @@ if (!claim1 || !claim2 || !claim3 || !quarterlyReview || !namingRetro || !readin
 if (quarterlyReview.availability !== 'available' || namingRetro.availability !== 'available')
   throw new Error('fixture availability changed')
 
-const loaded = () => screen.findByRole('heading', { level: 2, name: doc.question })
+const loaded = () => screen.findByRole('heading', { level: 1, name: doc.question })
 
 /** The claims list's own rows; each also holds a nested list of its sources. */
 const claimRows = () => {

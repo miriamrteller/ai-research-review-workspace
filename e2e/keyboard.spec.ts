@@ -62,7 +62,7 @@ test.describe('keyboard operability', () => {
     await expect(
       page.getByRole('region', { name: 'Notifications' }).getByText(/^API ok/),
     ).toBeVisible()
-    await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
+    await page.getByRole('main').getByRole('heading', { level: 1 }).first().waitFor()
 
     // Edit in the claim box's top-right corner, the badge key above the Sources panel, then
     // claim by claim its source bars, weakest first, each named by the source's title. The
@@ -156,7 +156,7 @@ test.describe('keyboard operability', () => {
       { width: 360, beside: false },
     ]) {
       await page.setViewportSize({ width, height: 900 })
-      await main.getByRole('heading', { level: 2 }).first().waitFor()
+      await main.getByRole('heading', { level: 1 }).first().waitFor()
       const r = await row.boundingBox()
       const b = await sources.boundingBox()
       if (!r || !b) throw new Error('claim or sources not laid out')
@@ -427,7 +427,7 @@ test.describe('keyboard operability', () => {
   test('reflows at 320px without horizontal scrolling (WCAG 1.4.10)', async ({ page, gotoApp }) => {
     await page.setViewportSize({ width: 320, height: 800 })
     await gotoApp()
-    await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
+    await page.getByRole('main').getByRole('heading', { level: 1 }).first().waitFor()
     const { scrollWidth, clientWidth } = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,

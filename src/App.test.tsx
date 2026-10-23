@@ -10,25 +10,26 @@ import { renderWithProviders } from './test/render'
 describe('App', () => {
   beforeEach(() => resetReviewDocument())
 
-  it('shows the workspace title and the review question once the document loads', async () => {
+  it('shows the workspace name while loading, then the review question as the page heading', async () => {
     renderWithProviders(<App />)
     expect(
       screen.getByRole('heading', { level: 1, name: 'AI Research Review Workspace' }),
     ).toBeInTheDocument()
     expect(
-      await screen.findByRole('heading', { level: 2, name: reviewDocumentFixture.question }),
+      await screen.findByRole('heading', { level: 1, name: reviewDocumentFixture.question }),
     ).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
   it('has no WCAG violations at rest', async () => {
     const { container } = renderWithProviders(<App />)
-    await screen.findByRole('heading', { level: 2, name: reviewDocumentFixture.question })
+    await screen.findByRole('heading', { level: 1, name: reviewDocumentFixture.question })
     expect(await axe(container)).toHaveNoViolations()
   })
 
   it('has no top bar: one main, one h1 and no skipped heading levels', async () => {
     renderWithProviders(<App />)
-    await screen.findByRole('heading', { level: 2, name: reviewDocumentFixture.question })
+    await screen.findByRole('heading', { level: 1, name: reviewDocumentFixture.question })
     expect(screen.queryByRole('banner')).not.toBeInTheDocument()
     expect(screen.getAllByRole('main')).toHaveLength(1)
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
@@ -49,7 +50,7 @@ describe('App', () => {
 
   it('hides every decorative icon from assistive technology', async () => {
     const { container } = renderWithProviders(<App />)
-    await screen.findByRole('heading', { level: 2, name: reviewDocumentFixture.question })
+    await screen.findByRole('heading', { level: 1, name: reviewDocumentFixture.question })
     const exposed = Array.from(container.querySelectorAll('svg')).filter(
       (icon) => icon.getAttribute('aria-hidden') !== 'true' && !icon.getAttribute('aria-label'),
     )

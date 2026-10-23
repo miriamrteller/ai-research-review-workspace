@@ -1,13 +1,10 @@
 import { Toast } from '@base-ui/react/toast'
-import { useRef } from 'react'
 import { Toaster } from './components/Toaster'
 import { ApiHealthToast } from './screens/ApiHealthToast'
 import { ReviewScreen } from './screens/ReviewScreen'
 import { WorkspaceFeedback } from './screens/WorkspaceFeedback'
 
 function App() {
-  const titleRef = useRef<HTMLHeadingElement>(null)
-
   return (
     // No top bar: the review is the whole page. The API's health is a toast in the bottom-left
     // corner, and theme and scheme are set from the URL (?theme=brand&scheme=dark).
@@ -19,10 +16,6 @@ function App() {
             higher below 1200px to clear the decision bar (WCAG 2.4.11). From lg, main scrolls
             on its own, so its scroll padding keeps focus clear of the sticky decision bar. */}
         <main className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6 sm:pb-40 lg:min-h-0 lg:flex-1 lg:scroll-pb-20 lg:overflow-y-auto lg:pt-5 lg:pb-3">
-          {/* The page's name for screen readers; sighted reviewers see it in the tab title. */}
-          <h1 ref={titleRef} tabIndex={-1} className="sr-only">
-            AI Research Review Workspace
-          </h1>
           <ReviewScreen />
         </main>
 
@@ -38,7 +31,9 @@ function App() {
       </div>
 
       <ApiHealthToast
-        returnFocusTo={() => document.getElementById('review-question') ?? titleRef.current}
+        returnFocusTo={() =>
+          document.getElementById('review-question') ?? document.querySelector('h1')
+        }
       />
       <Toaster />
     </Toast.Provider>

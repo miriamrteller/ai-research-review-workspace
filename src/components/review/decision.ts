@@ -19,13 +19,6 @@ export const statusIcon: Record<DocumentStatus, LucideIcon> = {
   'revision-needed': Lock,
 }
 
-/** Question header: tinted fill, a bar on the leading edge and text that keeps contrast on it. */
-export const statusHeaderTone: Record<DocumentStatus, string> = {
-  review: 'border-outline bg-surface-container-highest text-on-surface-variant',
-  approved: 'border-approved bg-approved-container text-on-approved-container',
-  'revision-needed': 'border-error bg-error-container text-on-error-container',
-}
-
 /** Paper (outline and tint) and mark classes per decided status. */
 export const decisionTone: Record<DecidedStatus, { paper: string; mark: string }> = {
   approved: {

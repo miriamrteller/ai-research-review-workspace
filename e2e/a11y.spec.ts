@@ -19,7 +19,7 @@ const firstBar = (page: import('@playwright/test').Page) =>
 test.describe('WCAG 2.2 AA — automated scan', () => {
   test('page at rest', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
-    await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
+    await page.getByRole('main').getByRole('heading', { level: 1 }).first().waitFor()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })

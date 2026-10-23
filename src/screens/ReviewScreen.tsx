@@ -70,22 +70,33 @@ export function ReviewScreen() {
     [data],
   )
 
+  // Until the question loads, the page's h1 is the workspace name, for screen readers.
+  const pageTitle = (
+    <h1 tabIndex={-1} className="sr-only">
+      AI Research Review Workspace
+    </h1>
+  )
+
   if (isError) {
     return (
-      <DocumentLoadStatus
-        state="error"
-        error={error}
-        onRetry={() => {
-          focusAfterRetry.current = true
-          void refetch()
-        }}
-      />
+      <>
+        {pageTitle}
+        <DocumentLoadStatus
+          state="error"
+          error={error}
+          onRetry={() => {
+            focusAfterRetry.current = true
+            void refetch()
+          }}
+        />
+      </>
     )
   }
 
   if (isPending) {
     return (
       <div className="grid gap-8">
+        {pageTitle}
         <DocumentLoadStatus state="pending" failureCount={failureCount} focusRef={statusRef} />
         <ReviewSkeleton />
       </div>

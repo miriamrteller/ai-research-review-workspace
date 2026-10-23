@@ -32,9 +32,8 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
 function expectedTree(): string {
   return `
     - main:
-      - heading "AI Research Review Workspace" [level=1]
       - article "${doc.question}":
-        - heading "${doc.question}" [level=2]
+        - heading "${doc.question}" [level=1]
         - paragraph: In review
         - note:
           - paragraph:
@@ -76,7 +75,7 @@ async function waitForApi(page: Page) {
 }
 
 async function waitForDocument(page: Page) {
-  await expect(page.getByRole('heading', { level: 2, name: doc.question })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: doc.question })).toBeVisible()
 }
 
 const firstBar = (page: Page) =>
