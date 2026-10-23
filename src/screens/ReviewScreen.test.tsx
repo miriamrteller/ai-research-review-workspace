@@ -52,7 +52,7 @@ const barsIn = (claimNumber: number) => within(sourcesOf(claimNumber)).getAllByR
 /** Whether a claim or a source bar is lit up (the highlight is drawn from this state). */
 const isLit = (el: HTMLElement) => el.closest('[data-highlighted]') !== null
 
-/** Ticks every point in the Approve dialog, the way a reviewer confirms them. */
+/** Ticks the one box in the Approve dialog that confirms every point. */
 const confirmEveryPoint = async (user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) => {
   for (const box of within(dialog).getAllByRole('checkbox')) await user.click(box)
 }
@@ -251,40 +251,39 @@ describe('ReviewScreen · deciding', () => {
 
     await user.click(decide('Approve'))
     const dialog = await screen.findByRole('dialog', { name: 'Approve this review?' })
-    const points = within(dialog).getByRole('group', {
-      name: 'Before you approve, confirm each point',
-    })
-    const boxes = within(points).getAllByRole('checkbox')
-    expect(within(points).getAllByRole('listitem')).toHaveLength(boxes.length)
-    expect(
-      within(points).getByRole('checkbox', { name: /read-only, with my name and the time/ }),
-    ).not.toBeChecked()
+    // The points are a plain list; one box at the end confirms them all.
+    const points = within(dialog).getByRole('list', { name: 'Approving means' })
+    expect(within(points).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(points).getByText(/read-only, with your name and the time/)).toBeInTheDocument()
+    const box = within(dialog).getByRole('checkbox', { name: 'I confirm all of the above.' })
+    expect(within(dialog).getAllByRole('checkbox')).toHaveLength(1)
+    expect(box).not.toBeChecked()
     const confirm = within(dialog).getByRole('button', { name: 'Approve' })
     expect(confirm).toBeDisabled()
-    expect(confirm).toHaveAccessibleDescription('2 of 2 points still to confirm.')
+    expect(confirm).toHaveAccessibleDescription('Tick the box to confirm before you approve.')
     expect(await axe(document.body)).toHaveNoViolations()
 
-    // Ticking one point is not enough; unticking takes it back.
-    await user.click(boxes[0]!)
-    expect(boxes[0]).toBeChecked()
-    expect(confirm).toBeDisabled()
-    expect(confirm).toHaveAccessibleDescription('1 of 2 points still to confirm.')
-    await user.click(within(points).getByText('The claims are published as they are shown.'))
-    expect(boxes[0]).not.toBeChecked() // the words are the label: clicking them toggles too
-
-    // Cancel changes nothing, and the ticks do not survive closing.
-    await confirmEveryPoint(user, dialog)
+    // The words are the label: clicking them ticks and unticks the box.
+    await user.click(within(dialog).getByText('I confirm all of the above.'))
+    expect(box).toBeChecked()
     expect(confirm).toBeEnabled()
+    await user.click(box)
+    expect(confirm).toBeDisabled()
+
+    // Cancel changes nothing, and the tick and note do not survive closing.
+    await user.click(box)
+    await user.type(within(dialog).getByRole('textbox', { name: 'Note (optional)' }), 'Draft')
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(screen.getByText('In review')).toBeInTheDocument()
 
     await user.click(decide('Approve'))
     const reopened = await screen.findByRole('dialog')
-    for (const box of within(reopened).getAllByRole('checkbox')) expect(box).not.toBeChecked()
+    expect(within(reopened).getByRole('checkbox')).not.toBeChecked()
+    expect(within(reopened).getByRole('textbox', { name: 'Note (optional)' })).toHaveValue('')
     await confirmEveryPoint(user, reopened)
     expect(within(reopened).getByRole('button', { name: 'Approve' })).toHaveAccessibleDescription(
-      'All points confirmed.',
+      'Confirmed.',
     )
     expect(await axe(document.body)).toHaveNoViolations()
     await user.click(within(reopened).getByRole('button', { name: 'Approve' }))
@@ -296,6 +295,26 @@ describe('ReviewScreen · deciding', () => {
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Revise' })).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('approves with a note, then sees the note with who approved and when', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(decide('Approve'))
+    const dialog = await screen.findByRole('dialog')
+    const note = within(dialog).getByRole('textbox', { name: 'Note (optional)' })
+    expect(note).toHaveAccessibleDescription('Saved with your name and the time.')
+    await user.type(note, '  Checked the Q3 figures myself.  ')
+    await confirmEveryPoint(user, dialog)
+    await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
+
+    const quote = await screen.findByText('Checked the Q3 figures myself.')
+    expect(quote.tagName).toBe('Q')
+    const status = quote.parentElement
+    expect(status).toHaveTextContent(/^Approved by Reviewer \(fictional\) on .+: /)
+    expect(status).toHaveFocus()
   })
 
   it('sends the review back with a reason, then sees who asked, when and why', async () => {
@@ -376,7 +395,7 @@ describe('ReviewScreen · editing claims', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('edits a claim, saves, and sees "edited, sources not re-checked" with the disclaimer', async () => {
+  it('edits a claim, saves, and sees it marked "Edited"', async () => {
     const user = userEvent.setup()
     const { container } = renderWithProviders(<ReviewScreen />)
     await loaded()
@@ -391,14 +410,9 @@ describe('ReviewScreen · editing claims', () => {
     expect(within(article()).queryByRole('textbox')).not.toBeInTheDocument()
     const claimText = screen.getByText(reworded, { exact: false })
     expect(claimText).toHaveTextContent(/Edited by you on/)
-    expect(within(claimRows()[0]!).getByText('Edited, sources not re-checked')).toBeInTheDocument()
-    expect(within(claimRows()[1]!).queryByText('Edited, sources not re-checked')).toBeNull()
-
     expect(within(article()).getByText('Edited')).toBeInTheDocument()
-    expect(
-      screen.getByText('Sources are not re-checked automatically after editing.'),
-    ).toBeInTheDocument()
-    expect(screen.getByText(/the author's responsibility/)).toBeInTheDocument()
+    // The reviewer is trusted to check the sources: no "not re-checked" wording anywhere.
+    expect(screen.queryByText(/re-checked/)).not.toBeInTheDocument()
     expect(button('Approve')).toBeEnabled()
     expect(button('Approve')).toHaveAccessibleDescription('Changes not approved yet.')
     expect(await axe(container)).toHaveNoViolations()
@@ -470,12 +484,9 @@ describe('ReviewScreen · editing claims', () => {
 
     await user.click(button('Approve'))
     const dialog = await screen.findByRole('dialog', { name: 'Approve this review?' })
-    expect(
-      within(dialog).getByRole('checkbox', {
-        name: '1 claim was edited, and its sources have not been re-checked.',
-      }),
-    ).not.toBeChecked()
-    expect(within(dialog).getAllByRole('checkbox')).toHaveLength(3)
+    const points = within(dialog).getByRole('list', { name: 'Approving means' })
+    expect(within(points).getByText('1 claim was edited.')).toBeInTheDocument()
+    expect(within(points).getAllByRole('listitem')).toHaveLength(3)
     await confirmEveryPoint(user, dialog)
     await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
 
@@ -483,10 +494,7 @@ describe('ReviewScreen · editing claims', () => {
     const claimText = screen.getByText(reworded, { exact: false })
     expect(claimText).toHaveTextContent(/Edited by Reviewer \(fictional\) on/)
     expect(within(claimText).getByText(/\d:\d\d/).tagName).toBe('TIME')
-    expect(within(claimRows()[0]!).getByText('Edited, sources not re-checked')).toBeInTheDocument()
-    expect(
-      screen.getByText('Sources are not re-checked automatically after editing.'),
-    ).toBeInTheDocument()
+    expect(screen.queryByText(/re-checked/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })

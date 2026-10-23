@@ -1,78 +1,89 @@
-// ApproveChecklist — the body of the Approve dialog. Each point the reviewer agrees to is a
-// bulleted Base UI checkbox; Approve stays disabled until every point is ticked (Miriam's
-// instruction). It renders inside the dialog popup, so closing the dialog resets the ticks.
+// ApproveChecklist — the body of the Approve dialog: the points approving means, as a bulleted
+// list, then one Base UI checkbox that confirms them all and an optional note saved with the
+// approval (Miriam's instruction). Approve stays disabled until the box is ticked. It renders
+// inside the dialog popup, so closing the dialog clears the tick and the note.
 import { Checkbox } from '@base-ui/react/checkbox'
 import { Dialog } from '@base-ui/react/dialog'
 import { Check } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { Button } from '../Button'
 import { buttonClass } from '../button-styles'
+import { TextAreaField } from '../TextField'
 
 export type ApproveChecklistProps = {
-  /** The points to confirm, one checkbox each. */
+  /** What approving means, read before confirming. */
   points: readonly string[]
   /** A request is running: nothing can change until it ends. */
   busy: boolean
   /** The request's progress or error, shown above the buttons. */
   requestState: ReactNode
-  onApprove: () => void
+  /** The note, trimmed; undefined when left empty. */
+  onApprove: (note?: string) => void
 }
 
 export function ApproveChecklist({ points, busy, requestState, onApprove }: ApproveChecklistProps) {
-  const legendId = useId()
+  const pointsId = useId()
+  const noteId = useId()
   const hintId = useId()
-  const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set())
-  const allTicked = ticked.size === points.length
-
-  const toggle = (index: number, checked: boolean) =>
-    setTicked((current) => {
-      const next = new Set(current)
-      if (checked) next.add(index)
-      else next.delete(index)
-      return next
-    })
+  const boxId = useId()
+  const [confirmed, setConfirmed] = useState(false)
+  const [note, setNote] = useState('')
 
   return (
     <div className="grid gap-4">
-      <fieldset className="grid gap-2" aria-labelledby={legendId}>
-        <legend id={legendId} className="mb-1 type-label-large text-on-surface">
-          Before you approve, confirm each point
-        </legend>
-        <ul className="grid gap-1">
-          {points.map((point, index) => (
-            <li key={point}>
-              <label className="flex min-h-10 cursor-default items-start gap-3 py-1.5 type-body-medium">
-                <Checkbox.Root
-                  checked={ticked.has(index)}
-                  onCheckedChange={(checked) => toggle(index, checked)}
-                  disabled={busy}
-                  className={
-                    'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-xs border-2 ' +
-                    'border-on-surface-variant data-checked:border-primary data-checked:bg-primary ' +
-                    'data-disabled:opacity-38'
-                  }
-                >
-                  <Checkbox.Indicator className="text-on-primary data-unchecked:hidden">
-                    <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
-                  </Checkbox.Indicator>
-                </Checkbox.Root>
-                <span>{point}</span>
-              </label>
-            </li>
+      <div className="grid gap-1">
+        <p id={pointsId} className="type-label-large text-on-surface">
+          Approving means
+        </p>
+        <ul aria-labelledby={pointsId} className="grid list-disc gap-1 pl-5 type-body-medium">
+          {points.map((point) => (
+            <li key={point}>{point}</li>
           ))}
         </ul>
-      </fieldset>
+      </div>
+      <label
+        htmlFor={boxId}
+        className="flex min-h-10 cursor-default items-start gap-3 py-1.5 type-body-medium"
+      >
+        <Checkbox.Root
+          id={boxId}
+          checked={confirmed}
+          onCheckedChange={setConfirmed}
+          disabled={busy}
+          className={
+            'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-xs border-2 ' +
+            'border-on-surface-variant data-checked:border-primary data-checked:bg-primary ' +
+            'data-disabled:opacity-38'
+          }
+        >
+          <Checkbox.Indicator className="text-on-primary data-unchecked:hidden">
+            <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
+          </Checkbox.Indicator>
+        </Checkbox.Root>
+        <span>I confirm all of the above.</span>
+      </label>
+      <TextAreaField
+        id={noteId}
+        label="Note (optional)"
+        supportingText="Saved with your name and the time."
+        rows={2}
+        value={note}
+        onChange={(event) => setNote(event.target.value)}
+        disabled={busy}
+      />
       {requestState}
       <p id={hintId} className="type-body-small text-on-surface-variant">
-        {allTicked
-          ? 'All points confirmed.'
-          : `${points.length - ticked.size} of ${points.length} points still to confirm.`}
+        {confirmed ? 'Confirmed.' : 'Tick the box to confirm before you approve.'}
       </p>
       <div className="flex justify-end gap-2">
         <Dialog.Close className={buttonClass('text')} disabled={busy}>
           Cancel
         </Dialog.Close>
-        <Button onClick={onApprove} disabled={busy || !allTicked} aria-describedby={hintId}>
+        <Button
+          onClick={() => onApprove(note.trim() || undefined)}
+          disabled={busy || !confirmed}
+          aria-describedby={hintId}
+        >
           Approve
         </Button>
       </div>

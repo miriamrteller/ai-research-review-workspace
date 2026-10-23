@@ -341,7 +341,7 @@ test.describe('screen reader experience', () => {
     await expect(trigger).toBeFocused()
   })
 
-  test('approving asks to tick each point, then the status line takes focus and reads who and when (WCAG 2.4.3, 4.1.2)', async ({
+  test('approving asks to confirm once, takes an optional note, then the status line takes focus and reads who and when (WCAG 2.4.3, 4.1.2)', async ({
     page,
     gotoApp,
   }) => {
@@ -353,30 +353,30 @@ test.describe('screen reader experience', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Approve this review?' })
     await expect(dialog).toBeVisible()
-    await expect(dialog).toHaveAccessibleDescription(/Tick each point/)
+    await expect(dialog).toHaveAccessibleDescription(/tick the box to confirm/)
 
-    // Each point is a checkbox in a list; Approve stays disabled until all are ticked.
-    const points = dialog.getByRole('group', { name: 'Before you approve, confirm each point' })
-    await expect(points).toMatchAriaSnapshot(`
-      - group "Before you approve, confirm each point":
-        - list:
-          - listitem:
-            - checkbox "The claims are published as they are shown." [checked=false]
-          - listitem:
-            - checkbox /read-only, with my name and the time recorded/ [checked=false]
+    // The points are a bulleted list; one checkbox confirms them all, then an optional note.
+    await expect(dialog).toMatchAriaSnapshot(`
+      - list "Approving means":
+        - listitem: The claims are published as they are shown.
+        - listitem: /read-only, with your name and the time recorded/
+      - checkbox "I confirm all of the above." [checked=false]
+      - textbox "Note (optional)"
     `)
     const confirm = dialog.getByRole('button', { name: 'Approve' })
     await expect(confirm).toBeDisabled()
-    await expect(confirm).toHaveAccessibleDescription('2 of 2 points still to confirm.')
+    await expect(confirm).toHaveAccessibleDescription('Tick the box to confirm before you approve.')
 
-    // Keyboard only: Space ticks each box.
-    for (const box of await points.getByRole('checkbox').all()) {
-      await box.focus()
-      await page.keyboard.press('Space')
-      await expect(box).toBeChecked()
-    }
+    // Keyboard only: Space ticks the box, typing fills the note.
+    const box = dialog.getByRole('checkbox', { name: 'I confirm all of the above.' })
+    await box.focus()
+    await page.keyboard.press('Space')
+    await expect(box).toBeChecked()
+    await page.keyboard.press('Tab')
+    await expect(dialog.getByRole('textbox', { name: 'Note (optional)' })).toBeFocused()
+    await page.keyboard.type('Looks right.')
     await expect(confirm).toBeEnabled()
-    await expect(confirm).toHaveAccessibleDescription('All points confirmed.')
+    await expect(confirm).toHaveAccessibleDescription('Confirmed.')
     await confirm.focus()
     await page.keyboard.press('Enter')
 
@@ -440,10 +440,7 @@ test.describe('screen reader experience', () => {
     await first.fill('A reworded first claim.')
     await main.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(main.getByText('Edited', { exact: true })).toBeVisible()
-    await expect(
-      main.getByText('Sources are not re-checked automatically after editing.'),
-    ).toBeVisible()
-    await expect(main.getByText('Edited, sources not re-checked')).toBeVisible()
+    await expect(main.getByText(/re-checked/)).toHaveCount(0)
     await expect(approve).toHaveAccessibleDescription('Changes not approved yet.')
   })
 })

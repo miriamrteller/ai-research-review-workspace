@@ -82,7 +82,8 @@ export function useClaimDraft(claims: readonly Claim[], inReview: boolean) {
     setForm((current) => (current ? new Map(current).set(id, text) : current))
 
   /** The approve request: every claim's wording, with when each edit was saved. */
-  const approveInput = (): ApproveInput => ({
+  const approveInput = (note?: string): ApproveInput => ({
+    ...(note ? { note } : {}),
     claims: claims.map(({ id, text }) => {
       const edit = saved.get(id)
       return edit ? { id, text: edit.text, editedAt: edit.at } : { id, text }

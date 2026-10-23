@@ -37,7 +37,8 @@ export const reviewDocumentHandlers = [
     if (current.status !== 'review')
       return HttpResponse.json({ error: 'Already decided' }, { status: 409 })
 
-    const approval = actionNow()
+    const { note } = parsed.data
+    const approval = note ? { ...actionNow(), note } : actionNow()
     const sent = new Map(parsed.data.claims.map((c) => [c.id, c]))
     current = {
       ...current,
