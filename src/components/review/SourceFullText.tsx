@@ -1,5 +1,6 @@
 // SourceFullText — the whole source document, with every quoted passage wrapped in <mark>.
-// On open it scrolls the passage the reviewer came for into view and focuses it. Hidden
+// On open it scrolls the passage the reviewer came for into view and focuses it, and again
+// when the reader asks for the next passage. Hidden
 // "Start/End of cited passage" text makes the mark audible to screen readers.
 import { useEffect, useRef } from 'react'
 import { segmentByExcerpts } from '../../lib/markExcerpts'
@@ -27,10 +28,12 @@ export function SourceFullText({ title, fullText, excerpts, focusExcerpt }: Sour
   }, [focusIndex, focusRequest])
 
   return (
-    <div className="grid lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+    // From `md` the paper takes the rest of the open panel; it never shrinks below about twelve
+    // lines, so a short window scrolls the page instead of squeezing the text under the bars.
+    <div className="grid md:flex md:min-h-0 md:flex-1 md:flex-col">
       <section
         aria-label={`Full text: ${title}`}
-        className="max-h-[max(16rem,calc(100vh-30rem))] overflow-y-auto lg:max-h-none lg:min-h-24 lg:flex-1 bg-surface-container-lowest px-4 py-3 type-body-medium text-on-surface"
+        className="max-h-[max(16rem,calc(100vh-30rem))] overflow-y-auto bg-surface-container-lowest px-3 py-2 type-body-large text-on-surface md:max-h-none md:min-h-0 md:flex-1 md:rounded-b-md"
       >
         <p>
           {segments.map((segment, i) =>

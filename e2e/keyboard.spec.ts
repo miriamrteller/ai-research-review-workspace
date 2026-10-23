@@ -45,8 +45,13 @@ async function focusIndicator(page: Page) {
   })
 }
 
-const firstCard = (page: Page) =>
-  page.getByRole('main').getByRole('list', { name: 'AI claims' }).getByRole('button').first()
+const firstBar = (page: Page) =>
+  page
+    .getByRole('main')
+    .getByRole('list', { name: 'Sources for claim 1' })
+    .getByRole('button', { name: quarterly.title })
+    // While open, the claim's list holds the reader, which lists every source again.
+    .first()
 
 test.describe('keyboard operability', () => {
   test('tab order follows reading order and every stop has a visible M3 focus ring', async ({
@@ -59,43 +64,18 @@ test.describe('keyboard operability', () => {
     ).toBeVisible()
     await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
 
-    // Names here are text content, so a numbered control reads "Source 2:2 Title": the hidden
-    // "Source 2:" then the visible number. Badge key, then Edit in the claim box's top-right corner. From 840px, margin cards go claim
-    // by claim (weakest first inside a claim, each naming the claim's certainty and badges, then
-    // the source). Below 840px the chips take their place, in the same order, each named by its
-    // panel number, title and weakest signal. Then the decision buttons, then the panel: each
-    // source's numbered bar with all its badges, followed by its link when it has one.
-    const wide = (page.viewportSize()?.width ?? 0) >= 840
-    const sourceStops: RegExp[] = wide
-      ? [
-          new RegExp(`High certainty.*Verified.*Supported.*${quarterly.title}`),
-          new RegExp(`Low certainty.*Verified.*Partial.*${naming.title}`),
-          new RegExp(
-            `Moderate certainty.*Unresolved.*Supported.*${checklist.title}.*Full text unavailable$`,
-          ),
-          new RegExp(`Moderate certainty.*Verified.*Unsupported.*${quarterly.title}`),
-        ]
-      : [
-          new RegExp(`^Source 1:1 ${quarterly.title}.*Supported$`),
-          new RegExp(`^Source 2:2 ${naming.title}.*Partial$`),
-          new RegExp(`^Source 3:3 ${checklist.title}.*Unresolved$`),
-          new RegExp(`^Source 1:1 ${quarterly.title}.*Unsupported$`),
-        ]
+    // Edit in the claim box's top-right corner, the badge key above the Sources panel, then
+    // claim by claim its source bars, weakest first, each named by the source's title. The
+    // order is the same at every width. Then the decision buttons and Feedback.
     const expectedOrder: Array<string | RegExp> = [
-      'Badge key',
       'Edit',
-      ...sourceStops,
+      'Badge key',
+      quarterly.title,
+      naming.title,
+      checklist.title,
+      quarterly.title,
       'Approve',
       'Revise',
-      new RegExp(
-        `^Source 1:1 ${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported`,
-      ),
-      /^Open original/,
-      new RegExp(`^Source 2:2 ${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial`),
-      /^Open original/,
-      new RegExp(
-        `^Source 3:3 ${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported`,
-      ),
       'Feedback',
     ]
 
@@ -116,26 +96,26 @@ test.describe('keyboard operability', () => {
 
   test('pointer focus does not show the keyboard focus ring', async ({ page, gotoApp }) => {
     await gotoApp()
-    // The unavailable source opens without moving focus, so focus stays on the clicked button.
+    // The unavailable source has no quote to land on, so focus stays on its bar.
     await page
-      .getByRole('complementary', { name: 'Sources' })
-      .getByRole('button', { name: new RegExp(checklist.title) })
+      .getByRole('list', { name: 'Sources for claim 3' })
+      .getByRole('button', { name: checklist.title })
       .click()
     const indicator = await focusIndicator(page)
     expect(indicator?.matchesFocusVisible).toBe(false)
   })
 
-  test('Enter on a margin card opens the source and moves focus to the cited passage', async ({
+  test('Enter on a source bar opens the document at the quote; Escape returns to the bar', async ({
     page,
     gotoApp,
   }) => {
     await gotoApp()
-    const card = firstCard(page)
-    await card.focus()
-    await expect(card).toHaveAttribute('aria-expanded', 'false')
+    const bar = firstBar(page)
+    await bar.focus()
+    await expect(bar).toHaveAttribute('aria-expanded', 'false')
     await page.keyboard.press('Enter')
 
-    await expect(card).toHaveAttribute('aria-expanded', 'true')
+    await expect(firstBar(page)).toHaveAttribute('aria-expanded', 'true')
     const region = page.getByRole('region', { name: `Full text: ${quarterly.title}` })
     await expect(region).toBeVisible()
     const focused = await page.evaluate(() => ({
@@ -149,39 +129,53 @@ test.describe('keyboard operability', () => {
     await page.keyboard.press('Tab')
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
 
-    // Below 1200px the panel sits after the claims, so the next stop is the way back.
-    if ((page.viewportSize()?.width ?? 0) < 1200) {
-      const back = page.getByRole('button', { name: 'Back to claim 1' })
-      await expect(back).toBeFocused()
-      await page.keyboard.press('Enter')
-      await expect(card).toBeFocused()
-    }
+    // Escape works from anywhere inside the open source.
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Escape')
+    await expect(region).toBeHidden()
+    await expect(firstBar(page)).toBeFocused()
+    await expect(firstBar(page)).toHaveAttribute('aria-expanded', 'false')
   })
 
-  test('laptops and large tablets get margin cards, phones and small tablets get claim chips', async ({
+  test('from 840px sources sit beside their claim and an open source fills the panel; below, under it', async ({
     page,
     gotoApp,
   }) => {
-    // ADR 001 trial: margin cards from 840px, single-line chips below it. Never both.
-    const claims = page.getByRole('main').getByRole('list', { name: 'AI claims' })
-    const sizes = [
-      { width: 1366, height: 1024, cards: true }, // large tablet landscape, laptop
-      { width: 1024, height: 1366, cards: true }, // large tablet portrait
-      { width: 840, height: 1024, cards: true },
-      { width: 839, height: 1024, cards: false },
-      { width: 360, height: 800, cards: false }, // phone
-    ]
+    const main = page.getByRole('main')
+    const row = main
+      .getByRole('list', { name: 'AI claims' })
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('list', { name: 'Sources for claim 2' }) })
+    const sources = main.getByRole('list', { name: 'Sources for claim 2' })
     await gotoApp()
-    for (const { width, height, cards } of sizes) {
-      await page.setViewportSize({ width, height })
-      await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
-      const marginCards = claims.getByRole('button', { name: /certainty/ })
-      const chips = claims.getByRole('button', {
-        name: new RegExp(`^Source 1: ${quarterly.title}`),
-      })
-      await expect(marginCards, `${width}px margin cards`).toHaveCount(cards ? 4 : 0)
-      await expect(chips, `${width}px chips`).toHaveCount(cards ? 0 : 2)
+    for (const { width, beside } of [
+      { width: 1366, beside: true },
+      { width: 1024, beside: true },
+      { width: 840, beside: true },
+      { width: 839, beside: false },
+      { width: 360, beside: false },
+    ]) {
+      await page.setViewportSize({ width, height: 900 })
+      await main.getByRole('heading', { level: 2 }).first().waitFor()
+      const r = await row.boundingBox()
+      const b = await sources.boundingBox()
+      if (!r || !b) throw new Error('claim or sources not laid out')
+      if (beside) expect(b.x, `${width}px: beside the claim`).toBeGreaterThan(r.x + r.width / 3)
+      else expect(b.y, `${width}px: under the claim`).toBeGreaterThan(r.y + 60)
     }
+
+    // At a laptop width the open document covers the panel, under every source on one line.
+    await page.setViewportSize({ width: 1366, height: 768 })
+    await firstBar(page).click()
+    const region = main.getByRole('region', { name: `Full text: ${quarterly.title}` })
+    await expect(region).toBeVisible()
+    // Every source stays in view on one line above the document.
+    const all = main.getByRole('list', { name: 'All sources' })
+    await expect(all.getByRole('button', { name: quarterly.title })).toHaveCount(2)
+    await expect(all.getByRole('button', { name: checklist.title })).toBeVisible()
+    await expect(all.getByRole('button', { name: naming.title })).toBeVisible()
+    const box = await region.boundingBox()
+    expect(box?.height ?? 0, 'the document keeps a readable height').toBeGreaterThan(150)
   })
 
   test('Edit opens the claims at claim 1, Escape discards and returns focus to Edit', async ({
@@ -422,7 +416,7 @@ test.describe('keyboard operability', () => {
   test('honours prefers-reduced-motion', async ({ page, gotoApp }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await gotoApp()
-    const durationMs = await firstCard(page).evaluate((el) => {
+    const durationMs = await firstBar(page).evaluate((el) => {
       const raw = getComputedStyle(el).transitionDuration
       const value = parseFloat(raw)
       return raw.endsWith('ms') ? value : value * 1000

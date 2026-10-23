@@ -1,7 +1,7 @@
 // ReviewScreen — the container. Calls the document query and the two decision mutations,
 // owns the interaction state (what is highlighted, which source is open), holds the edit draft
 // (useClaimDraft, ADR 002) and lays out the presentational pieces: question, caveat, claims
-// with their margin cards, actions, side panel.
+// with their sources beside them, badge key, actions.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   useApproveReviewDocument,
@@ -12,13 +12,13 @@ import {
   type ReferenceId,
 } from '../api/reviewDocument'
 import { BadgeKey } from '../components/review/BadgeKey'
-import { ClaimList } from '../components/review/ClaimList'
+import { ClaimList, type OpenSource } from '../components/review/ClaimList'
 import { DocumentCaveat } from '../components/review/DocumentCaveat'
 import { DocumentLoadStatus } from '../components/review/DocumentLoadStatus'
 import { QuestionHeading } from '../components/review/QuestionHeading'
 import { ReviewActions } from '../components/review/ReviewActions'
 import { ReviewSkeleton } from '../components/review/ReviewSkeleton'
-import { SourcePanel, type OpenSource } from '../components/review/SourcePanel'
+import { sourceBarId } from '../components/review/sourceBarId'
 import type { ActiveLink } from '../lib/linkedHighlight'
 import { useClaimDraft } from './useClaimDraft'
 
@@ -56,6 +56,15 @@ export function ReviewScreen() {
     if (status && status !== 'review') decisionRef.current?.focus()
   }, [status])
 
+  // Closing a source lands focus back on the bar that opened it, never on <body>.
+  const lastOpen = useRef<OpenSource | null>(null)
+  useEffect(() => {
+    const was = lastOpen.current
+    lastOpen.current = openSource
+    if (was && !openSource)
+      document.getElementById(sourceBarId(was.claimId, was.referenceId))?.focus()
+  }, [openSource])
+
   const referenceById = useMemo(
     () => new Map<ReferenceId, Reference>(data?.references.map((r) => [r.id, r]) ?? []),
     [data],
@@ -84,69 +93,52 @@ export function ReviewScreen() {
   }
 
   return (
-    // From `lg` the screen is exactly as tall as main: the badge key sits above the Sources
-    // panel, and the panel takes the rest of the column so its open source fills the height.
-    <div className="grid gap-8 lg:h-full lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-6 lg:gap-y-2">
-      {/* Far right, level with the question: column 2, row 1, above the Sources panel. */}
-      <div className="flex justify-end lg:col-start-2 lg:row-start-1">
-        <BadgeKey />
-      </div>
-      <article
-        aria-labelledby="review-question"
-        className="grid gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-2"
-      >
-        <QuestionHeading document={data} ref={headingRef} statusRef={decisionRef} />
-        <ClaimList
-          claims={draft.shownClaims}
-          status={data.status}
-          referenceById={referenceById}
-          active={active}
-          openReferenceId={openSource?.referenceId ?? null}
-          onActiveChange={setActive}
-          header={<DocumentCaveat caveat={data.caveat} />}
-          onOpenSource={(claim, referenceId) =>
-            setOpenSource((current) =>
-              current?.referenceId === referenceId && current.claimId === claim.id
-                ? null
-                : { referenceId, claimId: claim.id },
-            )
-          }
-          edit={
-            data.status === 'review'
-              ? {
-                  state: draft.editState,
-                  emptyIds: draft.emptyIds,
-                  refusals: draft.refusals,
-                  onEdit: draft.edit,
-                  onSave: draft.save,
-                  onDiscard: draft.discard,
-                  onTextChange: draft.changeText,
-                }
-              : undefined
-          }
-          actions={
-            data.status === 'review' ? (
-              <ReviewActions
-                pending={approve.isPending ? 'approve' : revise.isPending ? 'revise' : null}
-                error={approve.error ?? revise.error}
-                finalFocus={decisionRef}
-                editState={draft.editState}
-                editedCount={draft.editedCount}
-                onApprove={() => approve.mutate(draft.approveInput(), { onSuccess: draft.clear })}
-                onRevise={(reason) => revise.mutate({ reason })}
-              />
-            ) : null
-          }
-        />
-      </article>
-      <SourcePanel
-        references={data.references}
+    <article aria-labelledby="review-question" className="grid gap-6 lg:gap-2">
+      <QuestionHeading document={data} ref={headingRef} statusRef={decisionRef} />
+      <ClaimList
         claims={draft.shownClaims}
+        status={data.status}
+        referenceById={referenceById}
         active={active}
         openSource={openSource}
         onActiveChange={setActive}
-        onOpenSourceChange={setOpenSource}
+        header={<DocumentCaveat caveat={data.caveat} />}
+        sourcesHeader={<BadgeKey />}
+        onToggleSource={(claim, referenceId) =>
+          setOpenSource((current) =>
+            current?.referenceId === referenceId && current.claimId === claim.id
+              ? null
+              : { referenceId, claimId: claim.id },
+          )
+        }
+        onCloseSource={() => setOpenSource(null)}
+        edit={
+          data.status === 'review'
+            ? {
+                state: draft.editState,
+                emptyIds: draft.emptyIds,
+                refusals: draft.refusals,
+                onEdit: draft.edit,
+                onSave: draft.save,
+                onDiscard: draft.discard,
+                onTextChange: draft.changeText,
+              }
+            : undefined
+        }
+        actions={
+          data.status === 'review' ? (
+            <ReviewActions
+              pending={approve.isPending ? 'approve' : revise.isPending ? 'revise' : null}
+              error={approve.error ?? revise.error}
+              finalFocus={decisionRef}
+              editState={draft.editState}
+              editedCount={draft.editedCount}
+              onApprove={() => approve.mutate(draft.approveInput(), { onSuccess: draft.clear })}
+              onRevise={(reason) => revise.mutate({ reason })}
+            />
+          ) : null
+        }
       />
-    </div>
+    </article>
   )
 }

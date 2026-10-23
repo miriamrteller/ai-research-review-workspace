@@ -1,32 +1,34 @@
-// ClaimRow — one grid row for a claim. From `md` (840px: large tablets and laptops): the claim's
-// margin (one source card per source, weakest first, each carrying the claim's certainty) beside
-// the claim text; the margin widens at `lg`. Cards come first in the code so Tab and reading
-// order go card, claim, card, claim. Below `md`, the ADR 001 trial: the margin is hidden and the
-// claim is followed by its certainty, once, and a numbered chip per source. Only one of the two
-// is ever displayed. While the claims are open for editing, the text is a ClaimField described
-// by the margin.
+// ClaimRow — one claim and its sources. From `md` (large tablets and laptops) a two-column row:
+// the claim on the left, its band of the Sources panel on the right, top-aligned, so every
+// source bar sits level with the claim it backs. Below `md` (phones, small tablets, high zoom)
+// the band sits under the claim and both share one bordered region. The claim comes first in
+// the code, so Tab and reading order are claim, its sources, next claim. While the claims are
+// open for editing, the text is a ClaimField described by its sources.
+import type { ReactNode } from 'react'
 import type { Claim, Reference, ReferenceId } from '../../api/reviewDocument'
-import { isEdited } from '../../api/reviewDocument'
+import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
-import { isCardHighlighted, isClaimHighlighted } from '../../lib/linkedHighlight'
+import { isClaimHighlighted } from '../../lib/linkedHighlight'
 import { weakestFirst } from '../../lib/sourceOrder'
 import { ClaimField } from './ClaimField'
-import { ClaimSourceChip } from './ClaimSourceChip'
-import { ClaimSourcesEmpty } from './ClaimSourcesEmpty'
 import { ClaimText } from './ClaimText'
-import { SourceCard } from './SourceCard'
-import { TrustBadge } from './TrustBadge'
+import { SourceGroup } from './SourceGroup'
+import { sourceBarId } from './sourceBarId'
 
 export type ClaimRowProps = {
   claim: Claim
   number: number
+  first: boolean
   referenceById: ReadonlyMap<ReferenceId, Reference>
-  /** Each source's number in the Sources panel, shown on its chip so the two match. */
-  sourceNumberById: ReadonlyMap<ReferenceId, number>
   active: ActiveLink | null
-  openReferenceId: ReferenceId | null
+  /** The open source, when it is one of this claim's. */
+  open: { referenceId: ReferenceId; request: object } | null
+  anyOpen: boolean
   onActiveChange: (active: ActiveLink | null) => void
-  onOpenSource: (referenceId: ReferenceId) => void
+  onToggleSource: (referenceId: ReferenceId) => void
+  onCloseSource: () => void
+  /** Places the open card among every other source (SourceNav), when this claim's is open. */
+  sourceNav: (card: ReactNode) => ReactNode
   /** Present while the claims are open for editing. */
   field?: {
     total: number
@@ -36,103 +38,85 @@ export type ClaimRowProps = {
   }
 }
 
+/** The claim words the highlighted (or open) source backs, or every source's when the claim is. */
+function linkedPhrases(claim: Claim, referenceId: ReferenceId | undefined): string[] {
+  return claim.sources
+    .filter((s) => referenceId === undefined || s.referenceId === referenceId)
+    .flatMap((s) => s.evidence.flatMap((e) => (e.phrase ? [e.phrase] : [])))
+}
+
 export function ClaimRow({
   claim,
   number,
+  first,
   referenceById,
-  sourceNumberById,
   active,
-  openReferenceId,
+  open,
+  anyOpen,
   onActiveChange,
-  onOpenSource,
+  onToggleSource,
+  onCloseSource,
+  sourceNav,
   field,
 }: ClaimRowProps) {
-  const edited = isEdited(claim)
   const sources = weakestFirst(claim.sources, referenceById).flatMap((source) => {
     const reference = referenceById.get(source.referenceId)
     // The schema guarantees the reference exists; keep the type honest.
     return reference ? [{ source, reference }] : []
   })
-  const linkProps = (referenceId: ReferenceId) => ({
-    open: openReferenceId === referenceId,
-    highlighted: isCardHighlighted(active, claim, referenceId),
-    onOpen: () => onOpenSource(referenceId),
-    onHighlight: (on: boolean) => onActiveChange(on ? { claimId: claim.id, referenceId } : null),
-  })
+  const hovered = isClaimHighlighted(active, claim)
+  const highlighted = hovered || open !== null
+  const phrases = highlighted
+    ? linkedPhrases(claim, hovered ? active?.referenceId : open?.referenceId)
+    : []
 
   return (
-    <li className="grid gap-3 px-4 py-3 first:pt-3 last:pb-6 sm:px-6 md:grid-cols-[240px_minmax(0,1fr)] md:gap-6 md:px-0 md:py-1.5 md:first:pt-3 md:last:pb-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-4 lg:py-0.5 lg:first:pt-1 lg:last:pb-2">
-      {/* Large tablets and laptops: one card per source; each carries the claim's certainty. */}
-      <div
-        id={`${claim.id}-sources`}
-        className={
-          sources.length === 0
-            ? 'md:order-first'
-            : 'grid content-start gap-3 max-md:hidden md:order-first lg:gap-1.5'
-        }
-      >
-        {sources.length === 0 ? <ClaimSourcesEmpty /> : null}
-        {sources.map(({ source, reference }) => (
-          <SourceCard
-            key={source.referenceId}
-            claimId={claim.id}
-            reference={reference}
-            source={source}
-            certainty={claim.certainty}
-            edited={edited}
-            {...linkProps(source.referenceId)}
+    <li
+      className={cn(
+        // Below `md`: one bordered region per claim, its sources inside.
+        'mx-4 my-3 rounded-lg border-2 sm:mx-6',
+        highlighted ? 'border-primary' : 'border-outline',
+        // From `md`: a row of the two-column grid; the region's border gives way to the panel's.
+        'md:m-0 md:grid md:grid-cols-[minmax(0,1fr)_var(--sources-w)] md:gap-x-6 md:rounded-none md:border-0',
+      )}
+    >
+      <div className={cn('min-w-0', !first && 'md:border-t md:border-outline-variant')}>
+        {field ? (
+          <ClaimField
+            number={number}
+            total={field.total}
+            value={claim.text}
+            // The group's list is named, so its titles only reach the description by their ids.
+            describedBy={[
+              `${claim.id}-sources`,
+              ...sources.map(({ reference }) => sourceBarId(claim.id, reference.id)),
+            ].join(' ')}
+            empty={field.empty}
+            onChange={field.onChange}
+            onEscape={field.onEscape}
           />
-        ))}
+        ) : (
+          <ClaimText
+            claim={claim}
+            number={number}
+            highlighted={highlighted}
+            phrases={phrases}
+            onHighlight={(on) => onActiveChange(on ? { claimId: claim.id } : null)}
+          />
+        )}
       </div>
-      {field ? (
-        <ClaimField
-          number={number}
-          total={field.total}
-          value={claim.text}
-          describedBy={`${claim.id}-sources`}
-          empty={field.empty}
-          onChange={field.onChange}
-          onEscape={field.onEscape}
-        />
-      ) : (
-        <ClaimText
-          claim={claim}
-          number={number}
-          highlighted={isClaimHighlighted(active, claim)}
-          onHighlight={(on) => onActiveChange(on ? { claimId: claim.id } : null)}
-        />
-      )}
-      {sources.length === 0 ? null : (
-        // Phones and small tablets (trial): certainty once, then one chip per source, weakest first.
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 pl-5 sm:pl-7 md:hidden">
-          <span className="grid justify-items-start gap-1">
-            <TrustBadge signal={claim.certainty} />
-            {claim.certainty.value === 'high' ? null : (
-              <span className="type-body-small text-on-surface-variant">
-                {claim.certainty.reasonLowered}
-              </span>
-            )}
-          </span>
-          <span className="flex flex-wrap gap-2">
-            {sources.map(({ source, reference }) => (
-              <ClaimSourceChip
-                key={source.referenceId}
-                claimId={claim.id}
-                sourceNumber={sourceNumberById.get(source.referenceId) ?? 0}
-                reference={reference}
-                source={source}
-                edited={edited}
-                {...linkProps(source.referenceId)}
-              />
-            ))}
-          </span>
-          {edited ? (
-            <p className="type-label-medium text-on-surface-variant">
-              Edited, sources not re-checked
-            </p>
-          ) : null}
-        </div>
-      )}
+      <SourceGroup
+        claim={claim}
+        number={number}
+        sources={sources}
+        active={active}
+        open={open}
+        anyOpen={anyOpen}
+        onActiveChange={onActiveChange}
+        onToggle={onToggleSource}
+        onClose={onCloseSource}
+        nav={sourceNav}
+      />
     </li>
   )
 }
