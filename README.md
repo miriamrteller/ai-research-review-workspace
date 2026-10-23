@@ -13,6 +13,7 @@ The user is a scientific researcher, qualified to understand the text and the so
 ## Assumptions
 
 - This prototype has no authentication or authorisation.
+- The reviewer is qualified to edit the text and is trusted to check the sources, so an edited claim is marked "Edited" without a warning that its sources were not re-checked.
 - The workspace is used by one person, in one tab.
 - Everything shown here is fictitious, and nothing is encrypted.
 - Confidence markers are already approved by an earlier workflow. The reviewer has learned what they mean.
