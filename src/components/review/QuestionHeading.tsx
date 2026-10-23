@@ -23,7 +23,7 @@ export function QuestionHeading({ document, ref, statusRef }: QuestionHeadingPro
   return (
     <div
       className={cn(
-        'grid gap-2 rounded-lg border-l-4 px-6 py-5 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-4 lg:gap-y-0 lg:px-4 lg:py-2',
+        'grid gap-2 rounded-lg border-l-4 px-6 py-5 lg:mr-40 lg:flex lg:min-h-14 lg:flex-wrap lg:items-center lg:gap-x-4 lg:gap-y-0 lg:px-4 lg:py-2',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
         statusHeaderTone[document.status],
       )}

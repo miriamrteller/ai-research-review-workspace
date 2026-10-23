@@ -277,6 +277,14 @@ One line per commit: the piece, what the assistant produced, what the human chan
   amber to the M3 error red on the header, the claims paper and the corner mark, so each state
   has one look everywhere (`decision.ts`). Contrast tests added for the header pairs.
   AI implemented, awaiting Miriam's review.
+- Page frame on laptops (Miriam's instruction, 2026-10-23): the page felt cluttered, and she
+  asked for space around the page edges rather than between parts, with no smaller text and no
+  scroll caused by the margins. AI measured 1200 to 1440 wide and 657 to 900 tall, then widened
+  the side margin with the window (24px to 64px) and the top and bottom with its height, moved
+  Feedback to the top-right corner beside the question (it sat on the last source card), let the
+  decision bar sit under the last claim so the claims box ends level with the sources, and sized
+  the open-source room to the viewport so opening a source no longer scrolls the page.
+  Before and after screenshots shown to Miriam before the PR.
 
 ## Out of scope / known gaps
 

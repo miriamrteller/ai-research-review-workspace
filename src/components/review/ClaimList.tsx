@@ -108,9 +108,14 @@ export function ClaimList({
 
   const rows = (
     // An open source covers the panel column of this list, so the list keeps room for its text.
+    // From `lg` that room is what is left of the viewport, so opening a source never scrolls.
     <ol
       aria-label="AI claims"
-      className={cn('relative', openSource && 'md:min-h-[max(34rem,calc(100dvh-13rem))]')}
+      className={cn(
+        'relative',
+        openSource &&
+          'md:min-h-[max(34rem,calc(100dvh-13rem))] lg:min-h-[calc(100dvh-var(--page-top)-14rem)]',
+      )}
     >
       {claims.map((claim, index) => (
         <ClaimRow
@@ -118,6 +123,7 @@ export function ClaimList({
           claim={claim}
           number={index + 1}
           first={index === 0}
+          clearActions={actions != null && index === claims.length - 1}
           referenceById={referenceById}
           active={active}
           open={
@@ -175,7 +181,7 @@ export function ClaimList({
 
   return (
     // `--sources-w` is the Sources panel's width; rows, paper and reader all read it.
-    <div className="relative isolate [--sources-w:22rem] lg:[--sources-w:42rem]">
+    <div className="relative isolate [--sources-w:22rem] lg:[--actions-h:3.75rem] lg:[--sources-w:42rem]">
       {/* The paper: behind the claim column only (from `md`), never behind the panel. */}
       <div
         aria-hidden="true"
@@ -218,7 +224,7 @@ export function ClaimList({
       {body}
       {/* Static on short screens (landscape phones, high zoom) so it never fills the viewport. */}
       {actions ? (
-        <div className="sticky bottom-0 z-10 rounded-b-lg border-t border-outline-variant bg-surface-container px-4 py-3 shadow-elevation-2 sm:px-6 md:mr-[calc(var(--sources-w)+1.5rem)] lg:py-2 [@media(max-height:500px)]:static">
+        <div className="sticky bottom-0 z-10 rounded-b-lg border-t border-outline-variant bg-surface-container px-4 py-3 shadow-elevation-2 sm:px-6 md:mr-[calc(var(--sources-w)+1.5rem)] lg:-mt-(--actions-h) lg:flex lg:min-h-(--actions-h) lg:flex-col lg:justify-center lg:py-2 [@media(max-height:500px)]:static">
           {actions}
         </div>
       ) : null}
