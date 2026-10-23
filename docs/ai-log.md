@@ -173,6 +173,9 @@ One line per commit: the piece, what the assistant produced, what the human chan
   neutral; only scite says supporting) and renamed the stance values to agrees, disagrees and
   neutral in the schema, labels, badge, card and fixture, with a schema test and a badge key test.
   Claim support is unchanged.
+- Disagree token (Miriam's instruction, 2026-10-23): AI renamed the purple palette role from
+  `contrast` (scite's "contrasting", and easy to confuse with contrast ratio) to `disagree` in
+  `material.css`, the Tailwind mapping, the badge and the token contrast test. Same colours.
 
 ## Out of scope / known gaps
 

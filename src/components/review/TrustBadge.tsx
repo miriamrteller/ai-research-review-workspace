@@ -35,7 +35,7 @@ const good = 'bg-positive-container text-on-positive-container'
 const caution = 'bg-caution-container text-on-caution-container'
 const weak = 'bg-weak-container text-on-weak-container'
 const bad = 'bg-error-container text-on-error-container'
-const contrast = 'bg-contrast-container text-on-contrast-container'
+const disagree = 'bg-disagree-container text-on-disagree-container'
 const muted = 'bg-surface-container-highest text-on-surface-variant'
 
 function lookOf(signal: BadgeKind): Look {
@@ -70,7 +70,7 @@ function lookOf(signal: BadgeKind): Look {
         case 'agrees':
           return { icon: ThumbsUp, tone: good, word }
         case 'disagrees':
-          return { icon: ArrowLeftRight, tone: contrast, word }
+          return { icon: ArrowLeftRight, tone: disagree, word }
         case 'neutral':
           return { icon: MessageSquareText, tone: muted, word }
       }

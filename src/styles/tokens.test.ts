@@ -127,7 +127,7 @@ const extendedRoles = collectColorRoles(
   (selector) => !selector.includes('data-theme'),
   '--md-ext-color-',
 )
-const EXTENDED = ['positive', 'caution', 'weak', 'contrast', 'approved'] as const
+const EXTENDED = ['positive', 'caution', 'weak', 'disagree', 'approved'] as const
 const surfaceTiers = ['surface', 'surface-container-lowest', 'surface-container-low'] as const
 
 describe.each(['light', 'dark'] as const)('extended colours · %s', (scheme) => {
