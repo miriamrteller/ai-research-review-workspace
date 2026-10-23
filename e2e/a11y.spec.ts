@@ -1,4 +1,5 @@
 import { expect, formatViolations, revealTopBar, test } from './fixtures'
+import { reviewDocumentFixture } from '../src/mocks/fixtures/reviewDocument'
 
 /**
  * Automated WCAG 2.0 / 2.1 / 2.2 A + AA scan in a real browser.
@@ -6,8 +7,12 @@ import { expect, formatViolations, revealTopBar, test } from './fixtures'
  * Any violation fails the run. Best-practice rules are reported, not enforced.
  */
 
-const firstCard = (page: import('@playwright/test').Page) =>
-  page.getByRole('main').getByRole('list', { name: 'AI claims' }).getByRole('button').first()
+const firstBar = (page: import('@playwright/test').Page) =>
+  page
+    .getByRole('main')
+    .getByRole('list', { name: 'Sources for claim 1' })
+    .getByRole('button', { name: reviewDocumentFixture.references[0].title })
+    .first()
 
 test.describe('WCAG 2.2 AA — automated scan', () => {
   test('page at rest', async ({ page, gotoApp, makeAxe }) => {
@@ -17,20 +22,20 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
-  test('margin card or claim chip focused (highlighted claim line)', async ({
+  test('source bar focused (highlighted claim and its words)', async ({
     page,
     gotoApp,
     makeAxe,
   }) => {
     await gotoApp()
-    await firstCard(page).focus()
+    await firstBar(page).focus()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
-  test('source open in the side panel, passage highlighted', async ({ page, gotoApp, makeAxe }) => {
+  test('source open in the panel, quote highlighted', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
-    await firstCard(page).click()
+    await firstBar(page).click()
     await page.getByRole('region', { name: /^Full text:/ }).waitFor()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])

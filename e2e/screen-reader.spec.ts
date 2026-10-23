@@ -24,51 +24,13 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
 
 /**
  * The tree a screen reader walks on the page at rest, in reading order: question, then the
- * AI caveat and the Edit button that share the claim box's top row, then per claim (from 840px;
- * below it, see claimsTree) its margin cards (weakest first, each naming the claim's certainty
- * and the source's badges, then the source) and the claim text, the Approve and Revise
- * buttons; then
- * the Sources panel with one heading + button per source and a link where there is one.
+ * AI caveat and the Edit button that share the claim box's top row, the badge key above the
+ * Sources panel, then per claim the claim text followed by its sources (weakest first), each
+ * a button named by the source's title alone; then the Approve and Revise buttons. The order is
+ * the same at every width: from 840px the sources sit beside their claim, below it under it.
+ * Snapshots match a subset, so the badges and quotes between these nodes are not restated.
  */
-function claimsTree(wide: boolean): string {
-  if (wide)
-    return `
-          - listitem:
-            - button /^High certainty.*Verified.*Supported.*${quarterly.title}/
-            - paragraph: Claim 1. ${claim1.text}
-          - listitem:
-            - button /^Low certainty.*Verified.*Partial.*${naming.title}/
-            - paragraph: Claim 2. ${claim2.text}
-          - listitem:
-            - button /^Moderate certainty.*Unresolved.*Supported.*${checklist.title}.*Full text unavailable$/
-            - button /^Moderate certainty.*Verified.*Unsupported.*${quarterly.title}/
-            - paragraph: Claim 3. ${claim3.text}`
-  // Below 840px (ADR 001 trial): the claim, its certainty once, then a numbered chip per source
-  // with its weakest signal.
-  return `
-          - listitem:
-            - paragraph: Claim 1. ${claim1.text}
-            - text: /^High certainty/
-            - button /^Source 1:\\s${quarterly.title}.*Supported$/
-          - listitem:
-            - paragraph: Claim 2. ${claim2.text}
-            - text: /^Low certainty/
-            - button /^Source 2:\\s${naming.title}.*Partial$/
-          - listitem:
-            - paragraph: Claim 3. ${claim3.text}
-            - text: /^Moderate certainty/
-            - button /^Source 3:\\s${checklist.title}.*Unresolved$/
-            - button /^Source 1:\\s${quarterly.title}.*Unsupported$/`
-}
-
-/** Each panel bar: its number and title, the reference check, then per citing claim its badges. */
-const bar = {
-  quarterly: `/^Source 1:\\s${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported/`,
-  naming: `/^Source 2:\\s${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial/`,
-  checklist: `/^Source 3:\\s${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported/`,
-}
-
-function expectedTree(themeLabel: string, wide: boolean): string {
+function expectedTree(themeLabel: string): string {
   return `
     - banner:
       - heading "AI Research Review Workspace" [level=1]
@@ -77,7 +39,6 @@ function expectedTree(themeLabel: string, wide: boolean): string {
       - text: Scheme
       - combobox "Scheme": System
     - main:
-      - button "Badge key"
       - article "${doc.question}":
         - heading "${doc.question}" [level=2]
         - paragraph: In review
@@ -86,22 +47,27 @@ function expectedTree(themeLabel: string, wide: boolean): string {
             - strong: AI-generated answer, needs human review.
             - text: ${doc.caveat}
         - button "Edit"
-        - list "AI claims":${claimsTree(wide)}
+        - button "Badge key"
+        - list "AI claims":
+          - listitem:
+            - paragraph: Claim 1. ${claim1.text}
+            - list "Sources for claim 1":
+              - listitem:
+                - button "${quarterly.title}"
+          - listitem:
+            - paragraph: Claim 2. ${claim2.text}
+            - list "Sources for claim 2":
+              - listitem:
+                - button "${naming.title}"
+          - listitem:
+            - paragraph: Claim 3. ${claim3.text}
+            - list "Sources for claim 3":
+              - listitem:
+                - button "${checklist.title}"
+              - listitem:
+                - button "${quarterly.title}"
         - button "Approve"
         - button "Revise"
-      - complementary "Sources":
-        - heading "Sources" [level=2]
-        - heading ${bar.quarterly} [level=3]:
-          - button ${bar.quarterly}
-        - paragraph:
-          - link "Open original (opens in a new tab)"
-        - heading ${bar.naming} [level=3]:
-          - button ${bar.naming}
-        - paragraph:
-          - link "Open original (opens in a new tab)"
-        - heading ${bar.checklist} [level=3]:
-          - button ${bar.checklist}
-        - paragraph: No link. This source could not be opened.
     - complementary "Feedback":
       - status
       - button "Feedback"
@@ -116,8 +82,11 @@ async function waitForDocument(page: Page) {
   await expect(page.getByRole('heading', { level: 2, name: doc.question })).toBeVisible()
 }
 
-const firstCard = (page: Page) =>
-  page.getByRole('main').getByRole('list', { name: 'AI claims' }).getByRole('button').first()
+const firstBar = (page: Page) =>
+  page
+    .getByRole('main')
+    .getByRole('list', { name: 'Sources for claim 1' })
+    .getByRole('button', { name: reviewDocumentFixture.references[0].title })
 
 /** Tag name and attributes of the focused element, for failure messages. */
 async function focusedDescription(page: Page): Promise<string> {
@@ -138,8 +107,7 @@ test.describe('screen reader experience', () => {
     await gotoApp()
     await waitForApi(page)
     await waitForDocument(page)
-    const wide = (page.viewportSize()?.width ?? 0) >= 840
-    await expect(page.locator('body')).toMatchAriaSnapshot(expectedTree(THEME_LABELS[theme], wide))
+    await expect(page.locator('body')).toMatchAriaSnapshot(expectedTree(THEME_LABELS[theme]))
   })
 
   test('landmarks and heading outline (WCAG 1.3.1, 2.4.6)', async ({ page, gotoApp }) => {
@@ -147,9 +115,9 @@ test.describe('screen reader experience', () => {
     await waitForDocument(page)
     await expect(page.getByRole('banner')).toHaveCount(1)
     await expect(page.getByRole('main')).toHaveCount(1)
-    // Two asides, each with its own name so landmark navigation can tell them apart.
-    await expect(page.getByRole('complementary')).toHaveCount(2)
-    await expect(page.getByRole('complementary', { name: 'Sources' })).toHaveCount(1)
+    // One aside, named. The sources are not a landmark: each claim's sources are a list
+    // inside the claim, so they are heard with the claim they back.
+    await expect(page.getByRole('complementary')).toHaveCount(1)
     await expect(page.getByRole('complementary', { name: 'Feedback' })).toHaveCount(1)
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 
@@ -174,29 +142,20 @@ test.describe('screen reader experience', () => {
     await waitForApi(page)
     await waitForDocument(page)
 
-    // Margin cards: the name carries the source and its trust words; the state says whether
-    // the source is open in the panel.
-    // Below 840px the first control is a chip: its number, title and weakest signal.
-    const card = firstCard(page)
-    const wide = (page.viewportSize()?.width ?? 0) >= 840
-    await expect(card).toHaveAccessibleName(wide ? /Verified/ : /^Source 1: /)
-    await expect(card).toHaveAccessibleName(/Supported/)
-    await expect(card).toHaveAttribute('aria-expanded', 'false')
-    await card.click()
-    await expect(card).toHaveAttribute('aria-expanded', 'true')
-
-    // Panel items: an accordion button inside a heading, expanded together with the card.
-    const panel = page.getByRole('complementary', { name: 'Sources' })
-    const trigger = panel.getByRole('button', { name: new RegExp(quarterly.title) })
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    await expect(panel.getByRole('button', { name: new RegExp(naming.title) })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    )
+    // A source bar: named by its title, described by its badges and quote, and its state
+    // says whether the source is open.
+    const bar = firstBar(page)
+    await expect(bar).toHaveAccessibleName(quarterly.title)
+    await expect(bar).toHaveAccessibleDescription(/^Verified Supported Agrees /)
+    await expect(bar).toHaveAttribute('aria-expanded', 'false')
+    await bar.click()
+    await expect(firstBar(page)).toHaveAttribute('aria-expanded', 'true')
     // Links say they leave the page.
     await expect(
-      panel.getByRole('link', { name: 'Open original (opens in a new tab)' }),
-    ).toHaveCount(2)
+      page.getByRole('main').getByRole('link', { name: 'Open original (opens in a new tab)' }),
+    ).toHaveCount(1)
+    await page.keyboard.press('Escape')
+    await expect(firstBar(page)).toHaveAttribute('aria-expanded', 'false')
 
     // The scheme select is a combobox named by its visible label and reads its current value.
     const scheme = page.getByRole('combobox', { name: 'Scheme' })
@@ -363,7 +322,7 @@ test.describe('screen reader experience', () => {
   }) => {
     await gotoApp()
     await waitForDocument(page)
-    await firstCard(page).click()
+    await firstBar(page).click()
 
     const region = page.getByRole('region', { name: `Full text: ${quarterly.title}` })
     await expect(region).toBeVisible()
@@ -481,7 +440,7 @@ test.describe('screen reader experience', () => {
     await expect(group.getByRole('textbox')).toHaveCount(3)
     const first = group.getByRole('textbox', { name: 'Claim 1 of 3' })
     await expect(first).toBeFocused()
-    // Each field is described by its margin cards, so the sources are heard with the claim.
+    // Each field is described by its sources, so they are heard with the claim.
     await expect(first).toHaveAccessibleDescription(new RegExp(quarterly.title))
     await expect(main.getByText('Editing', { exact: true })).toBeVisible()
 
@@ -497,7 +456,7 @@ test.describe('screen reader experience', () => {
     await expect(
       main.getByText('Sources are not re-checked automatically after editing.'),
     ).toBeVisible()
-    await expect(firstCard(page)).toHaveAccessibleName(/Edited, sources not re-checked/)
+    await expect(main.getByText('Edited, sources not re-checked')).toBeVisible()
     await expect(approve).toHaveAccessibleDescription('Changes not approved yet.')
   })
 
