@@ -20,6 +20,13 @@ import { claimSupportLabel, gradeLabel, referenceCheckLabel, stanceLabel } from 
 
 export type BadgeSignal = ReferenceCheck | ClaimSupport | Stance | Grade
 
+/** What the badge reads: a signal's name and value, without its extra fields (reasonLowered). */
+export type BadgeKind = BadgeSignal extends infer S
+  ? S extends BadgeSignal
+    ? Pick<S, 'name' | 'value'>
+    : never
+  : never
+
 type Look = { icon: LucideIcon; tone: string; word: string }
 
 // One colour per rung, read top to bottom: blue, amber, orange, red. Stance has its own
@@ -31,7 +38,7 @@ const bad = 'bg-error-container text-on-error-container'
 const contrast = 'bg-contrast-container text-on-contrast-container'
 const muted = 'bg-surface-container-highest text-on-surface-variant'
 
-function lookOf(signal: BadgeSignal): Look {
+function lookOf(signal: BadgeKind): Look {
   switch (signal.name) {
     case 'reference-check': {
       const word = referenceCheckLabel[signal.value]
@@ -85,14 +92,14 @@ function lookOf(signal: BadgeSignal): Look {
   }
 }
 
-export type TrustBadgeProps = { signal: BadgeSignal; className?: string }
+export type TrustBadgeProps = { signal: BadgeKind; className?: string }
 
 export function TrustBadge({ signal, className }: TrustBadgeProps) {
   const { icon: Icon, tone, word } = lookOf(signal)
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-sm px-2 py-0.5 type-label-medium whitespace-nowrap',
+        'inline-flex items-center gap-1 rounded-sm px-2 py-0.5 lg:px-1.5 type-label-medium whitespace-nowrap',
         tone,
         className,
       )}

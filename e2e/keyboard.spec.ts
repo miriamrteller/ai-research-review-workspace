@@ -59,36 +59,45 @@ test.describe('keyboard operability', () => {
     await expect(page.getByRole('status').filter({ hasText: 'API ok' })).toBeVisible()
     await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
 
-    // From 840px, margin cards go claim by claim (weakest first inside a claim, each naming the
-    // claim's certainty first). Below 840px the chips take their place, in the same order, named
-    // by the source. Then the decision buttons, then the panel: each source's header button followed by its link.
+    // Names here are text content, so a numbered control reads "Source 2:2 Title": the hidden
+    // "Source 2:" then the visible number. Badge key, then Edit in the claim box's top-right corner. From 840px, margin cards go claim
+    // by claim (weakest first inside a claim, each naming the claim's certainty and badges, then
+    // the source). Below 840px the chips take their place, in the same order, each named by its
+    // panel number, title and weakest signal. Then the decision buttons, then the panel: each
+    // source's numbered bar with all its badges, followed by its link when it has one.
     const wide = (page.viewportSize()?.width ?? 0) >= 840
     const sourceStops: RegExp[] = wide
       ? [
-          new RegExp(`High certainty.*${quarterly.title}.*Verified.*Supported$`),
-          new RegExp(`Low certainty.*${naming.title}.*Verified.*Partial$`),
+          new RegExp(`High certainty.*Verified.*Supported.*${quarterly.title}`),
+          new RegExp(`Low certainty.*Verified.*Partial.*${naming.title}`),
           new RegExp(
-            `Moderate certainty.*${checklist.title}.*Unresolved.*Supported.*Full text unavailable$`,
+            `Moderate certainty.*Unresolved.*Supported.*${checklist.title}.*Full text unavailable$`,
           ),
-          new RegExp(`Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$`),
+          new RegExp(`Moderate certainty.*Verified.*Unsupported.*${quarterly.title}`),
         ]
       : [
-          new RegExp(`^${quarterly.title}.*Verified.*Supported$`),
-          new RegExp(`^${naming.title}.*Verified.*Partial$`),
-          new RegExp(`^${checklist.title}.*Unresolved.*Supported.*Full text unavailable$`),
-          new RegExp(`^${quarterly.title}.*Verified.*Unsupported$`),
+          new RegExp(`^Source 1:1 ${quarterly.title}.*Supported$`),
+          new RegExp(`^Source 2:2 ${naming.title}.*Partial$`),
+          new RegExp(`^Source 3:3 ${checklist.title}.*Unresolved$`),
+          new RegExp(`^Source 1:1 ${quarterly.title}.*Unsupported$`),
         ]
     const expectedOrder: Array<string | RegExp> = [
       `Theme: ${THEME_LABELS[theme]}`,
       'Scheme',
+      'Badge key',
+      'Edit',
       ...sourceStops,
       'Approve',
       'Revise',
-      new RegExp(`^${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported`),
+      new RegExp(
+        `^Source 1:1 ${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported`,
+      ),
       /^Open original/,
-      new RegExp(`^${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial`),
+      new RegExp(`^Source 2:2 ${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial`),
       /^Open original/,
-      new RegExp(`^${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported`),
+      new RegExp(
+        `^Source 3:3 ${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported`,
+      ),
       'Feedback',
     ]
 
@@ -169,10 +178,53 @@ test.describe('keyboard operability', () => {
       await page.setViewportSize({ width, height })
       await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
       const marginCards = claims.getByRole('button', { name: /certainty/ })
-      const chips = claims.getByRole('button', { name: new RegExp(`^${quarterly.title}`) })
+      const chips = claims.getByRole('button', {
+        name: new RegExp(`^Source 1: ${quarterly.title}`),
+      })
       await expect(marginCards, `${width}px margin cards`).toHaveCount(cards ? 4 : 0)
       await expect(chips, `${width}px chips`).toHaveCount(cards ? 0 : 2)
     }
+  })
+
+  test('Edit opens the claims at claim 1, Escape discards and returns focus to Edit', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    const main = page.getByRole('main')
+    const edit = main.getByRole('button', { name: 'Edit', exact: true })
+    await edit.focus()
+    await page.keyboard.press('Enter')
+
+    const first = main.getByRole('textbox', { name: 'Claim 1 of 3' })
+    await expect(first).toBeFocused()
+    await expect(main.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled()
+    await page.keyboard.type(' Typed by keyboard.')
+    await page.keyboard.press('Escape')
+
+    await expect(main.getByRole('textbox')).toHaveCount(0)
+    await expect(edit).toBeFocused()
+    await expect(main.getByText('Typed by keyboard.')).toHaveCount(0)
+  })
+
+  test('Save keeps the edit on the page and focus on the same button, now Edit again', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    const main = page.getByRole('main')
+    await main.getByRole('button', { name: 'Edit', exact: true }).focus()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Control+End')
+    await page.keyboard.type(' Typed by keyboard.')
+
+    const save = main.getByRole('button', { name: 'Save', exact: true })
+    await save.focus()
+    await page.keyboard.press('Enter')
+
+    await expect(main.getByRole('button', { name: 'Edit', exact: true })).toBeFocused()
+    await expect(main.getByText(/Typed by keyboard\.\s*Edited by you on/)).toBeVisible()
+    await expect(main.getByRole('button', { name: 'Approve', exact: true })).toBeEnabled()
   })
 
   test('feedback dialog opens with Enter, closes on Escape, and returns focus to its trigger', async ({
@@ -197,6 +249,63 @@ test.describe('keyboard operability', () => {
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(trigger).toBeFocused()
+  })
+
+  for (const viewport of [
+    { width: 1366, height: 768 },
+    { width: 1024, height: 768 },
+    { width: 820, height: 1180 },
+  ]) {
+    test(`Approve and Revise stay in view while the reviewer reads the claims at ${viewport.width}×${viewport.height}`, async ({
+      page,
+      gotoApp,
+    }) => {
+      await page.setViewportSize(viewport)
+      await gotoApp()
+      const main = page.getByRole('main')
+      const approve = main.getByRole('button', { name: 'Approve' })
+      const revise = main.getByRole('button', { name: 'Revise' })
+      await expect(approve).toBeInViewport()
+      await expect(revise).toBeInViewport()
+
+      // Halfway down the claims, the bar is pinned to the bottom of the window.
+      await page.evaluate(() => {
+        const claims = document.querySelector('ol[aria-label="AI claims"]')
+        if (!claims) return
+        const box = claims.getBoundingClientRect()
+        window.scrollTo(0, window.scrollY + box.top + box.height / 2 - window.innerHeight / 2)
+      })
+      await expect(approve).toBeInViewport()
+      await expect(revise).toBeInViewport()
+    })
+  }
+
+  test('the sticky decision bar never covers a focused control (WCAG 2.4.11)', async ({
+    page,
+    gotoApp,
+  }) => {
+    // Short enough that the claims scroll under the bar, tall enough that it stays sticky.
+    await page.setViewportSize({ width: 1024, height: 600 })
+    await gotoApp()
+    const approve = page.getByRole('main').getByRole('button', { name: 'Approve' })
+
+    for (let i = 0; i < 30; i += 1) {
+      await page.keyboard.press('Tab')
+      if (await approve.evaluate((el) => el === document.activeElement)) break
+      const hidden = await page.evaluate(() => {
+        const focused = document.activeElement
+        const button = [...document.querySelectorAll('main button')].find(
+          (el) => el.textContent?.trim() === 'Approve',
+        )
+        const bar = button?.parentElement?.parentElement
+        if (!focused || !bar || focused === document.body || bar.contains(focused)) return null
+        const a = focused.getBoundingClientRect()
+        const b = bar.getBoundingClientRect()
+        const covered = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+        return covered ? (focused.textContent ?? focused.tagName).trim() : null
+      })
+      expect(hidden, `focused control hidden under the decision bar`).toBeNull()
+    }
   })
 
   test('the fixed feedback button never covers a focused control (WCAG 2.4.11)', async ({
@@ -224,6 +333,22 @@ test.describe('keyboard operability', () => {
       expect(overlap, `focused control hidden under the feedback button`).toBeNull()
       if (await fab.evaluate((el) => el === document.activeElement)) break
     }
+  })
+
+  test('Enter on Badge key opens the key, Escape closes it and returns focus', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    const button = page.getByRole('main').getByRole('button', { name: 'Badge key' })
+    await button.focus()
+    await page.keyboard.press('Enter')
+    const key = page.getByRole('dialog', { name: 'Badge key' })
+    await expect(key).toBeVisible()
+    await expect(key.getByRole('rowheader', { name: 'Very low certainty' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(key).toBeHidden()
+    await expect(button).toBeFocused()
   })
 
   test('theme menu is operable with arrow keys and applies the selection', async ({

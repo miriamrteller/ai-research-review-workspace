@@ -259,8 +259,17 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Keyboard focus scrolled into view stops clear of the fixed feedback FAB (WCAG 2.4.11). */
+  /* Keyboard focus scrolled into view stops clear of the sticky decision bar and the fixed
+     feedback FAB (WCAG 2.4.11). Below 1200px the FAB sits above the full-width bar. */
+  html {
+    scroll-padding-bottom: 5rem;
+  }
   @media (width >= 600px) {
+    html {
+      scroll-padding-bottom: 10rem;
+    }
+  }
+  @media (width >= 1200px) {
     html {
       scroll-padding-bottom: 7rem;
     }

@@ -31,7 +31,7 @@ const claimRows = () =>
 
 /**
  * jsdom applies no CSS, so both layouts are in the tree: the margin card (from 840px; its name
- * starts with the claim's certainty) and the narrow-screen chip (its name starts with the title).
+ * starts with the claim's certainty) and the narrow-screen chip (its name starts "Source n:").
  * The browser suites check that only one of them is displayed at each width.
  */
 const cardIn = (claimIndex: number, title: string) =>
@@ -39,7 +39,9 @@ const cardIn = (claimIndex: number, title: string) =>
     name: new RegExp(`certainty.*${title}`),
   })
 const chipIn = (claimIndex: number, title: string) =>
-  within(claimRows()[claimIndex]!).getByRole('button', { name: new RegExp(`^${title}`) })
+  within(claimRows()[claimIndex]!).getByRole('button', {
+    name: new RegExp(`^Source \\d+: ${title}`),
+  })
 const cardsIn = (claimIndex: number) =>
   within(claimRows()[claimIndex]!).getAllByRole('button', { name: /certainty/ })
 
@@ -69,7 +71,7 @@ describe('ReviewScreen · reviewing', () => {
     // Claim 2: a lowered grade shows why it was lowered.
     if (claim2.certainty.value === 'high') throw new Error('fixture: claim 2 should be lowered')
     expect(cardIn(1, namingRetro.title)).toHaveTextContent(
-      `Low certainty${claim2.certainty.reasonLowered}`,
+      `Low certaintyVerifiedPartial${claim2.certainty.reasonLowered}`,
     )
 
     expect(card).toHaveTextContent('Internal review · 2026')
@@ -160,22 +162,45 @@ describe('ReviewScreen · reviewing', () => {
     expect(within(quotes).getByText(claim3.sources[0]!.evidence[0]!.excerpt)).toBeInTheDocument()
   })
 
-  it('sees, on a narrow screen, the certainty once and a one-line chip per source with its badges', async () => {
+  it('sees, on a narrow screen, the certainty once and a numbered chip per source with its weakest signal', async () => {
     renderWithProviders(<ReviewScreen />)
     await loaded()
+    // The chip's number is the source's place in the panel, and its bar shows the same number.
+    const panel = screen.getByRole('complementary', { name: 'Sources' })
+    const bars = within(panel).getAllByRole('button', { name: /^Source \d+:/ })
+    expect(bars[0]).toHaveAccessibleName(new RegExp(`^Source 1: ${quarterlyReview.title}`))
+    expect(bars[1]).toHaveAccessibleName(new RegExp(`^Source 2: ${namingRetro.title}`))
+    expect(bars[2]).toHaveAccessibleName(new RegExp(`^Source 3: ${readinessChecklist.title}`))
+
     const chip = chipIn(0, quarterlyReview.title)
-    expect(chip).toHaveTextContent(`${quarterlyReview.title}VerifiedSupported`)
+    expect(chip).toHaveAccessibleName(`Source 1: ${quarterlyReview.title} Supported`)
     expect(chip).not.toHaveTextContent('certainty')
     expect(chip).toHaveAttribute('aria-expanded', 'false')
 
-    // Claim 3: weakest first, and the unavailable source is flagged on its chip.
-    const rows = claimRows()
-    const chips = within(rows[2]!)
-      .getAllByRole('button')
-      .filter((b) => !/certainty/.test(b.textContent ?? ''))
-    expect(chips[0]).toHaveTextContent(`${readinessChecklist.title}UnresolvedSupported`)
-    expect(chips[0]).toHaveTextContent('Full text unavailable')
-    expect(chips[1]).toHaveTextContent(`${quarterlyReview.title}VerifiedUnsupported`)
+    // Claim 2: partial support is the one weak signal, so the chip shows it.
+    expect(chipIn(1, namingRetro.title)).toHaveAccessibleName(
+      `Source 2: ${namingRetro.title} Partial`,
+    )
+
+    // Claim 3: weakest first; a failed check outranks support, unsupported outranks a pass.
+    const chips = within(claimRows()[2]!).getAllByRole('button', { name: /^Source \d+:/ })
+    expect(chips[0]).toHaveAccessibleName(`Source 3: ${readinessChecklist.title} Unresolved`)
+    expect(chips[1]).toHaveAccessibleName(`Source 1: ${quarterlyReview.title} Unsupported`)
+  })
+
+  it('highlights the panel bar while a chip has focus', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    const panel = screen.getByRole('complementary', { name: 'Sources' })
+    const bar = within(panel).getByRole('heading', {
+      name: new RegExp(namingRetro.title),
+    }).parentElement
+    if (!bar) throw new Error('panel item missing')
+    expect(bar).not.toHaveAttribute('data-highlighted')
+    chipIn(1, namingRetro.title).focus()
+    await user.keyboard('{Shift}') // a key press, so the focus is a keyboard user's
+    expect(bar).toHaveAttribute('data-highlighted', 'true')
   })
 
   it('opens a source from its chip, lands on the highlighted passage, and goes back to the claim', async () => {
@@ -217,6 +242,7 @@ describe('ReviewScreen · reviewing', () => {
           claim={claim}
           number={1}
           referenceById={new Map()}
+          sourceNumberById={new Map()}
           active={null}
           openReferenceId={null}
           onActiveChange={() => {}}
@@ -322,6 +348,148 @@ describe('ReviewScreen · deciding', () => {
   })
 })
 
+describe('ReviewScreen · editing claims', () => {
+  beforeEach(() => resetReviewDocument())
+
+  const article = () => screen.getByRole('article')
+  const button = (name: string) => within(article()).getByRole('button', { name })
+  const field = (n: number) =>
+    within(article()).getByRole('textbox', { name: `Claim ${n} of ${doc.claims.length}` })
+  const reworded = 'Most failed submissions in the quarter had a required field left empty.'
+
+  it('opens the claims for editing from the Edit button, and Approve waits until edits are saved', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(button('Edit'))
+    expect(field(1)).toHaveFocus()
+    expect(field(1)).toHaveValue(claim1.text)
+    expect(field(1)).toHaveAccessibleDescription(new RegExp(quarterlyReview.title))
+    expect(within(article()).getAllByRole('textbox')).toHaveLength(doc.claims.length)
+    expect(within(article()).getByText('Editing')).toBeInTheDocument()
+
+    // Text in an open form is never sent: both decisions wait, and the note says why.
+    expect(button('Approve')).toBeDisabled()
+    expect(button('Revise')).toBeDisabled()
+    expect(button('Approve')).toHaveAccessibleDescription(
+      'Edits are unsaved. Save or discard them before you approve.',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('edits a claim, saves, and sees "edited, sources not re-checked" with the disclaimer', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(button('Edit'))
+    await user.clear(field(1))
+    await user.type(field(1), reworded)
+    await user.click(button('Save'))
+
+    // Same button, now Edit again, keeps focus.
+    expect(button('Edit')).toHaveFocus()
+    expect(within(article()).queryByRole('textbox')).not.toBeInTheDocument()
+    const claimText = screen.getByText(reworded, { exact: false })
+    expect(claimText).toHaveTextContent(/Edited by you on/)
+    expect(cardIn(0, quarterlyReview.title)).toHaveTextContent('Edited, sources not re-checked')
+    expect(cardIn(1, namingRetro.title)).not.toHaveTextContent('Edited')
+
+    expect(within(article()).getByText('Edited')).toBeInTheDocument()
+    expect(
+      screen.getByText('Sources are not re-checked automatically after editing.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/the author's responsibility/)).toBeInTheDocument()
+    expect(button('Approve')).toBeEnabled()
+    expect(button('Approve')).toHaveAccessibleDescription('Changes not approved yet.')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('discards and the text returns, with the Discard button or Escape', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(button('Edit'))
+    await user.type(field(2), ' Extra words.')
+    await user.click(button('Discard changes'))
+    expect(button('Edit')).toHaveFocus()
+    expect(screen.getByText(claim2.text)).toBeInTheDocument()
+    expect(within(article()).queryByText('Edited')).not.toBeInTheDocument()
+
+    await user.click(button('Edit'))
+    await user.type(field(3), ' More words.')
+    await user.keyboard('{Escape}')
+    expect(button('Edit')).toHaveFocus()
+    expect(screen.getByText(claim3.text)).toBeInTheDocument()
+    expect(button('Approve')).toBeEnabled()
+  })
+
+  it('cannot save an empty claim, and is told why', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(button('Edit'))
+    await user.clear(field(2))
+    await user.click(button('Save'))
+
+    expect(field(2)).toHaveFocus()
+    expect(field(2)).toBeInvalid()
+    expect(field(2)).toHaveAccessibleDescription(/A claim cannot be empty/)
+    await user.type(field(2), 'A new second claim.')
+    expect(field(2)).toBeValid()
+  })
+
+  it('is warned before leaving the page with edits that are not approved', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    const leave = () => {
+      const event = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    expect(leave()).toBe(false)
+
+    await user.click(button('Edit'))
+    await user.type(field(1), ' Changed.')
+    expect(leave()).toBe(true)
+    await user.click(button('Save'))
+    expect(leave()).toBe(true)
+  })
+
+  it('approves edited claims after a confirmation that names them, then sees who edited and when', async () => {
+    const user = userEvent.setup()
+    const { container } = renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(button('Edit'))
+    await user.clear(field(1))
+    await user.type(field(1), reworded)
+    await user.click(button('Save'))
+
+    await user.click(button('Approve'))
+    const dialog = await screen.findByRole('dialog', { name: 'Approve this review?' })
+    expect(dialog).toHaveAccessibleDescription(
+      /1 claim was edited, and its sources have not been re-checked\./,
+    )
+    await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
+
+    expect(await screen.findByText(/^Approved by Reviewer \(fictional\) on$/)).toHaveFocus()
+    const claimText = screen.getByText(reworded, { exact: false })
+    expect(claimText).toHaveTextContent(/Edited by Reviewer \(fictional\) on/)
+    expect(within(claimText).getByText(/\d:\d\d/).tagName).toBe('TIME')
+    expect(cardIn(0, quarterlyReview.title)).toHaveTextContent('Edited, sources not re-checked')
+    expect(
+      screen.getByText('Sources are not re-checked automatically after editing.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
 describe('ReviewScreen · loading and errors', () => {
   beforeEach(() => resetReviewDocument())
 
@@ -334,7 +502,7 @@ describe('ReviewScreen · loading and errors', () => {
     expect(status).toHaveTextContent('Loading the review…')
     expect(await axe(container)).toHaveNoViolations()
     await loaded()
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByText('Loading the review…')).not.toBeInTheDocument()
   })
 
   it('sees the error, retries, and lands on the question when it loads', async () => {

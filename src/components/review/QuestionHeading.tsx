@@ -4,7 +4,8 @@
 // on them after a retry or a decision. The quotation marks are visual only, so the
 // heading's name stays the question.
 import type { Ref } from 'react'
-import type { ReviewDocument, UserAction } from '../../api/reviewDocument'
+import type { ReviewDocument } from '../../api/reviewDocument'
+import { ActionByline } from './ActionByline'
 
 export type QuestionHeadingProps = {
   document: ReviewDocument
@@ -13,31 +14,24 @@ export type QuestionHeadingProps = {
   statusRef?: Ref<HTMLParagraphElement>
 }
 
-const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-
-/** "by Reviewer on 22 Oct 2026, 18:30", with the machine-readable timestamp on the date. */
-function ActionByline({ action }: { action: UserAction }) {
-  return (
-    <>
-      by {action.by} on <time dateTime={action.at}>{dateTime.format(new Date(action.at))}</time>
-    </>
-  )
-}
-
 export function QuestionHeading({ document, ref, statusRef }: QuestionHeadingProps) {
   return (
-    <div className="grid gap-2 rounded-lg bg-surface-container px-6 py-5">
+    <div className="grid gap-2 rounded-lg bg-surface-container px-6 py-5 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-4 lg:gap-y-0 lg:px-4 lg:py-2">
       <h2
         id="review-question"
         ref={ref}
         tabIndex={-1}
-        className="type-headline-medium text-on-surface"
+        className="type-headline-medium text-on-surface lg:type-title-medium"
       >
         <span aria-hidden="true">“</span>
         {document.question}
         <span aria-hidden="true">”</span>
       </h2>
-      <p ref={statusRef} tabIndex={-1} className="type-body-medium text-on-surface-variant">
+      <p
+        ref={statusRef}
+        tabIndex={-1}
+        className="type-body-medium text-on-surface-variant lg:type-body-small"
+      >
         {document.status === 'review' && 'In review'}
         {document.status === 'approved' && (
           <>

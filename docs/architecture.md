@@ -55,7 +55,7 @@ flowchart TB
     LoadError(["Load error"])
     Scanning(["Reviewing claims and cards"])
     SourceOpen(["Source open in panel"])
-    Editing(["Editing claims<br/>planned, ADR 002"])
+    Editing(["Editing claims<br/>Approve and Revise disabled"])
     ApproveDlg(["Approve dialog"])
     ReviseDlg(["Revise dialog<br/>reason required"])
     Approved(["Approved, read-only<br/>by · at"])
@@ -63,7 +63,7 @@ flowchart TB
     Loading -- "loaded" --> Scanning
     Loading <-- "failed / Retry" --> LoadError
     Scanning <-- "pick a card / close" --> SourceOpen
-    Scanning <-. "Edit / Save or Discard" .-> Editing
+    Scanning <-- "Edit / Save or Discard" --> Editing
     Scanning <-- "Approve / Cancel" --> ApproveDlg
     Scanning <-- "Revise / Cancel" --> ReviseDlg
     ApproveDlg -- "confirm, 200" --> Approved
@@ -79,8 +79,8 @@ Approve sends the claims. Revise sends a required reason. Either one leaves the 
 read-only and records who did it and when, which the status line shows. The mock answers 409
 once the document is decided.
 
-**Leaves out:** theming, read retries, the test setup, and hover highlighting. Claim editing is
-drawn dotted because ADR 002 specifies it but the review screen does not build it yet.
+**Leaves out:** theming, read retries, the test setup, and hover highlighting. Saved edits stay
+in the screen's state until Approve sends them with who edited each claim and when.
 
 ## 2. Edit and decision flow
 
@@ -115,4 +115,4 @@ reviewer can try again. Revise needs a reason. A decision makes the document rea
 records `by` and `at`, plus the reason for a revision.
 
 **Leaves out:** loading and error states for the first read, and anything after a decision: no
-reopening, versions or undo. Editing is specified in ADR 002 and not built yet.
+reopening, versions or undo.

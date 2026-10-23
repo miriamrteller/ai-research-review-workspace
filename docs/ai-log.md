@@ -50,7 +50,8 @@ One line per commit: the piece, what the assistant produced, what the human chan
   moved inside each source card, no inner outlines; a claim with two sources repeats its
   certainty on both cards. AI implemented and updated the tests; Miriam specified.
 - README (Miriam's instruction, 2026-10-22): added "an on-screen key for every badge and value"
-  to the list of things to add with more time. Miriam specified; AI wrote the line.
+  to the list of things to add with more time. Miriam specified; AI wrote the line. Built the
+  same day (next entry), so the line moved into the Uncertainty section.
 - Side panel borders (Miriam's instruction, 2026-10-22): each source in the expandable list
   is its own outlined box, coloured by its reference check like the margin cards, with space
   between them. AI implemented; Miriam specified.
@@ -107,6 +108,66 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - README trade-off (Miriam's instruction, 2026-10-22): added that gating merges on CI slows
   setup and development in a timebox but is worth the wait in real work to keep the code clean.
   Miriam specified; AI wrote the line.
+- Badge key (Miriam's instruction, 2026-10-22): a "Badge key" button at the top right of the
+  review screen opens a Base UI popover with one small table per signal (reference check,
+  claim support, stance, GRADE certainty), each value as its TrustBadge beside a one-line
+  meaning. Values are read from the Zod enums; words and meanings live in labels.ts. Click or
+  Enter opens it, hover is an extra, Escape closes it and focus returns. Miriam asked for a
+  compact table in the top right that enlarges on hover or click; AI chose click as the main
+  path with hover as an extra, wrote the meanings, the unit test and the e2e updates.
+- Badge key as one table (Miriam's instruction, 2026-10-22): after seeing the screenshots
+  Miriam found four side-by-side tables unclear and asked for a real table with striped rows.
+  Now one table with Badge and Meaning column headers, a header row per signal with its
+  question, and striped value rows. AI implemented and updated the test; Miriam specified.
+- Badge key placement and questions (Miriam's instruction, 2026-10-22): the button moved onto
+  the question's row, and each signal has one plain question taken from the "Question it
+  answers" column of the AI research UX notes (stance, absent there, is adapted from the schema).
+  The popup no longer scrolls, which axe flagged as a scroll region without keyboard access.
+- Badge key far right (Miriam's instruction, 2026-10-22): the button moved to the far right,
+  level with the question, in the Sources column's first row, so the question does not move
+  down. A grid cell rather than absolute positioning, so it never overlaps text at zoom or on
+  narrow screens; it stays first in the tab order. AI implemented; Miriam specified.
+- Laptop fit (Miriam's instruction, 2026-10-22): from the `lg` breakpoint the whole review
+  screen fits one laptop viewport (targets 1366×768 and 1440×900 with browser chrome, 657 and
+  789px of page height) with no page scroll; only the open source's full text scrolls, filling
+  the rest of the Sources column. The theme top bar tucks away to a thin strip and slides back
+  on hover at the top edge, on keyboard focus, with a menu open or when it shows an alert
+  (Miriam asked for the auto-hide). Question on one line, margin cards with all badges on one
+  row (400px column), claim text one step smaller but still the largest, Sources 340px, the AI
+  caveat moved to the bottom of the claims paper (Miriam's choice), nothing below 12px. AI
+  generated the layout and screenshots; Miriam reviewed them and chose the caveat placement.
+- Decision bar on the claims card (Miriam's instruction, 2026-10-22): Approve and Revise are
+  the primary actions and must always be visible. AI researched five placements with mockups
+  and recommended a sticky bar under the claims; Miriam asked for it on the claims card itself.
+  Now the buttons sit on the card's bottom edge, sticky inside it, static on short screens.
+- Decision bar keeps focus clear (WCAG 2.4.11): below 1200px the Feedback button rides above
+  the bar, and scroll padding and main's bottom padding grow to match. AI implemented.
+- Decision bar tests: AI wrote e2e checks that both buttons are in view at the top and middle
+  of the claims at 1366x768, 1024x768 and 820x1180, and that the bar covers no focused control.
+- Decision bar after laptop fit (Miriam's standing rule to merge main in): the bar now sits
+  under the AI caveat on the claims paper, offset to the new 400px margin, a little shorter
+  from lg so the page still fits 1366x657 and 1440x789 with no scroll; main's own scroll
+  padding keeps focus clear of it. AI resolved the conflicts and measured.
+- Edit schema (Miriam's instruction, 2026-10-22): AI moved `UserAction` to its own module, added
+  an optional `edit` (who, when) to each claim and `editedAt` to the approve request; the mock
+  records the reviewer and the save time on each edited claim. AI-generated, awaiting review.
+- Edit flow UI (Miriam's instruction, 2026-10-22): Miriam specified Edit in the claim box's top
+  right and three distinct looks: unedited, editing (Approve disabled with an unsaved note) and
+  edited (disclaimer that sources are not re-checked, the author's responsibility). AI built
+  `ClaimEditBar`, `ClaimField` (auto-grow, "Claim n of N"), `EditedDisclaimer`, the
+  `useClaimDraft` draft (Save on the page, Discard/Escape, beforeunload) and the per-claim
+  "Edited by … on …" line, and chose the copy and the tertiary tone. Awaiting review.
+- Edit flow tests: AI wrote journey tests by role (opens for editing, edits and sees the flag
+  and disclaimer, discards by button and Escape, empty claim refused, warned on leaving,
+  approves edited claims), contrast pairs for the new tones, and browser tests (tab order,
+  tree, keyboard Edit/Escape/Save, editing group, three new axe states). Awaiting review.
+- Edit flow docs: AI marked claim editing as built in `docs/architecture.md` and updated the
+  known gaps. Awaiting review.
+- Edit flow after laptop fit and decision bar (Miriam's standing rule to merge main in): the
+  edit note and "Changes not approved yet" sit in the decision bar beside Approve; the Edit
+  button floats in the claim box's corner, compact, with the first claim wrapping around it, so
+  the page at rest still fits 1366x657 and 1440x789 with no scroll. Editing and edited states
+  are taller and scroll inside main. AI resolved the conflicts and measured.
 - ADR 001 trial note (Miriam's instruction, 2026-10-22): status corrected to Proposed with a
   changelog, and a short note on trialling single-line claim chips below 840px. AI drafted;
   Miriam set the status, the changelog and the breakpoint.
@@ -123,6 +184,13 @@ One line per commit: the piece, what the assistant produced, what the human chan
   now carries all its badges, open or closed: the reference check, then per citing claim its
   number, certainty, support and stance. The "Cited by" list inside the open item is gone, as
   the bar replaces it. AI implemented; Miriam specified.
+- Numbered chips (Miriam's instruction, 2026-10-22; content from AI research, her pick left open
+  so the recommendation was built): each chip shows its source's panel number, a short title
+  and the one weakest signal as icon, colour and word; each panel bar shows the same number.
+  Focus or hover on a chip highlights its bar. AI researched and implemented; awaiting review.
+- Merge of main into the chip branch (2026-10-23): badge key, laptop fit, decision bar and edit
+  flow. The margin keeps main's 400px at `lg` and uses 240px from 840px; chips carry the edited
+  flag in their name like the cards. AI resolved; awaiting Miriam's review.
 
 ## Out of scope / known gaps
 
@@ -131,4 +199,5 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Hover and focus highlight is in; "Back to claim" is in below 1200px; skip links from the
   research doc are not built.
 - Panel items keep document order; the research doc's "sort by risk" is not applied.
-- Edit flow: next task (ADR 002). Approve and Revise are in.
+- Edit flow: no undo, versions or saved drafts (ADR 002); unapproved edits are lost on reload,
+  and the page warns first.

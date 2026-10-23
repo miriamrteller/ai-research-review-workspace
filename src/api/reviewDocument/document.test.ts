@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { reviewDocumentFixture } from '../../mocks/fixtures/reviewDocument'
-import { ReviewDocument, ReviseInput } from './document'
+import { ApproveInput, ReviewDocument, ReviseInput } from './document'
 
 /** The one place a function test belongs: the fixture parses, a bad shape fails where expected. */
 describe('ReviewDocument schema', () => {
@@ -43,5 +43,20 @@ describe('ReviewDocument schema', () => {
     expect(result.success).toBe(false)
     if (!result.success) expect(result.error.issues[0]?.path).toEqual(['revision', 'reason'])
     expect(ReviseInput.safeParse({ reason: '' }).success).toBe(false)
+  })
+
+  it('accepts an edited claim with who and when, and refuses an edit time that is not ISO', () => {
+    const [first, ...rest] = reviewDocumentFixture.claims
+    if (!first) throw new Error('fixture shape changed')
+    const edited = { ...first, text: 'Reworded claim.', edit: action }
+    expect(
+      ReviewDocument.safeParse({ ...reviewDocumentFixture, claims: [edited, ...rest] }).success,
+    ).toBe(true)
+
+    const result = ApproveInput.safeParse({
+      claims: [{ id: first.id, text: 'Reworded claim.', editedAt: 'yesterday' }],
+    })
+    expect(result.success).toBe(false)
+    if (!result.success) expect(result.error.issues[0]?.path).toEqual(['claims', 0, 'editedAt'])
   })
 })

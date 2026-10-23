@@ -30,9 +30,9 @@ export function SourcePanel({
   return (
     <aside
       aria-labelledby="sources-heading"
-      className="grid content-start gap-3 lg:sticky lg:top-0 lg:h-screen lg:content-center lg:overflow-y-auto lg:py-8"
+      className="grid content-start gap-3 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:gap-2 lg:pb-18"
     >
-      <h2 id="sources-heading" className="type-title-large text-on-surface">
+      <h2 id="sources-heading" className="type-title-large text-on-surface lg:type-title-medium">
         Sources
       </h2>
       <Accordion.Root
@@ -42,11 +42,12 @@ export function SourcePanel({
           const [referenceId] = value
           onOpenSourceChange(referenceId ? { referenceId, claimId: null } : null)
         }}
-        className="grid divide-y divide-outline-variant overflow-hidden rounded-md"
+        className="grid divide-y divide-outline-variant overflow-hidden rounded-md lg:flex lg:min-h-0 lg:flex-col"
       >
-        {references.map((reference) => (
+        {references.map((reference, index) => (
           <SourcePanelItem
             key={reference.id}
+            number={index + 1}
             reference={reference}
             claims={claims}
             highlighted={isReferenceHighlighted(active, claims, reference.id)}

@@ -1,14 +1,18 @@
 // ReviewActions — the reviewer's decision: Approve (a confirmation) or Revise (asks for a
 // reason). Each opens a Base UI dialog; the dialog stays open while the request runs and
 // shows the error, with the same button as the retry, so focus is never lost. Once the
-// document is decided the buttons go away and focus lands on the status line.
+// document is decided the buttons go away and focus lands on the status line. While the claims
+// are open for editing both are disabled and a note says why (ADR 002: text in an open form
+// is never sent); saved edits show "Changes not approved yet" in the same polite region.
 import { Dialog } from '@base-ui/react/dialog'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { useId, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { cn } from '../../lib/cn'
 import { describeError } from '../../lib/describeError'
 import { Button } from '../Button'
 import { buttonClass } from '../button-styles'
 import { TextAreaField } from '../TextField'
+import type { EditState } from './editState'
 
 export type ReviewActionsProps = {
   /** Which request is running, if any. Only one can run at a time. */
@@ -17,9 +21,24 @@ export type ReviewActionsProps = {
   error: unknown
   /** Where focus goes when a dialog closes after a decision: the status line. */
   finalFocus: RefObject<HTMLElement | null>
+  /** Editing blocks both decisions; saved edits are named in the confirmation. */
+  editState: EditState
+  editedCount: number
   onApprove: () => void
   onRevise: (reason: string) => void
 }
+
+const editNote: Record<EditState, string> = {
+  unedited: '',
+  editing: 'Edits are unsaved. Save or discard them before you approve.',
+  edited: 'Changes not approved yet.',
+}
+
+const approveDescription = (editedCount: number) =>
+  'The claims are published as they are shown. The document becomes read-only, with your name and the time recorded.' +
+  (editedCount === 0
+    ? ''
+    : ` ${editedCount === 1 ? '1 claim was' : `${editedCount} claims were`} edited, and ${editedCount === 1 ? 'its' : 'their'} sources have not been re-checked.`)
 
 const popupClass =
   'fixed top-1/2 left-1/2 grid w-[min(90vw,28rem)] -translate-x-1/2 -translate-y-1/2 gap-4 ' +
@@ -64,6 +83,8 @@ type DecisionDialogProps = {
   title: string
   description: string
   finalFocus: RefObject<HTMLElement | null>
+  disabled: boolean
+  describedBy: string | undefined
   children: ReactNode
 }
 
@@ -74,11 +95,19 @@ function DecisionDialog({
   title,
   description,
   finalFocus,
+  disabled,
+  describedBy,
   children,
 }: DecisionDialogProps) {
   return (
     <Dialog.Root>
-      <Dialog.Trigger className={buttonClass(triggerVariant)}>{trigger}</Dialog.Trigger>
+      <Dialog.Trigger
+        className={buttonClass(triggerVariant)}
+        disabled={disabled}
+        aria-describedby={describedBy}
+      >
+        {trigger}
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 bg-scrim/32" />
         <Dialog.Popup className={popupClass} finalFocus={finalFocus}>
@@ -97,10 +126,15 @@ export function ReviewActions({
   pending,
   error,
   finalFocus,
+  editState,
+  editedCount,
   onApprove,
   onRevise,
 }: ReviewActionsProps) {
   const reasonId = useId()
+  const noteId = useId()
+  const note = editNote[editState]
+  const editing = editState === 'editing'
   const [reason, setReason] = useState('')
   const [reasonMissing, setReasonMissing] = useState(false)
 
@@ -116,13 +150,15 @@ export function ReviewActions({
   }
 
   return (
-    <div className="flex flex-wrap gap-3 px-4 sm:px-6 lg:px-0">
+    <div className="flex flex-wrap items-center justify-end gap-3">
       <DecisionDialog
         trigger="Approve"
         triggerVariant="filled"
         title="Approve this review?"
-        description="The claims are published as they are shown. The document becomes read-only, with your name and the time recorded."
+        description={approveDescription(editedCount)}
         finalFocus={finalFocus}
+        disabled={editing}
+        describedBy={note ? noteId : undefined}
       >
         <RequestState
           pending={pending === 'approve'}
@@ -145,6 +181,8 @@ export function ReviewActions({
         title="Send this review back for revision?"
         description="Say what needs to change. The document becomes read-only until it is revised, with your name, the time and the reason recorded."
         finalFocus={finalFocus}
+        disabled={editing}
+        describedBy={editing ? noteId : undefined}
       >
         <form onSubmit={submitRevise} noValidate className="grid gap-4">
           <TextAreaField
@@ -177,6 +215,17 @@ export function ReviewActions({
           </div>
         </form>
       </DecisionDialog>
+      {/* One polite status, always present, so each change of note is announced. An output
+          rather than aria-live, so a modal dialog can still hide the page behind it. */}
+      <output
+        className={cn(
+          'type-body-medium sm:order-first sm:mr-auto',
+          editing ? 'text-on-surface' : 'text-on-surface-variant',
+        )}
+      >
+        {/* The id sits on a span: an output's own name comes from a label, not its text. */}
+        <span id={noteId}>{note}</span>
+      </output>
     </div>
   )
 }

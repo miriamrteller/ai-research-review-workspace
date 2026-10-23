@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { THEME_LABELS } from '../src/lib/theme'
 import { reviewDocumentFixture } from '../src/mocks/fixtures/reviewDocument'
-import { expect, test } from './fixtures'
+import { expect, revealTopBar, test } from './fixtures'
 
 /**
  * What a screen reader user gets — asserted from the accessibility tree, not the DOM.
@@ -23,9 +23,10 @@ if (!claim1 || !claim2 || !claim3 || !quarterly || !naming || !checklist)
   throw new Error('fixture shape changed')
 
 /**
- * The tree a screen reader walks on the page at rest, in reading order: question, caveat,
- * then per claim (from 840px; below it, see claimsTree) its margin cards (weakest first, each
- * naming the claim's certainty, the source and its badges) and the claim text, the Approve and
+ * The tree a screen reader walks on the page at rest, in reading order: question, then the
+ * Edit button in the claim box's corner, then per claim (from 840px; below it, see claimsTree)
+ * its margin cards (weakest first, each naming the claim's certainty and the source's badges,
+ * then the source) and the claim text, the AI caveat at the foot of the claims, the Approve and
  * Revise buttons; then
  * the Sources panel with one heading + button per source and a link where there is one.
  */
@@ -33,30 +34,38 @@ function claimsTree(wide: boolean): string {
   if (wide)
     return `
           - listitem:
-            - button /^High certainty.*${quarterly.title}.*Verified.*Supported$/
+            - button /^High certainty.*Verified.*Supported.*${quarterly.title}/
             - paragraph: Claim 1. ${claim1.text}
           - listitem:
-            - button /^Low certainty.*${naming.title}.*Verified.*Partial$/
+            - button /^Low certainty.*Verified.*Partial.*${naming.title}/
             - paragraph: Claim 2. ${claim2.text}
           - listitem:
-            - button /^Moderate certainty.*${checklist.title}.*Unresolved.*Supported.*Full text unavailable$/
-            - button /^Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$/
+            - button /^Moderate certainty.*Unresolved.*Supported.*${checklist.title}.*Full text unavailable$/
+            - button /^Moderate certainty.*Verified.*Unsupported.*${quarterly.title}/
             - paragraph: Claim 3. ${claim3.text}`
-  // Below 840px (ADR 001 trial): the claim, its certainty once, then a chip per source.
+  // Below 840px (ADR 001 trial): the claim, its certainty once, then a numbered chip per source
+  // with its weakest signal.
   return `
           - listitem:
             - paragraph: Claim 1. ${claim1.text}
             - text: /^High certainty/
-            - button /^${quarterly.title}.*Verified.*Supported$/
+            - button /^Source 1:\\s${quarterly.title}.*Supported$/
           - listitem:
             - paragraph: Claim 2. ${claim2.text}
             - text: /^Low certainty/
-            - button /^${naming.title}.*Verified.*Partial$/
+            - button /^Source 2:\\s${naming.title}.*Partial$/
           - listitem:
             - paragraph: Claim 3. ${claim3.text}
             - text: /^Moderate certainty/
-            - button /^${checklist.title}.*Unresolved.*Supported.*Full text unavailable$/
-            - button /^${quarterly.title}.*Verified.*Unsupported$/`
+            - button /^Source 3:\\s${checklist.title}.*Unresolved$/
+            - button /^Source 1:\\s${quarterly.title}.*Unsupported$/`
+}
+
+/** Each panel bar: its number and title, the reference check, then per citing claim its badges. */
+const bar = {
+  quarterly: `/^Source 1:\\s${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported/`,
+  naming: `/^Source 2:\\s${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial/`,
+  checklist: `/^Source 3:\\s${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported/`,
 }
 
 function expectedTree(themeLabel: string, wide: boolean): string {
@@ -68,28 +77,30 @@ function expectedTree(themeLabel: string, wide: boolean): string {
       - text: Scheme
       - combobox "Scheme": System
     - main:
+      - button "Badge key"
       - article "${doc.question}":
         - heading "${doc.question}" [level=2]
         - paragraph: In review
+        - button "Edit"
+        - list "AI claims":${claimsTree(wide)}
         - note:
           - paragraph:
             - strong: AI-generated answer, needs human review.
             - text: ${doc.caveat}
-        - list "AI claims":${claimsTree(wide)}
         - button "Approve"
         - button "Revise"
       - complementary "Sources":
         - heading "Sources" [level=2]
-        - heading /^${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported/ [level=3]:
-          - button /^${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported/
+        - heading ${bar.quarterly} [level=3]:
+          - button ${bar.quarterly}
         - paragraph:
           - link "Open original (opens in a new tab)"
-        - heading /^${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial/ [level=3]:
-          - button /^${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial/
+        - heading ${bar.naming} [level=3]:
+          - button ${bar.naming}
         - paragraph:
           - link "Open original (opens in a new tab)"
-        - heading /^${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported/ [level=3]:
-          - button /^${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported/
+        - heading ${bar.checklist} [level=3]:
+          - button ${bar.checklist}
         - paragraph: No link. This source could not be opened.
     - complementary "Feedback":
       - status
@@ -165,8 +176,10 @@ test.describe('screen reader experience', () => {
 
     // Margin cards: the name carries the source and its trust words; the state says whether
     // the source is open in the panel.
+    // Below 840px the first control is a chip: its number, title and weakest signal.
     const card = firstCard(page)
-    await expect(card).toHaveAccessibleName(/Verified/)
+    const wide = (page.viewportSize()?.width ?? 0) >= 840
+    await expect(card).toHaveAccessibleName(wide ? /Verified/ : /^Source 1: /)
     await expect(card).toHaveAccessibleName(/Supported/)
     await expect(card).toHaveAttribute('aria-expanded', 'false')
     await card.click()
@@ -190,6 +203,7 @@ test.describe('screen reader experience', () => {
     await expect(scheme).toHaveText('System')
     await expect(scheme).toHaveAttribute('aria-haspopup', 'listbox')
     await expect(scheme).toHaveAttribute('aria-expanded', 'false')
+    await revealTopBar(page)
     await scheme.click()
     await expect(scheme).toHaveAttribute('aria-expanded', 'true')
     await expect(page.getByRole('option', { name: 'System' })).toHaveAttribute(
@@ -292,7 +306,13 @@ test.describe('screen reader experience', () => {
     await expect(status).toHaveAttribute('aria-busy', 'true')
     await expect(status).not.toHaveAttribute('aria-live', 'assertive')
     await waitForDocument(page)
-    await expect(page.getByRole('main').getByRole('status')).toHaveCount(0)
+    // The loading status is gone; the empty decision note under the claims is its own region.
+    await expect(
+      page
+        .getByRole('main')
+        .getByRole('status')
+        .filter({ hasText: /Loading the review/ }),
+    ).toHaveCount(0)
   })
 
   test('errors are announced assertively and Retry does not strand focus (WCAG 4.1.3, 2.4.3)', async ({
@@ -446,6 +466,39 @@ test.describe('screen reader experience', () => {
     const status = page.getByRole('main').getByText(/^Revision needed\. Sent back by/)
     await expect(status).toContainText('Claim 2 overstates what the retrospective found.')
     expect(await focusedDescription(page)).toMatch(/^p "Revision needed/)
+  })
+
+  test('editing reads as a group of labelled claim fields, and Approve says why it waits (WCAG 1.3.1, 3.3.2, 4.1.3)', async ({
+    page,
+    gotoApp,
+  }) => {
+    await gotoApp()
+    await waitForDocument(page)
+    const main = page.getByRole('main')
+    await main.getByRole('button', { name: 'Edit', exact: true }).click()
+
+    const group = main.getByRole('group', { name: 'Claim wording' })
+    await expect(group.getByRole('textbox')).toHaveCount(3)
+    const first = group.getByRole('textbox', { name: 'Claim 1 of 3' })
+    await expect(first).toBeFocused()
+    // Each field is described by its margin cards, so the sources are heard with the claim.
+    await expect(first).toHaveAccessibleDescription(new RegExp(quarterly.title))
+    await expect(main.getByText('Editing', { exact: true })).toBeVisible()
+
+    const approve = main.getByRole('button', { name: 'Approve', exact: true })
+    await expect(approve).toBeDisabled()
+    await expect(approve).toHaveAccessibleDescription(
+      'Edits are unsaved. Save or discard them before you approve.',
+    )
+
+    await first.fill('A reworded first claim.')
+    await main.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(main.getByText('Edited', { exact: true })).toBeVisible()
+    await expect(
+      main.getByText('Sources are not re-checked automatically after editing.'),
+    ).toBeVisible()
+    await expect(firstCard(page)).toHaveAccessibleName(/Edited, sources not re-checked/)
+    await expect(approve).toHaveAccessibleDescription('Changes not approved yet.')
   })
 
   test('choosing a theme from the menu returns focus to the trigger (WCAG 2.4.3)', async ({

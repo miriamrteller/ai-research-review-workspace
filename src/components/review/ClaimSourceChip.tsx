@@ -1,18 +1,23 @@
-// ClaimSourceChip — the narrow-screen trial of ADR 001: one single-line chip per source under
-// its claim. Title, reference check, support and a disagreeing stance are always visible; the
-// title truncates first and the badges wrap only when the line runs out. Click, Enter or Space
-// opens the source in the panel at the cited passage. Focus and hover only highlight, so Tab
-// never pulls the reviewer into the panel (WCAG 3.2.1).
-import { ChevronRight, CircleAlert } from 'lucide-react'
+// ClaimSourceChip — the narrow-screen trial of ADR 001: one inline chip per source under its
+// claim. It names the source by its panel number and short title and shows the one weakest
+// signal as icon + colour + word, so a problem is visible by the claim; the panel bar carries
+// every badge. Click, Enter or Space opens the source in the panel at the cited passage. Focus
+// and hover only highlight the panel bar, so Tab never pulls the reviewer away (WCAG 3.2.1).
 import type { ClaimId, ClaimSource, Reference } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
+import { weakestSignal } from '../../lib/sourceOrder'
+import { SourceNumber } from './SourceNumber'
 import { TrustBadge } from './TrustBadge'
 import { claimSourceChipId } from './sourceLinkIds'
 
 export type ClaimSourceChipProps = {
   claimId: ClaimId
+  /** The source's number in the Sources panel. */
+  sourceNumber: number
   reference: Reference
   source: ClaimSource
+  /** The claim was edited, so the signal describes the original wording (ADR 002). */
+  edited: boolean
   open: boolean
   highlighted: boolean
   onOpen: () => void
@@ -21,14 +26,15 @@ export type ClaimSourceChipProps = {
 
 export function ClaimSourceChip({
   claimId,
+  sourceNumber,
   reference,
   source,
+  edited,
   open,
   highlighted,
   onOpen,
   onHighlight,
 }: ClaimSourceChipProps) {
-  const check = reference.verification.value
   return (
     <button
       type="button"
@@ -41,31 +47,18 @@ export function ClaimSourceChip({
       onBlur={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-sm border-2 bg-surface-container-lowest px-3 py-1.5 text-left',
+        'inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border-2 border-outline bg-surface-container-lowest py-1 pr-1 pl-1 text-left',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
-        check === 'verified' && 'border-outline',
-        check === 'unresolved' && 'border-caution',
-        check === 'retracted' && 'border-error',
         highlighted && 'border-primary bg-primary/8',
         open && 'bg-surface-container-high',
       )}
     >
-      <span className="min-w-0 max-w-full truncate type-title-small text-on-surface">
-        {reference.title}
-      </span>
-      <TrustBadge signal={reference.verification} />
-      <TrustBadge signal={source.support} />
-      {source.stance.value === 'contrasting' ? <TrustBadge signal={source.stance} /> : null}
-      {reference.availability === 'unavailable' ? (
-        <span className="inline-flex items-center gap-1 type-label-medium whitespace-nowrap text-error">
-          <CircleAlert aria-hidden="true" className="size-3.5" />
-          Full text unavailable
-        </span>
-      ) : null}
-      <ChevronRight
-        aria-hidden="true"
-        className="ml-auto size-4 shrink-0 text-on-surface-variant"
-      />
+      {/* Spaces between the parts keep the accessible name readable: "Source 2: Title Partial". */}
+      <SourceNumber number={sourceNumber} />{' '}
+      <span className="min-w-0 truncate type-label-large text-on-surface">{reference.title}</span>{' '}
+      <TrustBadge signal={weakestSignal(reference, source)} className="rounded-full" />
+      {/* Visible under the chips; said here too so the chip's name matches the margin card's. */}
+      {edited ? <span className="sr-only"> Edited, sources not re-checked</span> : null}
     </button>
   )
 }

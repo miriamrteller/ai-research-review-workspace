@@ -37,12 +37,19 @@ export const reviewDocumentHandlers = [
     if (current.status !== 'review')
       return HttpResponse.json({ error: 'Already decided' }, { status: 409 })
 
-    const edits = new Map(parsed.data.claims.map((c) => [c.id, c.text]))
+    const approval = actionNow()
+    const sent = new Map(parsed.data.claims.map((c) => [c.id, c]))
     current = {
       ...current,
       status: 'approved',
-      approval: actionNow(),
-      claims: current.claims.map((c) => ({ ...c, text: edits.get(c.id) ?? c.text })),
+      approval,
+      claims: current.claims.map((claim) => {
+        const text = sent.get(claim.id)?.text ?? claim.text
+        if (text === claim.originalText) return { ...claim, text }
+        // An edited claim records who changed it and when they saved the edit on the page.
+        const at = sent.get(claim.id)?.editedAt ?? approval.at
+        return { ...claim, text, edit: { by: REVIEWER, at } }
+      }),
     }
     return HttpResponse.json(current)
   }),

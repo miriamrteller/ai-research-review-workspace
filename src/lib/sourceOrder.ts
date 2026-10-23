@@ -25,3 +25,22 @@ export function weakestFirst(
   }
   return [...sources].sort((a, b) => rank(a) - rank(b))
 }
+
+/**
+ * The one signal a narrow-screen chip shows: the worst of the reference check, the support
+ * and a disagreeing stance. A failed check outranks weak support, which outranks a
+ * contrasting stance; a sound source shows its support.
+ */
+export function weakestSignal(
+  reference: Reference,
+  source: ClaimSource,
+): Reference['verification'] | ClaimSource['support'] | ClaimSource['stance'] {
+  const check = reference.verification
+  const support = source.support
+  if (check.value === 'retracted') return check
+  if (support.value === 'unsupported') return support
+  if (check.value === 'unresolved') return check
+  if (support.value === 'partial') return support
+  if (source.stance.value === 'contrasting') return source.stance
+  return support
+}
