@@ -21,8 +21,9 @@ function App() {
           'lg:fixed lg:inset-x-0 lg:top-0 lg:z-20 lg:bg-surface lg:py-2 lg:shadow-elevation-2',
           'lg:-translate-y-[calc(100%-0.375rem)] motion-safe:lg:transition-transform motion-safe:lg:duration-(--md-sys-motion-duration-short4) motion-safe:lg:ease-standard',
           'lg:hover:translate-y-0 lg:focus-within:translate-y-0 lg:has-[[data-popup-open]]:translate-y-0 lg:has-[[role=alert]]:translate-y-0',
-          // A hit zone just under the strip, so the pointer can reach the bar without a gap.
-          'lg:after:absolute lg:after:inset-x-0 lg:after:top-full lg:after:h-3',
+          // A hit zone just under the strip, so the pointer can reach the bar without a gap. It ends
+          // above main's top padding, so it never covers a control on the page.
+          'lg:after:absolute lg:after:inset-x-0 lg:after:top-full lg:after:h-2',
         )}
       >
         <div className="flex flex-wrap items-center gap-4">
@@ -38,7 +39,7 @@ function App() {
       </header>
 
       {/* Bottom padding keeps the last controls clear of the fixed feedback FAB (WCAG 2.4.11). */}
-      <main className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6 sm:pb-28 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pt-4 lg:pb-3">
+      <main className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6 sm:pb-28 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pt-5 lg:pb-3">
         <ReviewScreen />
       </main>
 
