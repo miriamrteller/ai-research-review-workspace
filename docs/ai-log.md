@@ -286,6 +286,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
   status line. The "sources not re-checked" wording and the disclaimer note are gone; edited claims keep the outline and the
   "Edited" mark, and a README assumption says the reviewer is trusted to check the sources.
   ADR 001, ADR 002 and CLAUDE.md updated. AI implemented; Miriam specified.
+- Edited by name (Miriam's instruction, 2026-10-23): a saved edit shows "Edited by Reviewer
+  (fictional) on [date, time]" before approval too, instead of "Edited by you". The one fictional
+  reviewer name now lives in `src/lib/reviewer.ts`, shared by the screen and the mock server.
+  AI implemented; Miriam specified.
 
 ## Out of scope / known gaps
 

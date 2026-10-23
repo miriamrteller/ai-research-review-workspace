@@ -409,7 +409,7 @@ describe('ReviewScreen · editing claims', () => {
     expect(button('Edit')).toHaveFocus()
     expect(within(article()).queryByRole('textbox')).not.toBeInTheDocument()
     const claimText = screen.getByText(reworded, { exact: false })
-    expect(claimText).toHaveTextContent(/Edited by you on/)
+    expect(claimText).toHaveTextContent(/Edited by Reviewer \(fictional\) on/)
     expect(within(article()).getByText('Edited')).toBeInTheDocument()
     // The reviewer is trusted to check the sources: no "not re-checked" wording anywhere.
     expect(screen.queryByText(/re-checked/)).not.toBeInTheDocument()

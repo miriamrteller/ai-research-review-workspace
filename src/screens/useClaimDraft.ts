@@ -5,11 +5,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ApproveInput, Claim, ClaimId } from '../api/reviewDocument'
 import type { EditState } from '../components/review/editState'
+import { REVIEWER } from '../lib/reviewer'
 
 type SavedEdit = { text: string; at: string }
-
-/** Who the screen calls the person editing; the server records the signed-in reviewer. */
-const YOU = 'you'
 
 const noIds: ReadonlySet<ClaimId> = new Set()
 
@@ -37,7 +35,7 @@ export function useClaimDraft(claims: readonly Claim[], inReview: boolean) {
       claims.map((claim): Claim => {
         if (form) return { ...claim, text: form.get(claim.id) ?? claim.text }
         const edit = saved.get(claim.id)
-        return edit ? { ...claim, text: edit.text, edit: { by: YOU, at: edit.at } } : claim
+        return edit ? { ...claim, text: edit.text, edit: { by: REVIEWER, at: edit.at } } : claim
       }),
     [claims, form, saved],
   )
