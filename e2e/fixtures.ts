@@ -21,6 +21,7 @@ export const test = base.extend<Options & Fixtures>({
       url.searchParams.set('theme', theme)
       await page.goto(`${url.pathname}${url.search}`)
       await page.getByRole('main').waitFor()
+      await tuckTopBar(page)
     })
   },
 
@@ -54,4 +55,16 @@ export async function revealTopBar(page: Page): Promise<void> {
   if ((page.viewportSize()?.width ?? 0) < 1200) return
   await page.mouse.move(200, 1)
   await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 })
+}
+
+/**
+ * Headless Chromium can start with the pointer at the top-left corner, which reveals the
+ * tucked-away top bar over the page. A reviewer's pointer rests on the page, so park it in
+ * the empty bottom-left corner and wait for the bar to tuck away again.
+ */
+async function tuckTopBar(page: Page): Promise<void> {
+  const viewport = page.viewportSize()
+  if (!viewport || viewport.width < 1200) return
+  await page.mouse.move(4, viewport.height - 4)
+  await expect(page.getByRole('banner')).not.toBeInViewport({ ratio: 0.5 })
 }
