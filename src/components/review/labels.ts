@@ -46,30 +46,3 @@ export const studyDesignLabel: Record<StudyDesign, string> = {
 
 /** `publishedOn` is an ISO calendar date, so the year is its first four characters. */
 export const publishedYear = (publishedOn: string) => publishedOn.slice(0, 4)
-
-// One-line meanings for the badge key. Keyed by value, so adding a value to the schema
-// makes the compiler ask for its meaning here.
-export const referenceCheckMeaning: Record<ReferenceCheck['value'], string> = {
-  verified: 'The source was found and is current.',
-  unresolved: 'The source could not be found or confirmed.',
-  retracted: 'The source was withdrawn by its publisher.',
-}
-
-export const claimSupportMeaning: Record<ClaimSupport['value'], string> = {
-  supported: 'The cited passage backs the claim.',
-  partial: 'The passage backs only part of the claim.',
-  unsupported: 'The passage does not back the claim.',
-}
-
-export const stanceMeaning: Record<Stance['value'], string> = {
-  agrees: 'The source agrees with the claim.',
-  disagrees: 'The source disagrees with the claim.',
-  neutral: 'The source mentions the topic without taking a side.',
-}
-
-export const gradeMeaning: Record<Grade['value'], string> = {
-  high: 'Further evidence is very unlikely to change the claim.',
-  moderate: 'Further evidence may change the claim.',
-  low: 'Further evidence is likely to change the claim.',
-  'very-low': 'The claim is very uncertain.',
-}
