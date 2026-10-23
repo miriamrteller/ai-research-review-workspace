@@ -150,7 +150,7 @@ export function ReviewActions({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3 px-4 sm:px-6 lg:px-0">
+    <div className="flex flex-wrap items-center justify-end gap-3">
       <DecisionDialog
         trigger="Approve"
         triggerVariant="filled"
@@ -218,7 +218,10 @@ export function ReviewActions({
       {/* One polite status, always present, so each change of note is announced. An output
           rather than aria-live, so a modal dialog can still hide the page behind it. */}
       <output
-        className={cn('type-body-medium', editing ? 'text-on-surface' : 'text-on-surface-variant')}
+        className={cn(
+          'type-body-medium sm:order-first sm:mr-auto',
+          editing ? 'text-on-surface' : 'text-on-surface-variant',
+        )}
       >
         {/* The id sits on a span: an output's own name comes from a label, not its text. */}
         <span id={noteId}>{note}</span>

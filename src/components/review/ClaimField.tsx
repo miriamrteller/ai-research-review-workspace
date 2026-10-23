@@ -40,7 +40,7 @@ export function ClaimField({
   return (
     <div
       className={cn(
-        'grid content-start gap-1 rounded-r-sm border-l-2 py-2 pl-[calc(1rem+2px)] lg:mr-8 lg:pl-[calc(1.5rem+2px)]',
+        'grid content-start gap-1 rounded-r-sm border-l-2 py-2 pl-[calc(1rem+2px)] lg:mr-6 lg:py-1 lg:pl-[calc(1.25rem+2px)]',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
         'hover:bg-on-surface/4 focus-within:bg-primary/10 focus-within:hover:bg-primary/10',
         'forced-colors:focus-within:outline-2 forced-colors:focus-within:outline-solid',
@@ -63,7 +63,7 @@ export function ClaimField({
         }}
         aria-invalid={empty || undefined}
         aria-describedby={empty ? `${id}-error ${describedBy}` : describedBy}
-        className="block w-full resize-none overflow-hidden bg-transparent type-headline-medium text-on-surface outline-none"
+        className="block w-full resize-none overflow-hidden bg-transparent type-headline-medium text-on-surface outline-none lg:type-title-large"
       />
       {empty ? (
         <p id={`${id}-error`} className="type-body-small text-error">

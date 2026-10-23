@@ -24,10 +24,10 @@ export function SourceFullText({ title, fullText, excerpts, focusExcerpt }: Sour
   }, [focusExcerpt])
 
   return (
-    <div className="grid">
+    <div className="grid lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
       <section
         aria-label={`Full text: ${title}`}
-        className="max-h-[max(16rem,calc(100vh-30rem))] overflow-y-auto bg-surface-container-lowest px-4 py-3 type-body-medium text-on-surface"
+        className="max-h-[max(16rem,calc(100vh-30rem))] overflow-y-auto lg:max-h-none lg:min-h-24 lg:flex-1 bg-surface-container-lowest px-4 py-3 type-body-medium text-on-surface"
       >
         <p>
           {segments.map((segment, i) =>

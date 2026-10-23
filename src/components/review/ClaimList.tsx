@@ -3,6 +3,9 @@
 // below `lg` the paper spans the whole list. The paper has a look per state: in review it is
 // unedited, editing or edited (ADR 002), with the Edit/Save button in its top-right corner;
 // once decided it is tinted for the decision, with a tick or lock and the word in that corner.
+// A footer (the AI caveat) sits at the bottom of the paper, under the last claim.
+// While in review, the decision buttons sit on the paper's bottom edge as a sticky bar, so they
+// stay in view while the claims are on screen and rest under the last claim at the end.
 import { useEffect, useRef, type ReactNode } from 'react'
 import type {
   Claim,
@@ -43,6 +46,10 @@ export type ClaimListProps = {
   onActiveChange: (active: ActiveLink | null) => void
   onOpenSource: (claim: Claim, referenceId: ReferenceId) => void
   edit?: ClaimListEdit
+  /** Shown at the bottom of the paper, after the claims. */
+  footer?: ReactNode
+  /** The decision buttons, shown as a sticky bar on the paper's bottom edge. */
+  actions?: ReactNode
 }
 
 export function ClaimList({
@@ -54,6 +61,8 @@ export function ClaimList({
   onActiveChange,
   onOpenSource,
   edit,
+  footer,
+  actions,
 }: ClaimListProps) {
   const decided = status === 'review' ? null : status
   const editState = edit?.state ?? null
@@ -86,7 +95,10 @@ export function ClaimList({
   const showDisclaimer = editState === 'edited' || (decided !== null && claims.some(isEdited))
 
   const rows = (
-    <ol aria-label="AI claims" className={cn(decided && !showDisclaimer && 'pt-8')}>
+    <ol
+      aria-label="AI claims"
+      className={cn(decided && !showDisclaimer && 'pt-8', editing && 'pt-12 lg:pt-10')}
+    >
       {claims.map((claim, index) => (
         <ClaimRow
           key={claim.id}
@@ -97,6 +109,7 @@ export function ClaimList({
           openReferenceId={openReferenceId}
           onActiveChange={onActiveChange}
           onOpenSource={(referenceId) => onOpenSource(claim, referenceId)}
+          clearCorner={index === 0 && editState === 'unedited'}
           field={
             editing && edit
               ? {
@@ -136,7 +149,7 @@ export function ClaimList({
       <div
         aria-hidden="true"
         className={cn(
-          'absolute inset-0 -z-10 rounded-lg border-2 border-transparent bg-surface-container-low shadow-elevation-1 lg:left-[calc(240px+1.5rem)]',
+          'absolute inset-0 -z-10 rounded-lg border-2 border-transparent bg-surface-container-low shadow-elevation-1 lg:left-[calc(400px+1rem)]',
           'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
           paperTone,
         )}
@@ -152,8 +165,19 @@ export function ClaimList({
         />
       ) : null}
       {/* Under the corner, above the claims, so it is read before any claim. */}
-      {showDisclaimer ? <EditedDisclaimer className={decided ? 'mt-14' : 'mt-3'} /> : null}
+      {showDisclaimer ? <EditedDisclaimer className="mt-14" /> : null}
       {body}
+      {footer ? (
+        <div className="px-4 pb-4 sm:px-6 lg:mr-4 lg:ml-[calc(400px+2rem)] lg:px-0 lg:pb-3">
+          {footer}
+        </div>
+      ) : null}
+      {/* Static on short screens (landscape phones, high zoom) so it never fills the viewport. */}
+      {actions ? (
+        <div className="sticky bottom-0 z-10 rounded-b-lg border-t border-outline-variant bg-surface-container px-4 py-3 shadow-elevation-2 sm:px-6 lg:ml-[calc(400px+1rem)] lg:py-2 [@media(max-height:500px)]:static">
+          {actions}
+        </div>
+      ) : null}
     </div>
   )
 }

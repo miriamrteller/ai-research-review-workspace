@@ -67,12 +67,12 @@ test.describe('keyboard operability', () => {
       'Scheme',
       'Badge key',
       'Edit',
-      new RegExp(`High certainty.*${quarterly.title}.*Verified.*Supported$`),
-      new RegExp(`Low certainty.*${naming.title}.*Verified.*Partial$`),
+      new RegExp(`High certainty.*Verified.*Supported.*${quarterly.title}`),
+      new RegExp(`Low certainty.*Verified.*Partial.*${naming.title}`),
       new RegExp(
-        `Moderate certainty.*${checklist.title}.*Unresolved.*Supported.*Full text unavailable$`,
+        `Moderate certainty.*Unresolved.*Supported.*${checklist.title}.*Full text unavailable$`,
       ),
-      new RegExp(`Moderate certainty.*${quarterly.title}.*Verified.*Unsupported$`),
+      new RegExp(`Moderate certainty.*Verified.*Unsupported.*${quarterly.title}`),
       'Approve',
       'Revise',
       new RegExp(`^${quarterly.title}.*Verified$`),
@@ -197,6 +197,63 @@ test.describe('keyboard operability', () => {
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(trigger).toBeFocused()
+  })
+
+  for (const viewport of [
+    { width: 1366, height: 768 },
+    { width: 1024, height: 768 },
+    { width: 820, height: 1180 },
+  ]) {
+    test(`Approve and Revise stay in view while the reviewer reads the claims at ${viewport.width}×${viewport.height}`, async ({
+      page,
+      gotoApp,
+    }) => {
+      await page.setViewportSize(viewport)
+      await gotoApp()
+      const main = page.getByRole('main')
+      const approve = main.getByRole('button', { name: 'Approve' })
+      const revise = main.getByRole('button', { name: 'Revise' })
+      await expect(approve).toBeInViewport()
+      await expect(revise).toBeInViewport()
+
+      // Halfway down the claims, the bar is pinned to the bottom of the window.
+      await page.evaluate(() => {
+        const claims = document.querySelector('ol[aria-label="AI claims"]')
+        if (!claims) return
+        const box = claims.getBoundingClientRect()
+        window.scrollTo(0, window.scrollY + box.top + box.height / 2 - window.innerHeight / 2)
+      })
+      await expect(approve).toBeInViewport()
+      await expect(revise).toBeInViewport()
+    })
+  }
+
+  test('the sticky decision bar never covers a focused control (WCAG 2.4.11)', async ({
+    page,
+    gotoApp,
+  }) => {
+    // Short enough that the claims scroll under the bar, tall enough that it stays sticky.
+    await page.setViewportSize({ width: 1024, height: 600 })
+    await gotoApp()
+    const approve = page.getByRole('main').getByRole('button', { name: 'Approve' })
+
+    for (let i = 0; i < 30; i += 1) {
+      await page.keyboard.press('Tab')
+      if (await approve.evaluate((el) => el === document.activeElement)) break
+      const hidden = await page.evaluate(() => {
+        const focused = document.activeElement
+        const button = [...document.querySelectorAll('main button')].find(
+          (el) => el.textContent?.trim() === 'Approve',
+        )
+        const bar = button?.parentElement?.parentElement
+        if (!focused || !bar || focused === document.body || bar.contains(focused)) return null
+        const a = focused.getBoundingClientRect()
+        const b = bar.getBoundingClientRect()
+        const covered = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+        return covered ? (focused.textContent ?? focused.tagName).trim() : null
+      })
+      expect(hidden, `focused control hidden under the decision bar`).toBeNull()
+    }
   })
 
   test('the fixed feedback button never covers a focused control (WCAG 2.4.11)', async ({

@@ -7,7 +7,7 @@ export function EditedDisclaimer({ className }: { className?: string }) {
   return (
     <p
       className={cn(
-        'mx-4 flex gap-2 rounded-md bg-tertiary-container p-3 type-body-medium text-on-tertiary-container sm:mx-6 lg:mr-8 lg:ml-[calc(240px+2.75rem)]',
+        'mx-4 flex gap-2 rounded-md bg-tertiary-container p-3 type-body-medium text-on-tertiary-container sm:mx-6 lg:mr-4 lg:ml-[calc(400px+2rem)]',
         className,
       )}
     >

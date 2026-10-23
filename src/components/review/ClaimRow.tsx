@@ -27,6 +27,8 @@ export type ClaimRowProps = {
     onChange: (text: string) => void
     onEscape: () => void
   }
+  /** The Edit button sits over this row's top-right corner. */
+  clearCorner?: boolean
 }
 
 export function ClaimRow({
@@ -38,13 +40,17 @@ export function ClaimRow({
   onActiveChange,
   onOpenSource,
   field,
+  clearCorner = false,
 }: ClaimRowProps) {
   const sources = weakestFirst(claim.sources, referenceById)
   const edited = isEdited(claim)
   return (
-    <li className="grid gap-3 px-4 py-3 first:pt-6 last:pb-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6 lg:px-0 lg:py-1.5 lg:first:pt-6 lg:last:pb-6">
+    <li className="grid gap-3 px-4 py-3 first:pt-6 last:pb-6 sm:px-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-4 lg:px-0 lg:py-0.5 lg:first:pt-2 lg:last:pb-2">
       {/* One card per source, weakest first; each carries the claim's certainty inside it. */}
-      <div id={`${claim.id}-sources`} className="grid content-start gap-3 lg:order-first">
+      <div
+        id={`${claim.id}-sources`}
+        className="grid content-start gap-3 lg:order-first lg:gap-1.5"
+      >
         {sources.length === 0 ? <ClaimSourcesEmpty /> : null}
         {sources.map((source) => {
           const reference = referenceById.get(source.referenceId)
@@ -78,6 +84,7 @@ export function ClaimRow({
         />
       ) : (
         <ClaimText
+          clearCorner={clearCorner}
           claim={claim}
           number={number}
           highlighted={isClaimHighlighted(active, claim)}

@@ -11,9 +11,17 @@ export type ClaimTextProps = {
   number: number
   highlighted: boolean
   onHighlight: (on: boolean) => void
+  /** Keep the first line clear of the corner's Edit button: the text wraps around it. */
+  clearCorner?: boolean
 }
 
-export function ClaimText({ claim, number, highlighted, onHighlight }: ClaimTextProps) {
+export function ClaimText({
+  claim,
+  number,
+  highlighted,
+  onHighlight,
+  clearCorner = false,
+}: ClaimTextProps) {
   return (
     <p
       id={claim.id}
@@ -21,11 +29,12 @@ export function ClaimText({ claim, number, highlighted, onHighlight }: ClaimText
       onPointerLeave={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'rounded-r-sm border-l-4 py-2 pl-4 type-headline-medium text-on-surface lg:mr-8 lg:self-stretch lg:py-0 lg:pl-6',
+        'rounded-r-sm border-l-4 py-2 pl-4 type-headline-medium text-on-surface lg:mr-6 lg:self-stretch lg:py-0 lg:pl-5 lg:type-title-large',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
         highlighted ? 'border-primary bg-primary/8' : 'border-transparent',
       )}
     >
+      {clearCorner ? <span aria-hidden="true" className="float-right h-6 w-16" /> : null}
       <span className="sr-only">Claim {number}. </span>
       {claim.text}
       {claim.edit ? (
