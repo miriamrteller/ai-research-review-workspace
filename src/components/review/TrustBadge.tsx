@@ -7,10 +7,10 @@ import {
   CircleHelp,
   CircleX,
   MessageSquareText,
-  Shield,
-  ShieldAlert,
-  ShieldCheck,
-  ShieldX,
+  Signal,
+  SignalHigh,
+  SignalLow,
+  SignalMedium,
   ThumbsUp,
   type LucideIcon,
 } from 'lucide-react'
@@ -29,7 +29,8 @@ export type BadgeKind = BadgeSignal extends infer S
 
 type Look = { icon: LucideIcon; tone: string; word: string }
 
-// One colour per rung, read top to bottom: blue, amber, orange, red. Stance has its own
+// One colour per rung, read top to bottom: blue, amber, orange, red. Certainty also has one
+// icon per level: signal bars from four to one, like GRADE's four-symbol scale. Stance has its own
 // pair: purple for a source that disagrees, grey for one that only mentions the topic.
 const good = 'bg-positive-container text-on-positive-container'
 const caution = 'bg-caution-container text-on-caution-container'
@@ -80,13 +81,13 @@ function lookOf(signal: BadgeKind): Look {
       const word = gradeLabel[signal.value]
       switch (signal.value) {
         case 'high':
-          return { icon: ShieldCheck, tone: good, word }
+          return { icon: Signal, tone: good, word }
         case 'moderate':
-          return { icon: Shield, tone: caution, word }
+          return { icon: SignalHigh, tone: caution, word }
         case 'low':
-          return { icon: ShieldAlert, tone: weak, word }
+          return { icon: SignalMedium, tone: weak, word }
         case 'very-low':
-          return { icon: ShieldX, tone: bad, word }
+          return { icon: SignalLow, tone: bad, word }
       }
     }
   }
