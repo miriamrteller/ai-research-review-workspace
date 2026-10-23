@@ -249,6 +249,12 @@ One line per commit: the piece, what the assistant produced, what the human chan
   appear once per claim. This also fixes the panel overlap bug. AI researched, implemented and
   updated ADR 001, the unit and e2e specs; Miriam decided the design.
 
+- Laptop fit and one-line bars (Miriam's rule and her pick on the decision card, 2026-10-23): the
+  review screen fits 1366×657 with no page scroll, sources closed or open. The panel is 40rem
+  at `lg`, quotes are body-small there, bars are tighter, and while a source is open every
+  source stays in view on one line above the document (SourceNav). AI measured, proposed the
+  options and implemented; Miriam chose.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the

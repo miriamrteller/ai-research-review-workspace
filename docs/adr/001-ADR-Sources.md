@@ -15,7 +15,7 @@ Show each claim's sources as bars in one Sources panel on the right of the revie
 - One panel: one border and one tint around all the bars, with no numbering. Inside it, each claim's group starts with its certainty (and the reason when it is not high) and, after an edit, "Edited, sources not re-checked". Each appears once per claim.
 - Source bar: the badges on one line (reference check, support, stance, and "Full text unavailable" when it applies), then the title with type and year, then the cited quotes. The button's name is the title; the badges and quotes are its description. Bars are ordered weakest first.
 - Linked highlight, both ways: hovering a claim highlights its bars and the phrases they back; hovering or focusing a bar highlights it, its claim and those phrases. Every hover also works on focus. Claims are not Tab stops and there is no Sources chip; the bars are the controls.
-- Opening: click, Enter or Space on a bar. The document fills the panel edge to edge, scrolled to the cited passage, which is highlighted and focused, with "Passage n of N", Next passage, Open original and Close. Escape or Close returns focus to the bar. The claim stays highlighted while its source is open.
+- Opening: click, Enter or Space on a bar. Every source stays in view on one line (badges and title) at the top of the panel, and the document fills the rest edge to edge, scrolled to the cited passage, which is highlighted and focused, with "Passage n of N", Next passage, Open original and Close. Escape or Close returns focus to the bar. The claim stays highlighted while its source is open.
 - Narrow screens and high zoom (below 840px): each claim is one bordered region with its sources under it, inside the same border. A source opens in place under its bar.
 
 ## Alternatives considered
@@ -33,15 +33,16 @@ Show each claim's sources as bars in one Sources panel on the right of the revie
 
 - Confidence is always visible; weak claims stand out right away. One click or Enter on a bar opens the full source in place, already scrolled to the exact passage. This works the same with a mouse, keyboard, touch screen or screen reader.
 - Accessibility is ensured. A source can't appear without its trust badges, and each badge and quote appears once.
-- The open document takes the panel's height, at least about 18rem. On a 1366×657 laptop window the page then scrolls a little; 1280×800 and 1440×900 fit.
+- The page fits a 1366×657 laptop window with no page scroll, with sources closed or one open; only the document scrolls. To fit, the panel is 40rem wide on laptops and the quotes use the small body size there. The open document is about 200px tall at that size.
 - The badges can be misread. A "Badge key" sits at the top of the panel.
 - This prototype uses fake data; it would need verifying with a real workflow and real data.
 
 ## Changelog
 
-| Date       | Author | Change                                                                                     |
-| ---------- | ------ | ------------------------------------------------------------------------------------------ |
-| 2026-10-22 | Miriam | First version.                                                                             |
-| 2026-10-22 | Miriam | Status corrected from Accepted to Proposed. Narrow-screen claim chip trial added.          |
-| 2026-10-23 | Miriam | All badges in every panel bar. Chips show number, short title and weakest signal.          |
-| 2026-10-23 | Miriam | Cards, chips and side panel replaced by source bars beside each claim, panel on the right. |
+| Date       | Author | Change                                                                                          |
+| ---------- | ------ | ----------------------------------------------------------------------------------------------- |
+| 2026-10-22 | Miriam | First version.                                                                                  |
+| 2026-10-22 | Miriam | Status corrected from Accepted to Proposed. Narrow-screen claim chip trial added.               |
+| 2026-10-23 | Miriam | All badges in every panel bar. Chips show number, short title and weakest signal.               |
+| 2026-10-23 | Miriam | Cards, chips and side panel replaced by source bars beside each claim, panel on the right.      |
+| 2026-10-23 | Miriam | Fits 1366×657 with no page scroll. While a source is open, every bar stays in view on one line. |
