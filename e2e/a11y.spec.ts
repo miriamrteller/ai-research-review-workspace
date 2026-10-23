@@ -73,7 +73,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     await gotoApp()
     await page.getByRole('main').getByRole('button', { name: 'Revise' }).click()
     const dialog = page.getByRole('dialog', { name: /back for revision/ })
-    await dialog.getByRole('button', { name: 'Send back' }).click()
+    await dialog.getByRole('button', { name: 'Send for revision' }).click()
     await dialog.getByRole('alert').waitFor()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
@@ -135,7 +135,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     await page.getByRole('main').getByRole('button', { name: 'Revise' }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', { name: 'Reason for revision' }).fill('Claim 2 overstates.')
-    await dialog.getByRole('button', { name: 'Send back' }).click()
+    await dialog.getByRole('button', { name: 'Send for revision' }).click()
     await page
       .getByRole('main')
       .getByText(/^Revision needed\. Sent back by/)

@@ -343,13 +343,13 @@ describe('ReviewScreen · deciding', () => {
     expect(reason).toHaveFocus()
 
     // An empty reason is refused and explained.
-    await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Send for revision' }))
     expect(reason).toBeInvalid()
     expect(reason).toHaveAccessibleDescription(/Enter a reason/)
     expect(await axe(document.body)).toHaveNoViolations()
 
     await user.type(reason, 'Claim 2 overstates what the retrospective found.')
-    await user.click(within(dialog).getByRole('button', { name: 'Send back' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Send for revision' }))
 
     const status = await screen.findByText(/^Revision needed\. Sent back by Reviewer/)
     expect(status).toHaveFocus()
@@ -522,6 +522,32 @@ describe('ReviewScreen · editing claims', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+  it('saves an edit, then sends the review for revision with a reason', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+
+    await user.click(button('Edit'))
+    await user.clear(field(1))
+    await user.type(field(1), reworded)
+    await user.click(button('Save'))
+    expect(button('Approve')).toHaveAccessibleDescription('Changes not approved yet.')
+
+    await user.click(button('Revise'))
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Send this review back for revision?',
+    })
+    await user.type(
+      within(dialog).getByRole('textbox', { name: 'Reason for revision' }),
+      'Unresolved sources, redo claim 2',
+    )
+    await user.click(within(dialog).getByRole('button', { name: 'Send for revision' }))
+
+    const status = await screen.findByText(/^Revision needed\. Sent back by Reviewer/)
+    expect(status).toHaveFocus()
+    expect(status).toHaveTextContent('Unresolved sources, redo claim 2')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
 

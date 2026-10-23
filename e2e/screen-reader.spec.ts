@@ -478,12 +478,12 @@ test.describe('screen reader experience', () => {
     await expect(reason).toBeFocused()
     await page.keyboard.press('Tab')
     await page.keyboard.press('Tab')
-    await page.keyboard.press('Enter') // Send back with nothing typed
+    await page.keyboard.press('Enter') // Send for revision with nothing typed
     await expect(reason).toHaveAttribute('aria-invalid', 'true')
     await expect(reason).toHaveAccessibleDescription(/Enter a reason/)
 
     await reason.fill('Claim 2 overstates what the retrospective found.')
-    await dialog.getByRole('button', { name: 'Send back' }).click()
+    await dialog.getByRole('button', { name: 'Send for revision' }).click()
 
     await expect(dialog).toBeHidden()
     const status = page.getByRole('main').getByText(/^Revision needed\. Sent back by/)

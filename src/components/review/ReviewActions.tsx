@@ -208,14 +208,14 @@ export function ReviewActions({
           <RequestState
             pending={pending === 'revise'}
             error={pending ? null : error}
-            label="Sending back…"
+            label="Sending for revision…"
           />
           <div className="flex justify-end gap-2">
             <Dialog.Close className={buttonClass('text')} disabled={pending !== null}>
               Cancel
             </Dialog.Close>
             <Button type="submit" disabled={pending !== null}>
-              Send back
+              Send for revision
             </Button>
           </div>
         </form>

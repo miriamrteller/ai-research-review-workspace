@@ -216,6 +216,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
   bulleted list of Base UI checkboxes, and Approve is enabled only when every point is ticked;
   ticks reset when the dialog closes. AI implemented `ApproveChecklist` with tests by role, axe
   and a keyboard-only browser check; Miriam specified.
+- Send for revision (Miriam's instruction, 2026-10-23): the Revise dialog's button is renamed
+  "Send for revision". Miriam reported a "not found" error on it; it did not reproduce on main in
+  a fresh dev server, with or without saved edits, so AI added a test for revising after a saved
+  edit and suggested restarting the local dev server. Miriam specified; AI implemented.
 
 ## Out of scope / known gaps
 
