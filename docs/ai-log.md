@@ -188,6 +188,12 @@ One line per commit: the piece, what the assistant produced, what the human chan
   Stance, the same left-to-right order as the badges on a card, with a test for the order.
 - Docs for the stance rename and key order (Miriam's instruction, 2026-10-23): AI updated
   `docs/research.md` and the README's badge key line. Past log lines keep the old words as history.
+- Badge key as one table (Miriam's instruction and mock-up approval, 2026-10-23): she asked for
+  the demo script's signal table, with the badges themselves in place of the words and the
+  question each signal answers in place of "where to point". AI built one row per signal
+  (Signal, Values, Question it answers), showed light and dark screenshots before committing,
+  dropped the now unused per-value meanings and their types from `labels.ts`, and updated the
+  unit and keyboard tests.
 
 ## Out of scope / known gaps
 
