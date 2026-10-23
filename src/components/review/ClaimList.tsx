@@ -54,8 +54,6 @@ export type ClaimListProps = {
   edit?: ClaimListEdit
   /** Shown at the top of the paper, beside the corner controls, before the claims. */
   header?: ReactNode
-  /** Shown at the top of the Sources panel column (the badge key). */
-  sourcesHeader?: ReactNode
   /** The decision buttons, shown as a sticky bar on the paper's bottom edge. */
   actions?: ReactNode
 }
@@ -71,7 +69,6 @@ export function ClaimList({
   onCloseSource,
   edit,
   header,
-  sourcesHeader,
   actions,
 }: ClaimListProps) {
   const decided = status === 'review' ? null : status
@@ -105,9 +102,14 @@ export function ClaimList({
 
   const rows = (
     // An open source covers the panel column of this list, so the list keeps room for its text.
+    // From `lg` that room is what is left of the viewport, so opening a source never scrolls.
     <ol
       aria-label="AI claims"
-      className={cn('relative', openSource && 'md:min-h-[max(34rem,calc(100dvh-13rem))]')}
+      className={cn(
+        'relative',
+        openSource &&
+          'md:min-h-[max(34rem,calc(100dvh-13rem))] lg:min-h-[calc(100dvh-var(--page-top)-12rem)]',
+      )}
     >
       {claims.map((claim, index) => (
         <ClaimRow
@@ -115,6 +117,7 @@ export function ClaimList({
           claim={claim}
           number={index + 1}
           first={index === 0}
+          clearActions={actions != null && index === claims.length - 1}
           referenceById={referenceById}
           active={active}
           open={
@@ -171,7 +174,7 @@ export function ClaimList({
 
   return (
     // `--sources-w` is the Sources panel's width; rows, paper and reader all read it.
-    <div className="relative isolate [--sources-w:22rem] lg:[--sources-w:42rem]">
+    <div className="relative isolate [--sources-w:22rem] lg:[--actions-h:3.75rem] lg:[--sources-w:42rem]">
       {/* The paper: behind the claim column only (from `md`), never behind the panel. */}
       <div
         aria-hidden="true"
@@ -182,7 +185,7 @@ export function ClaimList({
         )}
       />
       {/* Top row: over the claims, the caveat and the corner (decision mark or edit controls);
-          over the panel, its name and the badge key. Stacks when narrow. */}
+          over the panel, its name. Stacks when narrow. */}
       <div className="grid gap-y-2 px-4 pt-4 pb-3 sm:px-6 md:grid-cols-[minmax(0,1fr)_var(--sources-w)] md:gap-x-6 md:px-0 md:pt-1.5 md:pb-2 lg:pt-1 lg:pb-1">
         <div className="flex flex-wrap items-start justify-end gap-x-3 gap-y-2 border-b border-outline-variant pb-3 md:mx-4 md:pb-1.5 lg:mx-5">
           {header ? <div className="min-w-0 flex-1 basis-64">{header}</div> : null}
@@ -197,20 +200,18 @@ export function ClaimList({
             />
           ) : null}
         </div>
-        {sourcesHeader ? (
-          <div className="flex items-end justify-end gap-3 md:justify-between md:self-end">
-            {/* A visual label only: each claim's sources are a list named for the claim. */}
-            <p aria-hidden="true" className="type-title-medium text-on-surface max-md:hidden">
-              Sources
-            </p>
-            {sourcesHeader}
-          </div>
-        ) : null}
+        {/* A visual label only: each claim's sources are a list named for the claim. */}
+        <p
+          aria-hidden="true"
+          className="type-title-medium text-on-surface max-md:hidden md:self-end"
+        >
+          Sources
+        </p>
       </div>
       {body}
       {/* Static on short screens (landscape phones, high zoom) so it never fills the viewport. */}
       {actions ? (
-        <div className="sticky bottom-0 z-10 rounded-b-lg border-t border-outline-variant bg-surface-container px-4 py-3 shadow-elevation-2 sm:px-6 md:mr-[calc(var(--sources-w)+1.5rem)] lg:py-2 [@media(max-height:500px)]:static">
+        <div className="sticky bottom-0 z-10 rounded-b-lg border-t border-outline-variant bg-surface-container px-4 py-3 shadow-elevation-2 sm:px-6 md:mr-[calc(var(--sources-w)+1.5rem)] lg:-mt-(--actions-h) lg:flex lg:min-h-(--actions-h) lg:flex-col lg:justify-center lg:py-2 [@media(max-height:500px)]:static">
           {actions}
         </div>
       ) : null}

@@ -19,6 +19,8 @@ export type ClaimRowProps = {
   claim: Claim
   number: number
   first: boolean
+  /** From `lg` the decision bar rides up beside this claim's sources, so keep its text clear. */
+  clearActions?: boolean
   referenceById: ReadonlyMap<ReferenceId, Reference>
   active: ActiveLink | null
   /** The open source, when it is one of this claim's. */
@@ -48,6 +50,7 @@ export function ClaimRow({
   claim,
   number,
   first,
+  clearActions = false,
   referenceById,
   active,
   open,
@@ -79,7 +82,13 @@ export function ClaimRow({
         'md:m-0 md:grid md:grid-cols-[minmax(0,1fr)_var(--sources-w)] md:gap-x-6 md:rounded-none md:border-0',
       )}
     >
-      <div className={cn('min-w-0', !first && 'md:border-t md:border-outline-variant')}>
+      <div
+        className={cn(
+          'min-w-0',
+          !first && 'md:border-t md:border-outline-variant',
+          clearActions && 'lg:pb-(--actions-h)',
+        )}
+      >
         {field ? (
           <ClaimField
             number={number}
