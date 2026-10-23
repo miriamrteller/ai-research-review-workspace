@@ -1,12 +1,11 @@
 // DecisionMark — the corner label on a decided (read-only) document: a tick for approved, a
 // lock for revision needed, with the word beside the icon so the state is never colour alone.
 // The who, when and why live in the status line under the question (QuestionHeading).
-import { CircleCheck, Lock } from 'lucide-react'
 import { cn } from '../../lib/cn'
-import { decisionLabel, decisionTone, type DecidedStatus } from './decision'
+import { decisionTone, statusIcon, statusLabel, type DecidedStatus } from './decision'
 
 export function DecisionMark({ status, className }: { status: DecidedStatus; className?: string }) {
-  const Icon = status === 'approved' ? CircleCheck : Lock
+  const Icon = statusIcon[status]
   return (
     <p
       className={cn(
@@ -16,7 +15,7 @@ export function DecisionMark({ status, className }: { status: DecidedStatus; cla
       )}
     >
       <Icon aria-hidden="true" className="size-4" />
-      {decisionLabel[status]}
+      {statusLabel[status]}
     </p>
   )
 }

@@ -141,7 +141,8 @@
   --md-ext-color-on-disagree-container: light-dark(#320046, #f9d8ff);
 
   /* Decision state, not a trust signal: green is reserved for "approved", the one place
-     where the checking is finished. Revision needed reuses the caution (amber) role. */
+     where the checking is finished. Revision needed uses the M3 error (red) role and
+     in review stays neutral grey; each state also has its own icon and word. */
   --md-ext-color-approved: light-dark(#006e28, #75dc81);
   --md-ext-color-on-approved: light-dark(#ffffff, #003911);
   --md-ext-color-approved-container: light-dark(#91f99b, #00531d);
