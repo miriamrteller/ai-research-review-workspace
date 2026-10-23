@@ -266,6 +266,12 @@ One line per commit: the piece, what the assistant produced, what the human chan
   labels. The open card holds the document, which scrolls inside it; the fixture documents are
   longer so the scrolling shows. Small-screen layout is not reworked further (out of the
   two-hour scope). AI implemented; Miriam specified.
+- Status colours (Miriam's instruction, 2026-10-23): the question header is tinted per review
+  state with a bar on its edge, and the status line starts with the state's icon: grey clock for
+  In review, green tick for Approved, red lock for Revision needed. Revision needed moved from
+  amber to the M3 error red on the header, the claims paper and the corner mark, so each state
+  has one look everywhere (`decision.ts`). Contrast tests added for the header pairs.
+  AI implemented, awaiting Miriam's review.
 
 ## Out of scope / known gaps
 

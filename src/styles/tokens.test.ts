@@ -152,7 +152,7 @@ describe.each(['light', 'dark'] as const)('extended colours · %s', (scheme) => 
 
   // The read-only claim paper is a 40% tint of these containers over the surface while the
   // claim text keeps on-surface; the full container is the worst case, so it is what is tested.
-  it.each(['approved', 'caution'] as const)(
+  it.each(['approved', 'error'] as const)(
     'on-surface on %s-container ≥ 4.5:1 (claim text on the tinted paper)',
     (name) => {
       expect(ratio('on-surface', `${name}-container`)).toBeGreaterThanOrEqual(TEXT_MIN)
@@ -160,12 +160,30 @@ describe.each(['light', 'dark'] as const)('extended colours · %s', (scheme) => 
   )
 
   // An edited claim's "Edited by … on …" line stays on the decided paper.
-  it.each(['approved', 'caution'] as const)(
+  it.each(['approved', 'error'] as const)(
     'on-surface-variant on %s-container ≥ 4.5:1 (edit byline on the tinted paper)',
     (name) => {
       expect(ratio('on-surface-variant', `${name}-container`)).toBeGreaterThanOrEqual(TEXT_MIN)
     },
   )
+
+  // The question header is the full container with on-X-container text and an X bar on its
+  // leading edge (grey in review, green approved, red revision needed).
+  it.each([
+    ['on-approved-container', 'approved-container'],
+    ['on-error-container', 'error-container'],
+    ['on-surface-variant', 'surface-container-highest'],
+  ] as const)('%s on %s ≥ 4.5:1 (status header text)', (fg, bg) => {
+    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(TEXT_MIN)
+  })
+
+  it.each([
+    ['approved', 'approved-container'],
+    ['error', 'error-container'],
+    ['outline', 'surface-container-highest'],
+  ] as const)('%s bar against %s ≥ 3:1 (status header edge)', (fg, bg) => {
+    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(NON_TEXT_MIN)
+  })
 
   it.each(EXTENDED.flatMap((name) => surfaceTiers.map((tier) => [name, tier] as const)))(
     '%s-container is distinguishable from %s (≥ 1.1:1, a fill, not a text pair)',
