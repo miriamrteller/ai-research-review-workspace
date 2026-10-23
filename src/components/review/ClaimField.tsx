@@ -1,12 +1,11 @@
 // ClaimField — one claim open for editing: a borderless textarea that grows with its text,
-// labelled "Claim n of N" and described by the claim's margin cards (ADR 002). The focused
+// labelled "Claim n" and described by the claim's margin cards (ADR 002). The focused
 // claim gets a 10% primary tint and a 2px primary line, and an outline in forced colours.
 import { useId, useLayoutEffect, useRef } from 'react'
 import { cn } from '../../lib/cn'
 
 export type ClaimFieldProps = {
   number: number
-  total: number
   value: string
   /** The margin cards' container, so a screen reader hears what the claim cites. */
   describedBy: string
@@ -19,7 +18,6 @@ export type ClaimFieldProps = {
 
 export function ClaimField({
   number,
-  total,
   value,
   describedBy,
   empty,
@@ -48,7 +46,7 @@ export function ClaimField({
       )}
     >
       <label htmlFor={id} className="type-label-large text-on-surface-variant">
-        Claim {number} of {total}
+        Claim {number}
       </label>
       <textarea
         id={id}

@@ -277,6 +277,9 @@ One line per commit: the piece, what the assistant produced, what the human chan
   amber to the M3 error red on the header, the claims paper and the corner mark, so each state
   has one look everywhere (`decision.ts`). Contrast tests added for the header pairs.
   AI implemented, awaiting Miriam's review.
+- Edit label (Miriam's choice, 2026-10-23): each claim's edit box is labelled "Claim 1" instead
+  of "Claim 1 of 3", matching what screen readers hear in the read view; ADR 002 and CLAUDE.md
+  updated. AI laid out the options and implemented; Miriam chose.
 
 ## Out of scope / known gaps
 

@@ -188,7 +188,7 @@ test.describe('keyboard operability', () => {
     await edit.focus()
     await page.keyboard.press('Enter')
 
-    const first = main.getByRole('textbox', { name: 'Claim 1 of 3' })
+    const first = main.getByRole('textbox', { name: 'Claim 1', exact: true })
     await expect(first).toBeFocused()
     await expect(main.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled()
     await page.keyboard.type(' Typed by keyboard.')

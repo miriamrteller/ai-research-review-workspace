@@ -143,7 +143,6 @@ export function ClaimList({
           field={
             editing && edit
               ? {
-                  total: claims.length,
                   empty: edit.emptyIds.has(claim.id),
                   onChange: (text) => edit.onTextChange(claim.id, text),
                   onEscape: edit.onDiscard,
