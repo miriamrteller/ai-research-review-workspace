@@ -1,6 +1,6 @@
 // ApproveChecklist — the body of the Approve dialog: the points approving means, as a bulleted
-// list, then one Base UI checkbox that confirms them all and an optional note saved with the
-// approval (Miriam's instruction). Approve stays disabled until the box is ticked. It renders
+// list, an optional note saved with the approval, then one Base UI checkbox at the end that
+// confirms them all (Miriam's instruction). Approve stays disabled until the box is ticked. It renders
 // inside the dialog popup, so closing the dialog clears the tick and the note.
 import { Checkbox } from '@base-ui/react/checkbox'
 import { Dialog } from '@base-ui/react/dialog'
@@ -41,6 +41,15 @@ export function ApproveChecklist({ points, busy, requestState, onApprove }: Appr
           ))}
         </ul>
       </div>
+      <TextAreaField
+        id={noteId}
+        label="Note (optional)"
+        supportingText="Saved with your name and the time."
+        rows={2}
+        value={note}
+        onChange={(event) => setNote(event.target.value)}
+        disabled={busy}
+      />
       <label
         htmlFor={boxId}
         className="flex min-h-10 cursor-default items-start gap-3 py-1.5 type-body-medium"
@@ -62,15 +71,6 @@ export function ApproveChecklist({ points, busy, requestState, onApprove }: Appr
         </Checkbox.Root>
         <span>I confirm all of the above.</span>
       </label>
-      <TextAreaField
-        id={noteId}
-        label="Note (optional)"
-        supportingText="Saved with your name and the time."
-        rows={2}
-        value={note}
-        onChange={(event) => setNote(event.target.value)}
-        disabled={busy}
-      />
       {requestState}
       <p id={hintId} className="type-body-small text-on-surface-variant">
         {confirmed ? 'Confirmed.' : 'Tick the box to confirm before you approve.'}

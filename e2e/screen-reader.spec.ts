@@ -355,26 +355,26 @@ test.describe('screen reader experience', () => {
     await expect(dialog).toBeVisible()
     await expect(dialog).toHaveAccessibleDescription(/tick the box to confirm/)
 
-    // The points are a bulleted list; one checkbox confirms them all, then an optional note.
+    // The points are a bulleted list, then an optional note; one checkbox at the end confirms all.
     await expect(dialog).toMatchAriaSnapshot(`
       - list "Approving means":
         - listitem: The claims are published as they are shown.
         - listitem: /read-only, with your name and the time recorded/
-      - checkbox "I confirm all of the above." [checked=false]
       - textbox "Note (optional)"
+      - checkbox "I confirm all of the above." [checked=false]
     `)
     const confirm = dialog.getByRole('button', { name: 'Approve' })
     await expect(confirm).toBeDisabled()
     await expect(confirm).toHaveAccessibleDescription('Tick the box to confirm before you approve.')
 
-    // Keyboard only: Space ticks the box, typing fills the note.
+    // Keyboard only: typing fills the note, Tab reaches the box, Space ticks it.
+    await dialog.getByRole('textbox', { name: 'Note (optional)' }).focus()
+    await page.keyboard.type('Looks right.')
+    await page.keyboard.press('Tab')
     const box = dialog.getByRole('checkbox', { name: 'I confirm all of the above.' })
-    await box.focus()
+    await expect(box).toBeFocused()
     await page.keyboard.press('Space')
     await expect(box).toBeChecked()
-    await page.keyboard.press('Tab')
-    await expect(dialog.getByRole('textbox', { name: 'Note (optional)' })).toBeFocused()
-    await page.keyboard.type('Looks right.')
     await expect(confirm).toBeEnabled()
     await expect(confirm).toHaveAccessibleDescription('Confirmed.')
     await confirm.focus()
