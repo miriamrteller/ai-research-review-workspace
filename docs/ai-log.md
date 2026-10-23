@@ -220,6 +220,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
   "Send for revision". Miriam reported a "not found" error on it; it did not reproduce on main in
   a fresh dev server, with or without saved edits, so AI added a test for revising after a saved
   edit and suggested restarting the local dev server. Miriam specified; AI implemented.
+- Question size (Miriam's choice, 2026-10-23): on desktop the question is now 22px (title large),
+  the same as the claim text, instead of 16px; below 1200px both stay 28px. AI recommended the
+  size against the type scale; Miriam chose it. AI kept it upright and regular weight, advising
+  against italic.
 
 ## Out of scope / known gaps
 
