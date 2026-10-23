@@ -116,7 +116,7 @@ export function ReviewActions({
   }
 
   return (
-    <div className="flex flex-wrap gap-3 px-4 sm:px-6 lg:px-0">
+    <div className="flex flex-wrap justify-end gap-3">
       <DecisionDialog
         trigger="Approve"
         triggerVariant="filled"

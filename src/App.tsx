@@ -38,16 +38,19 @@ function App() {
         />
       </header>
 
-      {/* Bottom padding keeps the last controls clear of the fixed feedback FAB (WCAG 2.4.11). */}
-      <main className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6 sm:pb-28 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pt-5 lg:pb-3">
+      {/* Bottom padding keeps the last controls clear of the fixed feedback FAB, which sits
+          higher below 1200px to clear the decision bar (WCAG 2.4.11). From lg, main scrolls
+          on its own, so its scroll padding keeps focus clear of the sticky decision bar. */}
+      <main className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6 sm:pb-40 lg:min-h-0 lg:flex-1 lg:scroll-pb-20 lg:overflow-y-auto lg:pt-5 lg:pb-3">
         <ReviewScreen />
       </main>
 
       {/* After main, so it is last in reading and tab order. Fixed from 600px up; below that
-          it sits at the end of the page so it can never cover content when zoomed. */}
+          it sits at the end of the page so it can never cover content when zoomed. Below 1200px
+          it rides above the sticky decision bar, which then spans the full width. */}
       <aside
         aria-label="Feedback"
-        className="flex justify-end px-4 pb-6 sm:fixed sm:right-6 sm:bottom-6 sm:z-10 sm:p-0"
+        className="flex justify-end px-4 pb-6 sm:fixed sm:right-6 sm:bottom-24 sm:z-10 lg:bottom-6 sm:p-0"
       >
         <WorkspaceFeedback />
       </aside>

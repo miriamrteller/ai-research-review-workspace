@@ -105,18 +105,20 @@ export function ReviewScreen() {
                 : { referenceId, claimId: claim.id },
             )
           }
+          actions={
+            data.status === 'review' ? (
+              <ReviewActions
+                pending={approve.isPending ? 'approve' : revise.isPending ? 'revise' : null}
+                error={approve.error ?? revise.error}
+                finalFocus={decisionRef}
+                onApprove={() =>
+                  approve.mutate({ claims: data.claims.map(({ id, text }) => ({ id, text })) })
+                }
+                onRevise={(reason) => revise.mutate({ reason })}
+              />
+            ) : null
+          }
         />
-        {data.status === 'review' && (
-          <ReviewActions
-            pending={approve.isPending ? 'approve' : revise.isPending ? 'revise' : null}
-            error={approve.error ?? revise.error}
-            finalFocus={decisionRef}
-            onApprove={() =>
-              approve.mutate({ claims: data.claims.map(({ id, text }) => ({ id, text })) })
-            }
-            onRevise={(reason) => revise.mutate({ reason })}
-          />
-        )}
       </article>
       <SourcePanel
         references={data.references}

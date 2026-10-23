@@ -136,6 +136,18 @@ One line per commit: the piece, what the assistant produced, what the human chan
   row (400px column), claim text one step smaller but still the largest, Sources 340px, the AI
   caveat moved to the bottom of the claims paper (Miriam's choice), nothing below 12px. AI
   generated the layout and screenshots; Miriam reviewed them and chose the caveat placement.
+- Decision bar on the claims card (Miriam's instruction, 2026-10-22): Approve and Revise are
+  the primary actions and must always be visible. AI researched five placements with mockups
+  and recommended a sticky bar under the claims; Miriam asked for it on the claims card itself.
+  Now the buttons sit on the card's bottom edge, sticky inside it, static on short screens.
+- Decision bar keeps focus clear (WCAG 2.4.11): below 1200px the Feedback button rides above
+  the bar, and scroll padding and main's bottom padding grow to match. AI implemented.
+- Decision bar tests: AI wrote e2e checks that both buttons are in view at the top and middle
+  of the claims at 1366x768, 1024x768 and 820x1180, and that the bar covers no focused control.
+- Decision bar after laptop fit (Miriam's standing rule to merge main in): the bar now sits
+  under the AI caveat on the claims paper, offset to the new 400px margin, a little shorter
+  from lg so the page still fits 1366x657 and 1440x789 with no scroll; main's own scroll
+  padding keeps focus clear of it. AI resolved the conflicts and measured.
 
 ## Out of scope / known gaps
 
