@@ -175,7 +175,7 @@ export function ClaimList({
 
   return (
     // `--sources-w` is the Sources panel's width; rows, paper and reader all read it.
-    <div className="relative isolate [--sources-w:22rem] lg:[--sources-w:42rem]">
+    <div className="relative isolate [--sources-w:22rem] lg:[--sources-w:43rem]">
       {/* The paper: behind the claim column only (from `md`), never behind the panel. */}
       <div
         aria-hidden="true"

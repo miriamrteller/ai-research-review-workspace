@@ -90,9 +90,13 @@ describe('ReviewScreen · reviewing', () => {
 
     // Claim 2: a lowered grade shows why, inside the card, so it is clear which source it sits with.
     if (claim2.certainty.value === 'high') throw new Error('fixture: claim 2 should be lowered')
-    expect(within(claimRows()[1]!).getByText(claim2.certainty.reasonLowered)).toBeInTheDocument()
+    expect(
+      within(claimRows()[1]!).getByText(claim2.certainty.reasonLowered, { exact: false }),
+    ).toBeInTheDocument()
     expect(barIn(2, namingRetro.title)).toHaveAccessibleDescription(
-      new RegExp(`^Low certainty ${claim2.certainty.reasonLowered} Verified Partial Agrees`),
+      new RegExp(
+        `^Low certainty Verified Partial Agrees Why lowered: ${claim2.certainty.reasonLowered}`,
+      ),
     )
 
     // Claim 3: the certainty in each of its two cards, weakest first; the unresolved source is
@@ -102,11 +106,9 @@ describe('ReviewScreen · reviewing', () => {
     expect(bars).toHaveLength(2)
     expect(bars[0]).toHaveAccessibleName(readinessChecklist.title)
     expect(bars[0]).toHaveAccessibleDescription(
-      /^Moderate certainty .* Unresolved Supported Agrees Full text unavailable/,
+      /^Moderate certainty Unresolved Supported Agrees Full text unavailable/,
     )
-    expect(bars[1]).toHaveAccessibleDescription(
-      /^Moderate certainty .* Verified Unsupported Neutral/,
-    )
+    expect(bars[1]).toHaveAccessibleDescription(/^Moderate certainty Verified Unsupported Neutral/)
   })
 
   it('hovers a claim and its sources light up; focusing a source lights up its claim and the words it backs', async () => {

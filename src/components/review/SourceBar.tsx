@@ -59,21 +59,8 @@ export function SourceBar({
         aria-hidden="true"
         className={cn('absolute top-2 right-2 size-4 transition-transform', open && 'rotate-180')}
       />
-      <span id={`${id}-certainty`} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pr-6">
-        <TrustBadge signal={certainty} />{' '}
-        {certainty.value === 'high' ? null : (
-          <span className="min-w-0 flex-1 basis-48 type-body-small text-on-surface-variant">
-            {certainty.reasonLowered}
-          </span>
-        )}
-        {edited ? (
-          <span className="basis-full type-label-medium text-on-surface-variant">
-            Edited, sources not re-checked
-          </span>
-        ) : null}
-      </span>
       {/* These lines are the same open, closed or compact: only the quotes come and go. */}
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pr-6">
+      <span className="flex flex-wrap items-start justify-between gap-x-2 pr-6">
         <span className="type-title-small text-on-surface">
           <button
             id={id}
@@ -81,8 +68,8 @@ export function SourceBar({
             aria-expanded={open}
             aria-describedby={
               open || compact
-                ? `${id}-certainty ${id}-signals`
-                : `${id}-certainty ${id}-signals ${id}-quotes`
+                ? `${id}-certainty ${id}-signals ${id}-why`
+                : `${id}-certainty ${id}-signals ${id}-why ${id}-quotes`
             }
             onClick={onToggle}
             onFocus={() => onHighlight(true)}
@@ -96,21 +83,36 @@ export function SourceBar({
             {publishedYear(reference.datedSource.publishedOn)}
           </span>
         </span>
-        <span id={`${id}-signals`} className="flex flex-wrap gap-1">
-          {/* Spaces between badges, so a screen reader reads them as separate words. */}
-          <TrustBadge signal={reference.verification} /> <TrustBadge signal={source.support} />{' '}
-          <TrustBadge signal={source.stance} />{' '}
-          {reference.availability === 'unavailable' ? (
-            <span className="inline-flex items-center gap-1 px-0.5 type-label-medium text-error">
-              <CircleAlert aria-hidden="true" className="size-3.5 shrink-0" />
-              Full text unavailable
-            </span>
-          ) : null}
+        {/* The claim's overall verdict, at the far right of the title line (Miriam's choice). */}
+        <span id={`${id}-certainty`} className="shrink-0">
+          <TrustBadge signal={certainty} />
         </span>
+      </span>
+      <span id={`${id}-signals`} className="flex flex-wrap gap-1 pr-6">
+        {/* Spaces between badges, so a screen reader reads them as separate words. */}
+        <TrustBadge signal={reference.verification} /> <TrustBadge signal={source.support} />{' '}
+        <TrustBadge signal={source.stance} />{' '}
+        {reference.availability === 'unavailable' ? (
+          <span className="inline-flex items-center gap-1 px-0.5 type-label-medium text-error">
+            <CircleAlert aria-hidden="true" className="size-3.5 shrink-0" />
+            Full text unavailable
+          </span>
+        ) : null}
+      </span>
+      {/* Why the certainty was lowered, and whether the claim changed since its sources were
+          checked (ADR 002). Empty for a high, unedited claim. */}
+      <span id={`${id}-why`} className="grid type-body-small text-on-surface-variant empty:hidden">
+        {certainty.value === 'high' ? null : (
+          <span className="italic">
+            <span className="font-medium not-italic">Why lowered:</span>{' '}
+            {certainty.reasonLowered}{' '}
+          </span>
+        )}
+        {edited ? <span className="type-label-medium">Edited, sources not re-checked</span> : null}
       </span>
       {/* Open, the quotes are shown in place in the document instead; compact leaves them out. */}
       {open || compact ? null : (
-        <span id={`${id}-quotes`} className="grid gap-1 lg:gap-0">
+        <span id={`${id}-quotes`} className="grid gap-1 border-l-2 border-outline pl-2 lg:gap-0">
           {source.evidence.map((e) => (
             <span key={e.excerpt} className="type-body-medium text-on-surface lg:type-body-small">
               “{e.excerpt}”{' '}
