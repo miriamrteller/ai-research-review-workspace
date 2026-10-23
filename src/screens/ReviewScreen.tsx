@@ -118,7 +118,8 @@ export function ReviewScreen() {
         active={active}
         openSource={openSource}
         onActiveChange={setActive}
-        header={<DocumentCaveat caveat={data.caveat} />}
+        // The caveat asks for human review; once approved, that review is done (Miriam).
+        header={data.status === 'approved' ? undefined : <DocumentCaveat caveat={data.caveat} />}
         onToggleSource={(claim, referenceId) =>
           setOpenSource((current) =>
             current?.referenceId === referenceId && current.claimId === claim.id

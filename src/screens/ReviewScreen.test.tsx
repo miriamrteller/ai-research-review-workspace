@@ -320,6 +320,8 @@ describe('ReviewScreen · deciding', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Revise' })).not.toBeInTheDocument()
+    // Once a person has approved it, the "needs human review" caveat no longer applies.
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 

@@ -304,6 +304,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
   fixtures is "Prof. I. C. Everything" instead of "Reviewer (fictional)". AI renamed it in the
   handlers, fixtures and tests.
 
+- AI caveat after approval (Miriam, 2026-10-23: "once it's approved we don't need the ai
+  disclaimer anymore"): the "AI-generated answer, needs human review" note is hidden once the
+  review is approved, and stays while in review or sent back. AI built it.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the
