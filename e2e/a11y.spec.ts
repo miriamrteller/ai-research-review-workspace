@@ -1,4 +1,4 @@
-import { expect, formatViolations, test } from './fixtures'
+import { expect, formatViolations, revealTopBar, test } from './fixtures'
 
 /**
  * Automated WCAG 2.0 / 2.1 / 2.2 A + AA scan in a real browser.
@@ -110,6 +110,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
 
   test('theme menu open', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
+    await revealTopBar(page)
     await page.getByRole('button', { name: /^Theme:/ }).click()
     await page.getByRole('menu').waitFor()
     const { violations } = await makeAxe().analyze()
@@ -118,6 +119,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
 
   test('color scheme select open', async ({ page, gotoApp, makeAxe }) => {
     await gotoApp()
+    await revealTopBar(page)
     await page.getByRole('combobox', { name: 'Scheme' }).click()
     await page.getByRole('listbox').waitFor()
     const { violations } = await makeAxe().analyze()

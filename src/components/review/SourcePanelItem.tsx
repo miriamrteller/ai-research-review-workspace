@@ -51,12 +51,14 @@ export function SourcePanelItem({
       className={cn(
         // A bar when closed; when open the bar stays as a top bar above the paper of full text.
         'bg-surface-container-high',
+        // From `lg` an open item fills the rest of the panel, so its full text gets the height.
+        'lg:flex lg:flex-col lg:data-[open]:min-h-0 lg:data-[open]:flex-1',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
         highlighted && 'bg-primary/8 outline-2 -outline-offset-2 outline-primary',
       )}
     >
-      <Accordion.Header className="m-0 px-3 pt-2 pb-1">
-        <Accordion.Trigger className="grid w-full gap-1 rounded-sm text-left hover:bg-on-surface/8">
+      <Accordion.Header className="m-0 px-3 pt-2 pb-1 lg:pt-1.5 lg:pb-0.5">
+        <Accordion.Trigger className="grid w-full gap-1 rounded-sm text-left hover:bg-on-surface/8 lg:gap-0.5">
           <span className="flex items-start justify-between gap-2">
             <span className="type-title-small text-on-surface">{reference.title}</span>
             <ChevronDown
@@ -74,13 +76,13 @@ export function SourcePanelItem({
         </Accordion.Trigger>
       </Accordion.Header>
       {/* Outside the heading, so the heading's name is the source alone (WCAG 2.4.6). */}
-      <p className="px-3 pb-2 type-body-small">
+      <p className="px-3 pb-2 type-body-small lg:pb-1">
         {reference.availability === 'available' ? (
           <a
             href={reference.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-xs text-primary underline underline-offset-2"
+            className="inline-flex min-h-6 items-center gap-1 rounded-xs text-primary underline underline-offset-2"
           >
             Open original
             <ExternalLink aria-hidden="true" className="size-3.5" />
@@ -91,8 +93,8 @@ export function SourcePanelItem({
         )}
       </p>
 
-      <Accordion.Panel>
-        <div className="px-3 pb-2">
+      <Accordion.Panel className="lg:flex lg:min-h-0 lg:flex-col">
+        <div className="px-3 pb-2 lg:pb-1.5">
           <SourceCitations referenceId={reference.id} claims={claims} />
         </div>
         {reference.availability === 'available' ? (

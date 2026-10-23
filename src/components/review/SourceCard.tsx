@@ -4,7 +4,6 @@
 import { CircleAlert } from 'lucide-react'
 import type { ClaimSource, Grade, Reference } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
-import { ClaimCertainty } from './ClaimCertainty'
 import { TrustBadge } from './TrustBadge'
 import { publishedYear, studyDesignLabel } from './labels'
 
@@ -43,7 +42,7 @@ export function SourceCard({
       onBlur={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'grid w-full gap-3 rounded-md border-2 bg-surface-container-lowest p-3 text-left',
+        'grid w-full gap-3 rounded-md border-2 bg-surface-container-lowest p-3 text-left lg:gap-0.5 lg:px-2.5 lg:py-1.5',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
         check === 'verified' && 'border-outline',
         check === 'unresolved' && 'border-caution',
@@ -52,18 +51,22 @@ export function SourceCard({
         open && 'bg-surface-container-high',
       )}
     >
-      <ClaimCertainty certainty={certainty} />
-      <span className="grid gap-0.5">
+      {/* Every badge in one row: the claim's certainty first, then this source's signals. */}
+      <span className="flex flex-wrap gap-1">
+        <TrustBadge signal={certainty} />
+        <TrustBadge signal={reference.verification} />
+        <TrustBadge signal={source.support} />
+        {source.stance.value === 'contrasting' ? <TrustBadge signal={source.stance} /> : null}
+      </span>
+      {certainty.value === 'high' ? null : (
+        <span className="type-body-small text-on-surface-variant">{certainty.reasonLowered}</span>
+      )}
+      <span className="grid">
         <span className="type-title-small text-on-surface">{reference.title}</span>
         <span className="type-body-small text-on-surface-variant">
           {studyDesignLabel[reference.datedSource.value]} ·{' '}
           {publishedYear(reference.datedSource.publishedOn)}
         </span>
-      </span>
-      <span className="flex flex-wrap gap-1">
-        <TrustBadge signal={reference.verification} />
-        <TrustBadge signal={source.support} />
-        {source.stance.value === 'contrasting' ? <TrustBadge signal={source.stance} /> : null}
       </span>
       {reference.availability === 'unavailable' ? (
         <span className="flex items-center gap-1 type-label-medium text-error">

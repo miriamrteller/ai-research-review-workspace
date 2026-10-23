@@ -99,7 +99,7 @@ export function TrustBadge({ signal, className }: TrustBadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-sm px-2 py-0.5 type-label-medium whitespace-nowrap',
+        'inline-flex items-center gap-1 rounded-sm px-2 py-0.5 lg:px-1.5 type-label-medium whitespace-nowrap',
         tone,
         className,
       )}
