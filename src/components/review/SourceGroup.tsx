@@ -10,7 +10,6 @@ import { isEdited } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
 import { isBarHighlighted } from '../../lib/linkedHighlight'
-import { CertaintyHead } from './CertaintyHead'
 import { ClaimSourcesEmpty } from './ClaimSourcesEmpty'
 import { SourceBar } from './SourceBar'
 import { SourceReader } from './SourceReader'
@@ -51,9 +50,6 @@ export function SourceGroup({
       id={`${claim.id}-sources`}
       className="grid gap-1.5 border-t border-outline-variant px-3 pb-3 md:border-0 md:px-0 md:py-1.5 lg:gap-1 lg:py-1"
     >
-      <div className={hidden}>
-        <CertaintyHead certainty={claim.certainty} edited={isEdited(claim)} />
-      </div>
       {sources.length === 0 ? (
         <div className={cn('px-3 pb-3', hidden)}>
           <ClaimSourcesEmpty />
@@ -78,6 +74,8 @@ export function SourceGroup({
             ) : (
               <li key={reference.id} className={cn(sourceCard, hidden)}>
                 <SourceBar
+                  certainty={claim.certainty}
+                  edited={isEdited(claim)}
                   claimId={claim.id}
                   reference={reference}
                   source={source}

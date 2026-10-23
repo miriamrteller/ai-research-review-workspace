@@ -6,7 +6,7 @@
 // the title alone; the badges and quotes are its description, so nothing is read twice.
 // Compact, it leaves out the quotes, for the list of every source beside an open one.
 import { ChevronDown, CircleAlert } from 'lucide-react'
-import type { ClaimId, ClaimSource, Reference } from '../../api/reviewDocument'
+import type { ClaimId, ClaimSource, Grade, Reference } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import { TrustBadge } from './TrustBadge'
 import { publishedYear, studyDesignLabel } from './labels'
@@ -20,7 +20,12 @@ export type SourceBarProps = {
   highlighted: boolean
   onToggle: () => void
   onHighlight: (on: boolean) => void
-  /** One line, badges then title, for the list of all sources beside an open one. */
+  /** The claim's certainty, shown in every card so it is never unclear which source it sits
+   * with (Miriam, 2026-10-23). */
+  certainty: Grade
+  /** The claim was edited after its sources were checked (ADR 002). */
+  edited: boolean
+  /** Leaves out the quotes, for the list of all sources beside an open one. */
   compact?: boolean
 }
 
@@ -32,6 +37,8 @@ export function SourceBar({
   highlighted,
   onToggle,
   onHighlight,
+  certainty,
+  edited,
   compact = false,
 }: SourceBarProps) {
   const id = sourceBarId(claimId, reference.id) + (compact ? '-compact' : '')
@@ -43,23 +50,40 @@ export function SourceBar({
       onPointerLeave={() => onHighlight(false)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        'relative grid gap-0.5 px-3 py-1.5 hover:bg-on-surface/8 lg:py-1',
+        'relative grid gap-0.5 px-3 py-1.5 hover:bg-on-surface/8 lg:gap-0 lg:py-1',
         'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard',
         highlighted && 'bg-primary/8 inset-ring-2 inset-ring-primary hover:bg-primary/8',
       )}
     >
       <ChevronDown
         aria-hidden="true"
-        className={cn('absolute top-2.5 right-2 size-4 transition-transform', open && 'rotate-180')}
+        className={cn('absolute top-2 right-2 size-4 transition-transform', open && 'rotate-180')}
       />
-      {/* The first line is the same open, closed or compact: only the quotes come and go. */}
+      <span id={`${id}-certainty`} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pr-6">
+        <TrustBadge signal={certainty} />{' '}
+        {certainty.value === 'high' ? null : (
+          <span className="min-w-0 flex-1 basis-48 type-body-small text-on-surface-variant">
+            {certainty.reasonLowered}
+          </span>
+        )}
+        {edited ? (
+          <span className="basis-full type-label-medium text-on-surface-variant">
+            Edited, sources not re-checked
+          </span>
+        ) : null}
+      </span>
+      {/* These lines are the same open, closed or compact: only the quotes come and go. */}
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pr-6">
         <span className="type-title-small text-on-surface">
           <button
             id={id}
             type="button"
             aria-expanded={open}
-            aria-describedby={open || compact ? `${id}-signals` : `${id}-signals ${id}-quotes`}
+            aria-describedby={
+              open || compact
+                ? `${id}-certainty ${id}-signals`
+                : `${id}-certainty ${id}-signals ${id}-quotes`
+            }
             onClick={onToggle}
             onFocus={() => onHighlight(true)}
             onBlur={() => onHighlight(false)}

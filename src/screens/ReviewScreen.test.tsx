@@ -71,7 +71,7 @@ describe('ReviewScreen · reviewing', () => {
     for (const claim of doc.claims) expect(screen.getByText(claim.text)).toBeInTheDocument()
   })
 
-  it('sees each claim with its sources beside it: certainty once, then every badge, the title and the quote', async () => {
+  it('sees each claim with its sources beside it: each card with its claim certainty, every badge, the title and the quote', async () => {
     renderWithProviders(<ReviewScreen />)
     await loaded()
     // Claim 1: one verified, supported source; high certainty needs no reason.
@@ -79,28 +79,34 @@ describe('ReviewScreen · reviewing', () => {
     expect(barsIn(1)).toHaveLength(1)
     const bar = barIn(1, quarterlyReview.title)
     expect(bar).toHaveAttribute('aria-expanded', 'false')
-    // Named by its title alone; its badges and quotes are read once, as its description.
+    // Named by its title alone; the certainty, badges and quotes are read once, as its description.
     expect(bar).toHaveAccessibleName(quarterlyReview.title)
     expect(bar).toHaveAccessibleDescription(
-      new RegExp(`^Verified Supported Agrees .*${claim1.sources[0]!.evidence[0]!.excerpt}`),
+      new RegExp(
+        `^High certainty Verified Supported Agrees .*${claim1.sources[0]!.evidence[0]!.excerpt}`,
+      ),
     )
     expect(within(sourcesOf(1)).getByText(/Internal review · 2026/)).toBeInTheDocument()
 
-    // Claim 2: a lowered grade shows why, once for the claim, not on every bar.
+    // Claim 2: a lowered grade shows why, inside the card, so it is clear which source it sits with.
     if (claim2.certainty.value === 'high') throw new Error('fixture: claim 2 should be lowered')
     expect(within(claimRows()[1]!).getByText(claim2.certainty.reasonLowered)).toBeInTheDocument()
-    expect(barIn(2, namingRetro.title)).toHaveAccessibleDescription(/^Verified Partial Agrees/)
+    expect(barIn(2, namingRetro.title)).toHaveAccessibleDescription(
+      new RegExp(`^Low certainty ${claim2.certainty.reasonLowered} Verified Partial Agrees`),
+    )
 
-    // Claim 3: certainty once for two sources, weakest first; the unresolved source is
+    // Claim 3: the certainty in each of its two cards, weakest first; the unresolved source is
     // flagged without a click, and the one lowest value sits beside a top value of another.
-    expect(within(claimRows()[2]!).getAllByText('Moderate certainty')).toHaveLength(1)
+    expect(within(claimRows()[2]!).getAllByText('Moderate certainty')).toHaveLength(2)
     const bars = barsIn(3)
     expect(bars).toHaveLength(2)
     expect(bars[0]).toHaveAccessibleName(readinessChecklist.title)
     expect(bars[0]).toHaveAccessibleDescription(
-      /^Unresolved Supported Agrees Full text unavailable/,
+      /^Moderate certainty .* Unresolved Supported Agrees Full text unavailable/,
     )
-    expect(bars[1]).toHaveAccessibleDescription(/^Verified Unsupported Neutral/)
+    expect(bars[1]).toHaveAccessibleDescription(
+      /^Moderate certainty .* Verified Unsupported Neutral/,
+    )
   })
 
   it('hovers a claim and its sources light up; focusing a source lights up its claim and the words it backs', async () => {

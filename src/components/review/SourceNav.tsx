@@ -9,7 +9,6 @@ import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
 import { isBarHighlighted } from '../../lib/linkedHighlight'
 import { weakestFirst } from '../../lib/sourceOrder'
-import { CertaintyHead } from './CertaintyHead'
 import { SourceBar } from './SourceBar'
 import { sourceCard } from './sourceCard'
 
@@ -46,11 +45,6 @@ export function SourceNav({
             key={claim.id}
             className={hasOpen ? 'md:flex md:min-h-0 md:flex-1 md:flex-col' : 'max-md:hidden'}
           >
-            {/* The same head as the claim's band, so nothing moves; the claim number is for
-                screen readers only, as the claims carry no visible number. */}
-            <div className="max-md:hidden">
-              <CertaintyHead certainty={claim.certainty} edited={isEdited(claim)} />
-            </div>
             <ul
               aria-label={`Claim ${index + 1} sources`}
               className="grid gap-1.5 md:flex md:min-h-0 md:flex-1 md:flex-col lg:gap-1"
@@ -67,6 +61,8 @@ export function SourceNav({
                 return [
                   <li key={reference.id} className={cn(sourceCard, 'max-md:hidden')}>
                     <SourceBar
+                      certainty={claim.certainty}
+                      edited={isEdited(claim)}
                       compact
                       claimId={claim.id}
                       reference={reference}

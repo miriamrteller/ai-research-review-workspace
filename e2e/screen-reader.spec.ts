@@ -134,11 +134,11 @@ test.describe('screen reader experience', () => {
     await waitForApi(page)
     await waitForDocument(page)
 
-    // A source bar: named by its title, described by its badges and quote, and its state
+    // A source bar: named by its title, described by its certainty, badges and quote, and its state
     // says whether the source is open.
     const bar = firstBar(page)
     await expect(bar).toHaveAccessibleName(quarterly.title)
-    await expect(bar).toHaveAccessibleDescription(/^Verified Supported Agrees /)
+    await expect(bar).toHaveAccessibleDescription(/^High certainty Verified Supported Agrees /)
     await expect(bar).toHaveAttribute('aria-expanded', 'false')
     await bar.click()
     await expect(firstBar(page)).toHaveAttribute('aria-expanded', 'true')

@@ -8,6 +8,7 @@ import { ExternalLink } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { Claim, ClaimSource, Reference } from '../../api/reviewDocument'
+import { isEdited } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import { SourceBar } from './SourceBar'
 import { SourceFullText } from './SourceFullText'
@@ -74,6 +75,8 @@ export function SourceReader({
       )}
     >
       <SourceBar
+        certainty={claim.certainty}
+        edited={isEdited(claim)}
         claimId={claim.id}
         reference={reference}
         source={source}
