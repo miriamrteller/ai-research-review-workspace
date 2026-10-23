@@ -123,7 +123,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     await main.getByRole('button', { name: 'Approve', exact: true }).click()
     for (const box of await page.getByRole('dialog').getByRole('checkbox').all()) await box.check()
     await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
-    await main.getByText(/Edited by Reviewer/).waitFor()
+    await main.getByText(/Edited by Prof\. I\. C\. Everything/).waitFor()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])
   })
@@ -135,7 +135,7 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
     await page
       .getByRole('main')
-      .getByText(/^Approved by Reviewer/)
+      .getByText(/^Approved by Prof\. I\. C\. Everything/)
       .waitFor()
     const { violations } = await makeAxe().analyze()
     expect(violations, formatViolations(violations)).toEqual([])

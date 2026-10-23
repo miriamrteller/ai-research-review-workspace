@@ -300,6 +300,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
   claim, and the same number before its source card's title. Visual only; screen readers already
   hear each claim's sources as a named list. AI built; Miriam chose.
 
+- Mock reviewer name (Miriam's idea, 2026-10-23): the signed-in reviewer in the mock and
+  fixtures is "Prof. I. C. Everything" instead of "Reviewer (fictional)". AI renamed it in the
+  handlers, fixtures and tests.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the

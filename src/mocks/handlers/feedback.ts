@@ -8,7 +8,7 @@ import { applyScenario } from '../applyScenario'
  * author and ISO timestamp on every record (Miriam's rule for user actions).
  */
 
-const REVIEWER = 'Reviewer (fictional)'
+const REVIEWER = 'Prof. I. C. Everything'
 
 export type FeedbackRecord = FeedbackInput & FeedbackReceipt
 

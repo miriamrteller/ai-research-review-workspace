@@ -5,7 +5,7 @@ import { Stance } from './signals'
 
 /** The one place a function test belongs: the fixture parses, a bad shape fails where expected. */
 describe('ReviewDocument schema', () => {
-  const action = { by: 'Reviewer (fictional)', at: '2026-10-22T18:30:00.000Z' }
+  const action = { by: 'Prof. I. C. Everything', at: '2026-10-22T18:30:00.000Z' }
 
   it('parses the fixture in review, approved and revision-needed states', () => {
     expect(ReviewDocument.safeParse(reviewDocumentFixture).success).toBe(true)
@@ -29,7 +29,7 @@ describe('ReviewDocument schema', () => {
     const result = ReviewDocument.safeParse({
       ...reviewDocumentFixture,
       status: 'approved',
-      approval: { by: 'Reviewer (fictional)' },
+      approval: { by: 'Prof. I. C. Everything' },
     })
     expect(result.success).toBe(false)
     if (!result.success) expect(result.error.issues[0]?.path).toEqual(['approval', 'at'])

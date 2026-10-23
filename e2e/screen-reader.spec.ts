@@ -380,7 +380,7 @@ test.describe('screen reader experience', () => {
     await page.keyboard.press('Enter')
 
     await expect(dialog).toBeHidden()
-    const status = page.getByRole('main').getByText(/^Approved by Reviewer \(fictional\) on/)
+    const status = page.getByRole('main').getByText(/^Approved by Prof\. I\. C\. Everything on/)
     await expect(status).toBeVisible()
     await expect(status.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}T/)
     expect(await focusedDescription(page)).toMatch(/^p "Approved by/)

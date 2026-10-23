@@ -13,7 +13,7 @@ export const setReviewDocumentState = (state: DocumentState) => {
 }
 
 /** One reviewer, one tab (ADR 002): the mock knows who is signed in. */
-const REVIEWER = 'Reviewer (fictional)'
+const REVIEWER = 'Prof. I. C. Everything'
 const actionNow = () => ({ by: REVIEWER, at: new Date().toISOString() })
 
 /** Call in test setup so each test starts from the fixture. */

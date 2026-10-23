@@ -314,7 +314,7 @@ describe('ReviewScreen · deciding', () => {
     expect(await axe(document.body)).toHaveNoViolations()
     await user.click(within(reopened).getByRole('button', { name: 'Approve' }))
 
-    const status = await screen.findByText(/^Approved by Reviewer \(fictional\) on$/)
+    const status = await screen.findByText(/^Approved by Prof\. I\. C\. Everything on$/)
     expect(status).toHaveFocus() // the outcome is read out, focus is not dropped
     expect(within(status).getByText(/\d/).tagName).toBe('TIME')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -344,7 +344,9 @@ describe('ReviewScreen · deciding', () => {
     await user.type(reason, 'Claim 2 overstates what the retrospective found.')
     await user.click(within(dialog).getByRole('button', { name: 'Send for revision' }))
 
-    const status = await screen.findByText(/^Revision needed\. Sent back by Reviewer/)
+    const status = await screen.findByText(
+      /^Revision needed\. Sent back by Prof\. I\. C\. Everything/,
+    )
     expect(status).toHaveFocus()
     expect(status).toHaveTextContent('Claim 2 overstates what the retrospective found.')
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
@@ -504,9 +506,9 @@ describe('ReviewScreen · editing claims', () => {
     await confirmEveryPoint(user, dialog)
     await user.click(within(dialog).getByRole('button', { name: 'Approve' }))
 
-    expect(await screen.findByText(/^Approved by Reviewer \(fictional\) on$/)).toHaveFocus()
+    expect(await screen.findByText(/^Approved by Prof\. I\. C\. Everything on$/)).toHaveFocus()
     const claimText = screen.getByText(reworded, { exact: false })
-    expect(claimText).toHaveTextContent(/Edited by Reviewer \(fictional\) on/)
+    expect(claimText).toHaveTextContent(/Edited by Prof\. I\. C\. Everything on/)
     expect(within(claimText).getByText(/\d:\d\d/).tagName).toBe('TIME')
     expect(within(claimRows()[0]!).getByText('Edited, sources not re-checked')).toBeInTheDocument()
     expect(
@@ -536,7 +538,9 @@ describe('ReviewScreen · editing claims', () => {
     )
     await user.click(within(dialog).getByRole('button', { name: 'Send for revision' }))
 
-    const status = await screen.findByText(/^Revision needed\. Sent back by Reviewer/)
+    const status = await screen.findByText(
+      /^Revision needed\. Sent back by Prof\. I\. C\. Everything/,
+    )
     expect(status).toHaveFocus()
     expect(status).toHaveTextContent('Unresolved sources, redo claim 2')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
