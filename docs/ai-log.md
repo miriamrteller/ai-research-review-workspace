@@ -174,6 +174,20 @@ One line per commit: the piece, what the assistant produced, what the human chan
   controls or the Approved/Revision needed mark) one top row that wraps when narrow, dropped the
   first-claim float spacer, updated the screen-reader tree, added an e2e check that the caveat is
   fully in view at rest, and measured 1366x657 and 1440x789 with no scroll. Awaiting review.
+- Stance rename (Miriam's instruction, 2026-10-23): she found "Supported" (claim support) and
+  "Supporting" (stance) too similar. AI researched the conventions (FNC-1 agree/disagree, NLI
+  neutral; only scite says supporting) and renamed the stance values to agrees, disagrees and
+  neutral in the schema, labels, badge, card and fixture, with a schema test and a badge key test.
+  Claim support is unchanged.
+- Disagree token (Miriam's instruction, 2026-10-23): AI renamed the purple palette role from
+  `contrast` (scite's "contrasting", and easy to confuse with contrast ratio) to `disagree` in
+  `material.css`, the Tailwind mapping, the badge and the token contrast test. Same colours.
+- Badge key order (Miriam's instruction, 2026-10-23): she asked for GRADE first, then the
+  margin signals, then the panel one. AI checked it against legend practice (match the order
+  marks are read on screen) and reordered the key to Certainty, Reference check, Claim support,
+  Stance, the same left-to-right order as the badges on a card, with a test for the order.
+- Docs for the stance rename and key order (Miriam's instruction, 2026-10-23): AI updated
+  `docs/research.md` and the README's badge key line. Past log lines keep the old words as history.
 
 ## Out of scope / known gaps
 

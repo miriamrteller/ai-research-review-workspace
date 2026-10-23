@@ -56,7 +56,7 @@ export function SourceCard({
         <TrustBadge signal={certainty} />
         <TrustBadge signal={reference.verification} />
         <TrustBadge signal={source.support} />
-        {source.stance.value === 'contrasting' ? <TrustBadge signal={source.stance} /> : null}
+        {source.stance.value === 'disagrees' ? <TrustBadge signal={source.stance} /> : null}
       </span>
       {certainty.value === 'high' ? null : (
         <span className="type-body-small text-on-surface-variant">{certainty.reasonLowered}</span>

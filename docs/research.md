@@ -48,7 +48,7 @@ How the design developed:
 4. **Never show the model's own confidence.** LLM confidence is skewed high, usually stated as 80 to 100%.
 5. **A failed reference check is a warning, not a lower score.**
 6. **Use words, per claim, with reasons**, not percentages on prose.
-7. **Also show source type, date and stance:** type (meta-analysis, RCT, preprint and so on), year, and whether the source supports, contrasts with or only mentions the claim. Flag preprints.
+7. **Also show source type, date and stance:** type (meta-analysis, RCT, preprint and so on), year, and whether the source agrees with, disagrees with or only mentions the claim (stance: Agrees, Disagrees, Neutral). Flag preprints.
 8. **Hover alone is not accessible.** Touch screens can't hover, and keyboard users need focus or Enter (WCAG 2.1.1). Content that appears on hover must be dismissible, hoverable and persistent (WCAG 1.4.13). Important content belongs in a click-to-open "toggletip", not a tooltip.
 9. **Highlights need extra text for screen readers.** Most screen readers don't announce `<mark>`, so the cited passage needs hidden "start/end of cited passage" text. A highlight must not rely on colour alone (WCAG 1.4.1).
 10. **Margin cards and inline chips are a trade-off.** Margin cards show trust for every claim at a glance, but need a wide screen and a card order in the code that follows the claims. Inline chips work at any width, but hide trust until clicked.
