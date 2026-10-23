@@ -254,6 +254,11 @@ One line per commit: the piece, what the assistant produced, what the human chan
   at `lg`, quotes are body-small there, bars are tighter, and while a source is open every
   source stays in view on one line above the document (SourceNav). AI measured, proposed the
   options and implemented; Miriam chose.
+- Quieter edited tone (Miriam's instruction, 2026-10-23): she found the edited claims' mauve tint
+  too overt and asked to merge the recommended option. AI compared three options (neutral outline,
+  per-claim change bar, grey tint) with contrast checks and recommended the neutral outline: the
+  paper keeps its normal fill with an `outline` border, the mark uses `secondary-container`, and
+  the disclaimer sits on `surface-container-highest`. AI implemented; Miriam chose to merge.
 
 ## Out of scope / known gaps
 
