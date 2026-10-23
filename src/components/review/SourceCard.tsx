@@ -2,12 +2,14 @@
 // the reviewer needs is inside the one outline: the claim's certainty and why it was lowered,
 // the title with type and year, and the trust badges, always visible (ADR 001).
 import { CircleAlert } from 'lucide-react'
-import type { ClaimSource, Grade, Reference } from '../../api/reviewDocument'
+import type { ClaimId, ClaimSource, Grade, Reference } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import { TrustBadge } from './TrustBadge'
 import { publishedYear, studyDesignLabel } from './labels'
+import { sourceCardId } from './sourceLinkIds'
 
 export type SourceCardProps = {
+  claimId: ClaimId
   reference: Reference
   source: ClaimSource
   /** Certainty of the claim this card belongs to (GRADE). */
@@ -21,6 +23,7 @@ export type SourceCardProps = {
 }
 
 export function SourceCard({
+  claimId,
   reference,
   source,
   certainty,
@@ -34,6 +37,7 @@ export function SourceCard({
   return (
     <button
       type="button"
+      id={sourceCardId(claimId, reference.id)}
       aria-expanded={open}
       onClick={onOpen}
       onPointerEnter={() => onHighlight(true)}

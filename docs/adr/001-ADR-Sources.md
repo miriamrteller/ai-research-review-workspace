@@ -1,6 +1,6 @@
 # ADR 001: Sources as margin cards with always-visible trust signals
 
-Status: Accepted · Date: 2026-10-22
+Status: Proposed · Date: 2026-10-22 · Last revised: 2026-10-23
 
 ## Context
 
@@ -15,7 +15,7 @@ Show each claim's sources as cards in a left margin, aligned with the claim, wit
 - margin card: Always shows the trust badges below. Click or press Enter on the card opens that source in the side panel.
 - Linked highlight: hover or focus on a card or panel item highlights its claim line, and the other way round. Hover is extra, never the only way to reach anything (and may be cut from this prototype).
 - Side panel: an expandable list (accordion), one item per source with title, source link and badges. Expanding an item shows the full document, scrolled to the cited passage, which is highlighted and focused.
-- Narrow screens: need new design after this prototype.
+- Narrow screens: on trial, see "Trial: claim chips on narrow screens" below.
 
 ## Alternatives considered
 
@@ -31,3 +31,19 @@ Show each claim's sources as cards in a left margin, aligned with the claim, wit
 - Accessibility is ensured. A source can't appear without its trust badges.
 - We would need to redesign for narrow screens, possibly using one of the alternatives considered. Also, this prototype uses fake data; it would need verifying with a true workflow and real data to see if it holds up.
 - The badges can be misread. We are assuming that the user has been trained on the meaning of these badges. It may be a good idea to add a key to the page on another iteration. Alternatively, hovering over a badge could give the user more information as to what it refers to.
+
+## Trial: claim chips on narrow screens
+
+After the build, the margin cards and the side panel repeated each other. Below the medium-expanded window class (840px), a phone or small tablet, the margin cards are replaced by an inline chip per source under each claim. Laptops and large tablets keep the margin cards. We will compare the two in the real app and add to this record once we see how it holds up.
+
+- Every bar in the Sources panel carries all of its source's badges at every width: its number, the reference check, and per citing claim the certainty, support and stance.
+- A chip shows the source's panel number, a short title, and its one weakest signal as icon, colour and word. The bar has the rest, so the chip stays on one line.
+- Hover or focus on a chip highlights its panel bar. Click or Enter opens the source at the highlighted passage, and "Back to claim n" returns focus to the chip.
+
+## Changelog
+
+| Date       | Author | Change                                                                            |
+| ---------- | ------ | --------------------------------------------------------------------------------- |
+| 2026-10-22 | Miriam | First version.                                                                    |
+| 2026-10-22 | Miriam | Status corrected from Accepted to Proposed. Narrow-screen claim chip trial added. |
+| 2026-10-23 | Miriam | All badges in every panel bar. Chips show number, short title and weakest signal. |

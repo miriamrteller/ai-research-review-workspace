@@ -59,27 +59,45 @@ test.describe('keyboard operability', () => {
     await expect(page.getByRole('status').filter({ hasText: 'API ok' })).toBeVisible()
     await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
 
-    // Edit sits in the claim box's top-right corner, so it comes first. Cards go claim by claim (weakest first inside a claim, each naming the claim's certainty
-    // first), then the decision buttons, then the panel: each source's
-    // header button followed by its link when it has one.
+    // Names here are text content, so a numbered control reads "Source 2:2 Title": the hidden
+    // "Source 2:" then the visible number. Badge key, then Edit in the claim box's top-right corner. From 840px, margin cards go claim
+    // by claim (weakest first inside a claim, each naming the claim's certainty and badges, then
+    // the source). Below 840px the chips take their place, in the same order, each named by its
+    // panel number, title and weakest signal. Then the decision buttons, then the panel: each
+    // source's numbered bar with all its badges, followed by its link when it has one.
+    const wide = (page.viewportSize()?.width ?? 0) >= 840
+    const sourceStops: RegExp[] = wide
+      ? [
+          new RegExp(`High certainty.*Verified.*Supported.*${quarterly.title}`),
+          new RegExp(`Low certainty.*Verified.*Partial.*${naming.title}`),
+          new RegExp(
+            `Moderate certainty.*Unresolved.*Supported.*${checklist.title}.*Full text unavailable$`,
+          ),
+          new RegExp(`Moderate certainty.*Verified.*Unsupported.*${quarterly.title}`),
+        ]
+      : [
+          new RegExp(`^Source 1:1 ${quarterly.title}.*Supported$`),
+          new RegExp(`^Source 2:2 ${naming.title}.*Partial$`),
+          new RegExp(`^Source 3:3 ${checklist.title}.*Unresolved$`),
+          new RegExp(`^Source 1:1 ${quarterly.title}.*Unsupported$`),
+        ]
     const expectedOrder: Array<string | RegExp> = [
       `Theme: ${THEME_LABELS[theme]}`,
       'Scheme',
       'Badge key',
       'Edit',
-      new RegExp(`High certainty.*Verified.*Supported.*${quarterly.title}`),
-      new RegExp(`Low certainty.*Verified.*Partial.*${naming.title}`),
-      new RegExp(
-        `Moderate certainty.*Unresolved.*Supported.*${checklist.title}.*Full text unavailable$`,
-      ),
-      new RegExp(`Moderate certainty.*Verified.*Unsupported.*${quarterly.title}`),
+      ...sourceStops,
       'Approve',
       'Revise',
-      new RegExp(`^${quarterly.title}.*Verified$`),
+      new RegExp(
+        `^Source 1:1 ${quarterly.title}.*Verified.*Claim 1.*Supported.*Claim 3.*Unsupported`,
+      ),
       /^Open original/,
-      new RegExp(`^${naming.title}.*Verified$`),
+      new RegExp(`^Source 2:2 ${naming.title}.*Verified.*Claim 2.*Low certainty.*Partial`),
       /^Open original/,
-      new RegExp(`^${checklist.title}.*Unresolved$`),
+      new RegExp(
+        `^Source 3:3 ${checklist.title}.*Unresolved.*Claim 3.*Moderate certainty.*Supported`,
+      ),
       'Feedback',
     ]
 
@@ -132,6 +150,40 @@ test.describe('keyboard operability', () => {
     // The passage is inside the scrollable region and the region is not a focus trap.
     await page.keyboard.press('Tab')
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
+
+    // Below 1200px the panel sits after the claims, so the next stop is the way back.
+    if ((page.viewportSize()?.width ?? 0) < 1200) {
+      const back = page.getByRole('button', { name: 'Back to claim 1' })
+      await expect(back).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(card).toBeFocused()
+    }
+  })
+
+  test('laptops and large tablets get margin cards, phones and small tablets get claim chips', async ({
+    page,
+    gotoApp,
+  }) => {
+    // ADR 001 trial: margin cards from 840px, single-line chips below it. Never both.
+    const claims = page.getByRole('main').getByRole('list', { name: 'AI claims' })
+    const sizes = [
+      { width: 1366, height: 1024, cards: true }, // large tablet landscape, laptop
+      { width: 1024, height: 1366, cards: true }, // large tablet portrait
+      { width: 840, height: 1024, cards: true },
+      { width: 839, height: 1024, cards: false },
+      { width: 360, height: 800, cards: false }, // phone
+    ]
+    await gotoApp()
+    for (const { width, height, cards } of sizes) {
+      await page.setViewportSize({ width, height })
+      await page.getByRole('main').getByRole('heading', { level: 2 }).first().waitFor()
+      const marginCards = claims.getByRole('button', { name: /certainty/ })
+      const chips = claims.getByRole('button', {
+        name: new RegExp(`^Source 1: ${quarterly.title}`),
+      })
+      await expect(marginCards, `${width}px margin cards`).toHaveCount(cards ? 4 : 0)
+      await expect(chips, `${width}px chips`).toHaveCount(cards ? 0 : 2)
+    }
   })
 
   test('Edit opens the claims at claim 1, Escape discards and returns focus to Edit', async ({
