@@ -188,13 +188,36 @@ One line per commit: the piece, what the assistant produced, what the human chan
   Stance, the same left-to-right order as the badges on a card, with a test for the order.
 - Docs for the stance rename and key order (Miriam's instruction, 2026-10-23): AI updated
   `docs/research.md` and the README's badge key line. Past log lines keep the old words as history.
+- ADR 001 trial note (Miriam's instruction, 2026-10-22): status corrected to Proposed with a
+  changelog, and a short note on trialling single-line claim chips below 840px. AI drafted;
+  Miriam set the status, the changelog and the breakpoint.
+- Passage focus fix (2026-10-22, found while testing the chips): opening a source re-focused
+  the passage on every re-render, so a highlight change pulled focus back to it. The effect now
+  runs only when a source is opened. AI found and fixed it; awaiting Miriam's review.
+- Claim chips trial (Miriam's instruction, 2026-10-22): below 840px each claim shows its
+  certainty once and a single-line chip per source with its badges; click or Enter opens the
+  source at the passage, and "Back to claim n" returns focus. Margin cards stay from 840px,
+  which covers laptops and large tablets (Miriam's choice). Opening on focus alone was not built
+  (WCAG 3.2.1). Unit, keyboard and screen-reader specs cover both widths. AI implemented;
+  Miriam specified.
+- Panel bar badges (Miriam's instruction, 2026-10-22): every source bar in the Sources panel
+  now carries all its badges, open or closed: the reference check, then per citing claim its
+  number, certainty, support and stance. The "Cited by" list inside the open item is gone, as
+  the bar replaces it. AI implemented; Miriam specified.
+- Numbered chips (Miriam's instruction, 2026-10-22; content from AI research, her pick left open
+  so the recommendation was built): each chip shows its source's panel number, a short title
+  and the one weakest signal as icon, colour and word; each panel bar shows the same number.
+  Focus or hover on a chip highlights its bar. AI researched and implemented; awaiting review.
+- Merge of main into the chip branch (2026-10-23): badge key, laptop fit, decision bar and edit
+  flow. The margin keeps main's 400px at `lg` and uses 240px from 840px; chips carry the edited
+  flag in their name like the cards. AI resolved; awaiting Miriam's review.
 
 ## Out of scope / known gaps
 
-- Narrow screens (under the `lg` breakpoint, 1200px) stack margin under claim and the panel
-  under the text so Reflow passes; the real narrow design is a later pass (ADR 001).
-- Hover and focus highlight is in; the panel item's "Back to claim" button and skip links from
-  the research doc are not built.
+- Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the
+  margin cards stay and the panel sits under the claims.
+- Hover and focus highlight is in; "Back to claim" is in below 1200px; skip links from the
+  research doc are not built.
 - Panel items keep document order; the research doc's "sort by risk" is not applied.
 - Edit flow: no undo, versions or saved drafts (ADR 002); unapproved edits are lost on reload,
   and the page warns first.

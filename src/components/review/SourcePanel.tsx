@@ -44,9 +44,10 @@ export function SourcePanel({
         }}
         className="grid divide-y divide-outline-variant overflow-hidden rounded-md lg:flex lg:min-h-0 lg:flex-col"
       >
-        {references.map((reference) => (
+        {references.map((reference, index) => (
           <SourcePanelItem
             key={reference.id}
+            number={index + 1}
             reference={reference}
             claims={claims}
             highlighted={isReferenceHighlighted(active, claims, reference.id)}

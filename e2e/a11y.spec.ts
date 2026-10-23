@@ -17,7 +17,11 @@ test.describe('WCAG 2.2 AA — automated scan', () => {
     expect(violations, formatViolations(violations)).toEqual([])
   })
 
-  test('margin card focused (highlighted claim line)', async ({ page, gotoApp, makeAxe }) => {
+  test('margin card or claim chip focused (highlighted claim line)', async ({
+    page,
+    gotoApp,
+    makeAxe,
+  }) => {
     await gotoApp()
     await firstCard(page).focus()
     const { violations } = await makeAxe().analyze()
