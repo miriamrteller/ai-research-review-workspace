@@ -48,3 +48,4 @@ Show each claim's sources as bars in one Sources panel on the right of the revie
 | 2026-10-23 | Miriam | A border and tint per card, not around the panel. Title first, then badges, then quotes; opening removes only the quotes. |
 | 2026-10-23 | Miriam | Certainty moved inside every source card; outside the cards it was unclear which source it belonged to.                   |
 | 2026-10-23 | Miriam | Certainty chip at the right of the title line; "Why lowered:" note and a rule beside the quotes to tell them apart.       |
+| 2026-10-23 | Miriam | Citation numbers: after each backed phrase in the claim and before its card's title, so each phrase points at its source. |

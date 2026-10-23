@@ -18,7 +18,7 @@ import { sourceCard } from './sourceCard'
 export type SourceGroupProps = {
   claim: Claim
   number: number
-  sources: readonly { source: ClaimSource; reference: Reference }[]
+  sources: readonly { source: ClaimSource; reference: Reference; citation: number }[]
   active: ActiveLink | null
   /** The open source, when it is one of this claim's; null otherwise. */
   open: { referenceId: ReferenceId; request: object } | null
@@ -56,12 +56,13 @@ export function SourceGroup({
         </div>
       ) : (
         <ul aria-label={`Sources for claim ${number}`} className="grid gap-1.5 lg:gap-1">
-          {sources.map(({ source, reference }) => {
+          {sources.map(({ source, reference, citation }) => {
             const onHighlight = (on: boolean) =>
               onActiveChange(on ? { claimId: claim.id, referenceId: reference.id } : null)
             return open?.referenceId === reference.id ? (
               <li key={reference.id}>
                 <SourceReader
+                  citation={citation}
                   claim={claim}
                   reference={reference}
                   source={source}
@@ -74,6 +75,7 @@ export function SourceGroup({
             ) : (
               <li key={reference.id} className={cn(sourceCard, hidden)}>
                 <SourceBar
+                  citation={citation}
                   certainty={claim.certainty}
                   edited={isEdited(claim)}
                   claimId={claim.id}

@@ -9,6 +9,7 @@ import type { Claim, Reference, ReferenceId } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
 import { isClaimHighlighted } from '../../lib/linkedHighlight'
+import { citationNumber } from '../../lib/citation'
 import { weakestFirst } from '../../lib/sourceOrder'
 import { ClaimField } from './ClaimField'
 import { ClaimText } from './ClaimText'
@@ -61,8 +62,17 @@ export function ClaimRow({
   const sources = weakestFirst(claim.sources, referenceById).flatMap((source) => {
     const reference = referenceById.get(source.referenceId)
     // The schema guarantees the reference exists; keep the type honest.
-    return reference ? [{ source, reference }] : []
+    return reference
+      ? [{ source, reference, citation: citationNumber(referenceById, reference.id) }]
+      : []
   })
+  const cited = claim.sources.flatMap((s) =>
+    s.evidence.flatMap((e) =>
+      e.phrase
+        ? [{ phrase: e.phrase, citation: citationNumber(referenceById, s.referenceId) }]
+        : [],
+    ),
+  )
   const hovered = isClaimHighlighted(active, claim)
   const highlighted = hovered || open !== null
   const phrases = highlighted
@@ -99,6 +109,7 @@ export function ClaimRow({
             number={number}
             highlighted={highlighted}
             phrases={phrases}
+            cited={cited}
             onHighlight={(on) => onActiveChange(on ? { claimId: claim.id } : null)}
           />
         )}

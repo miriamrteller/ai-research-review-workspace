@@ -291,6 +291,15 @@ One line per commit: the piece, what the assistant produced, what the human chan
   note and the quote no longer look alike. The note stays visible (trust signals are never
   behind a click). Panel 43rem at `lg` to keep 1366×657. AI proposed and built; Miriam chose.
 
+- Page heading (Miriam, 2026-10-23: "maybe doesn't need its own paper... h1"): the review
+  question is the page's one h1, on the page itself with more space below it; badge key at the
+  top right beside it, Feedback stays bottom right (Miriam: "feedback bottom right badge key top
+  right"). AI built; Miriam chose.
+
+- Citation numbers (Miriam's decision, 2026-10-23): a small number after each backed phrase in a
+  claim, and the same number before its source card's title. Visual only; screen readers already
+  hear each claim's sources as a named list. AI built; Miriam chose.
+
 ## Out of scope / known gaps
 
 - Narrow screens: claim chips below 840px are a trial (ADR 001). From 840px to 1200px the

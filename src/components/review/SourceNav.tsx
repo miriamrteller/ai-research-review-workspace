@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react'
 import type { Claim, Reference, ReferenceId } from '../../api/reviewDocument'
 import { isEdited } from '../../api/reviewDocument'
+import { citationNumber } from '../../lib/citation'
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
 import { isBarHighlighted } from '../../lib/linkedHighlight'
@@ -63,6 +64,7 @@ export function SourceNav({
                     <SourceBar
                       certainty={claim.certainty}
                       edited={isEdited(claim)}
+                      citation={citationNumber(referenceById, reference.id)}
                       compact
                       claimId={claim.id}
                       reference={reference}

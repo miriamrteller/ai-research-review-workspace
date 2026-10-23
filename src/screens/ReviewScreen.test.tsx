@@ -39,8 +39,15 @@ const claimRows = () => {
  * their claims, below it they sit under them. The browser suites check the layout.
  */
 /** A claim's paragraph; while highlighted, the words its sources back are separate elements. */
+/** The claim's text as read, without its citation numbers (visual superscripts). */
+const readText = (el: Element) => {
+  const copy = el.cloneNode(true)
+  if (!(copy instanceof Element)) return ''
+  copy.querySelectorAll('sup').forEach((sup) => sup.remove())
+  return copy.textContent ?? ''
+}
 const claimLine = (text: string) =>
-  screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').includes(text))
+  screen.getByText((_, el) => el?.tagName === 'P' && el !== null && readText(el).includes(text))
 
 // The claim's own list comes first. While a source is open, the reader also lists every source
 // on one line (from `md` the claim's own bars are hidden then; jsdom applies no media queries).
@@ -68,7 +75,7 @@ describe('ReviewScreen · reviewing', () => {
     expect(screen.getByRole('note')).toHaveTextContent(doc.caveat)
 
     expect(claimRows()).toHaveLength(doc.claims.length)
-    for (const claim of doc.claims) expect(screen.getByText(claim.text)).toBeInTheDocument()
+    for (const claim of doc.claims) expect(claimLine(claim.text)).toBeInTheDocument()
   })
 
   it('sees each claim with its sources beside it: each card with its claim certainty, every badge, the title and the quote', async () => {
@@ -109,6 +116,16 @@ describe('ReviewScreen · reviewing', () => {
       /^Moderate certainty Unresolved Supported Agrees Full text unavailable/,
     )
     expect(bars[1]).toHaveAccessibleDescription(/^Moderate certainty Verified Unsupported Neutral/)
+  })
+
+  it('sees a citation number after each backed phrase, the same number as on its source card', async () => {
+    renderWithProviders(<ReviewScreen />)
+    await loaded()
+    // Visual numbers (hidden from screen readers, which hear the claim's source list instead).
+    const numbers = (el: Element) => [...el.querySelectorAll('sup')].map((sup) => sup.textContent)
+    expect(numbers(claimLine(claim1.text))).toEqual(['1', '1'])
+    expect(numbers(claimLine(claim2.text))).toEqual(['2', '2'])
+    expect(numbers(sourcesOf(3))).toEqual(['3', '1'])
   })
 
   it('hovers a claim and its sources light up; focusing a source lights up its claim and the words it backs', async () => {
@@ -421,14 +438,14 @@ describe('ReviewScreen · editing claims', () => {
     await user.type(field(2), ' Extra words.')
     await user.click(button('Discard changes'))
     expect(button('Edit')).toHaveFocus()
-    expect(screen.getByText(claim2.text)).toBeInTheDocument()
+    expect(claimLine(claim2.text)).toBeInTheDocument()
     expect(within(article()).queryByText('Edited')).not.toBeInTheDocument()
 
     await user.click(button('Edit'))
     await user.type(field(3), ' More words.')
     await user.keyboard('{Escape}')
     expect(button('Edit')).toHaveFocus()
-    expect(screen.getByText(claim3.text)).toBeInTheDocument()
+    expect(claimLine(claim3.text)).toBeInTheDocument()
     expect(button('Approve')).toBeEnabled()
   })
 

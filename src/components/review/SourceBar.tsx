@@ -25,6 +25,8 @@ export type SourceBarProps = {
   certainty: Grade
   /** The claim was edited after its sources were checked (ADR 002). */
   edited: boolean
+  /** The source's citation number, shown before the title and after the claim words it backs. */
+  citation: number
   /** Leaves out the quotes, for the list of all sources beside an open one. */
   compact?: boolean
 }
@@ -39,6 +41,7 @@ export function SourceBar({
   onHighlight,
   certainty,
   edited,
+  citation,
   compact = false,
 }: SourceBarProps) {
   const id = sourceBarId(claimId, reference.id) + (compact ? '-compact' : '')
@@ -62,6 +65,11 @@ export function SourceBar({
       {/* These lines are the same open, closed or compact: only the quotes come and go. */}
       <span className="flex flex-wrap items-start justify-between gap-x-2 pr-6">
         <span className="type-title-small text-on-surface">
+          {/* Visual link to the same number in the claim; the lists already pair them for
+              screen readers. */}
+          <sup aria-hidden="true" className="mr-1 type-label-small text-primary">
+            {citation}
+          </sup>
           <button
             id={id}
             type="button"
