@@ -30,7 +30,7 @@ export function SourceFullText({ title, fullText, excerpts, focusExcerpt }: Sour
   return (
     // From `md` the paper takes the rest of the open panel; it never shrinks below about twelve
     // lines, so a short window scrolls the page instead of squeezing the text under the bars.
-    <div className="grid md:flex md:min-h-72 md:flex-1 md:flex-col">
+    <div className="grid md:flex md:min-h-40 md:flex-1 md:flex-col">
       <section
         aria-label={`Full text: ${title}`}
         className="max-h-[max(16rem,calc(100vh-30rem))] overflow-y-auto bg-surface-container-lowest px-3 py-2 type-body-large text-on-surface md:max-h-none md:min-h-0 md:flex-1 md:rounded-b-md"

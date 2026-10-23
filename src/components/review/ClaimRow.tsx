@@ -4,6 +4,7 @@
 // the band sits under the claim and both share one bordered region. The claim comes first in
 // the code, so Tab and reading order are claim, its sources, next claim. While the claims are
 // open for editing, the text is a ClaimField described by its sources.
+import type { ReactNode } from 'react'
 import type { Claim, Reference, ReferenceId } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
 import type { ActiveLink } from '../../lib/linkedHighlight'
@@ -27,6 +28,8 @@ export type ClaimRowProps = {
   onActiveChange: (active: ActiveLink | null) => void
   onToggleSource: (referenceId: ReferenceId) => void
   onCloseSource: () => void
+  /** Every source on one line, for the open reader from `md`. */
+  sourceNav: ReactNode
   /** Present while the claims are open for editing. */
   field?: {
     total: number
@@ -55,6 +58,7 @@ export function ClaimRow({
   onActiveChange,
   onToggleSource,
   onCloseSource,
+  sourceNav,
   field,
 }: ClaimRowProps) {
   const sources = weakestFirst(claim.sources, referenceById).flatMap((source) => {
@@ -115,6 +119,7 @@ export function ClaimRow({
         onActiveChange={onActiveChange}
         onToggle={onToggleSource}
         onClose={onCloseSource}
+        nav={sourceNav}
       />
     </li>
   )

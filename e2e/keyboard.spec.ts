@@ -50,6 +50,8 @@ const firstBar = (page: Page) =>
     .getByRole('main')
     .getByRole('list', { name: 'Sources for claim 1' })
     .getByRole('button', { name: quarterly.title })
+    // While open, the claim's list holds the reader, which lists every source again.
+    .first()
 
 test.describe('keyboard operability', () => {
   test('tab order follows reading order and every stop has a visible M3 focus ring', async ({
@@ -162,14 +164,17 @@ test.describe('keyboard operability', () => {
       else expect(b.y, `${width}px: under the claim`).toBeGreaterThan(r.y + 60)
     }
 
-    // At a laptop width the open document covers the panel and the other bars leave the view.
+    // At a laptop width the open document covers the panel, under every source on one line.
     await page.setViewportSize({ width: 1366, height: 768 })
     await firstBar(page).click()
     const region = main.getByRole('region', { name: `Full text: ${quarterly.title}` })
     await expect(region).toBeVisible()
-    await expect(main.getByRole('button', { name: naming.title })).toBeHidden()
+    // Every source stays in view on one line above the document.
+    const all = main.getByRole('list', { name: 'All sources' })
+    await expect(all.getByRole('button')).toHaveCount(4)
+    await expect(all.getByRole('button', { name: naming.title })).toBeVisible()
     const box = await region.boundingBox()
-    expect(box?.height ?? 0, 'the document gets the panel height').toBeGreaterThan(250)
+    expect(box?.height ?? 0, 'the document keeps a readable height').toBeGreaterThan(150)
   })
 
   test('Edit opens the claims at claim 1, Escape discards and returns focus to Edit', async ({

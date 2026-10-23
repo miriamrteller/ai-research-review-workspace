@@ -2,8 +2,9 @@
 // source, weakest first. From `md` the bands of all claims stack into one bordered, tinted
 // panel beside the claims, each band in its claim's row, so a bar sits level with its claim
 // (ADR 001). Below `md` the band sits under its claim, inside the claim's own region.
-// While a source is open, every other bar is hidden from `md`, and the open one becomes the
-// reader that covers the whole panel.
+// While a source is open, the bands are hidden from `md`, and the open one becomes the reader
+// that covers the whole panel, with every source on one line on top.
+import type { ReactNode } from 'react'
 import type { Claim, ClaimSource, Reference, ReferenceId } from '../../api/reviewDocument'
 import { isEdited } from '../../api/reviewDocument'
 import { cn } from '../../lib/cn'
@@ -29,6 +30,8 @@ export type SourceGroupProps = {
   onActiveChange: (active: ActiveLink | null) => void
   onToggle: (referenceId: ReferenceId) => void
   onClose: () => void
+  /** Every source on one line, for the open reader from `md`. */
+  nav: ReactNode
 }
 
 export function SourceGroup({
@@ -43,6 +46,7 @@ export function SourceGroup({
   onActiveChange,
   onToggle,
   onClose,
+  nav,
 }: SourceGroupProps) {
   // `invisible` also takes the hidden bars out of the Tab order and the accessibility tree.
   const hidden = anyOpen ? 'md:invisible' : undefined
@@ -80,6 +84,7 @@ export function SourceGroup({
                   openRequest={open.request}
                   onClose={onClose}
                   onHighlight={onHighlight}
+                  nav={nav}
                 />
               </li>
             ) : (

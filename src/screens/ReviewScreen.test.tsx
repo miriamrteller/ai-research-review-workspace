@@ -42,10 +42,12 @@ const claimRows = () => {
 const claimLine = (text: string) =>
   screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').includes(text))
 
+// The claim's own list comes first. While a source is open, the reader also lists every source
+// on one line (from `md` the claim's own bars are hidden then; jsdom applies no media queries).
 const sourcesOf = (claimNumber: number) =>
-  screen.getByRole('list', { name: `Sources for claim ${claimNumber}` })
+  screen.getAllByRole('list', { name: `Sources for claim ${claimNumber}` })[0]!
 const barIn = (claimNumber: number, title: string) =>
-  within(sourcesOf(claimNumber)).getByRole('button', { name: title })
+  within(sourcesOf(claimNumber)).getAllByRole('button', { name: title })[0]!
 const barsIn = (claimNumber: number) => within(sourcesOf(claimNumber)).getAllByRole('button')
 /** Whether a claim or a source bar is lit up (the highlight is drawn from this state). */
 const isLit = (el: HTMLElement) => el.closest('[data-highlighted]') !== null
@@ -138,6 +140,13 @@ describe('ReviewScreen · reviewing', () => {
     expect(mark).toHaveTextContent('Start of cited passage.')
     // The opened source highlights its claim.
     expect(claimLine(claim2.text)).toHaveAttribute('data-highlighted', 'true')
+    // Every source stays in view on one line, the open one marked expanded.
+    const all = screen.getByRole('list', { name: 'All sources' })
+    expect(within(all).getAllByRole('button')).toHaveLength(4)
+    expect(within(all).getByRole('button', { name: namingRetro.title })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
 
     expect(screen.getByText('Passage 1 of 2').tagName).toBe('OUTPUT') // announced politely
     await user.click(screen.getByRole('button', { name: 'Next passage' }))
@@ -210,6 +219,7 @@ describe('ReviewScreen · reviewing', () => {
           onActiveChange={() => {}}
           onToggleSource={() => {}}
           onCloseSource={() => {}}
+          sourceNav={null}
         />
       </ol>,
     )

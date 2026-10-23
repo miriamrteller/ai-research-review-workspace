@@ -84,6 +84,8 @@ const firstBar = (page: Page) =>
     .getByRole('main')
     .getByRole('list', { name: 'Sources for claim 1' })
     .getByRole('button', { name: reviewDocumentFixture.references[0].title })
+    // While open, the claim's list holds the reader, which lists every source again.
+    .first()
 
 /** Tag name and attributes of the focused element, for failure messages. */
 async function focusedDescription(page: Page): Promise<string> {

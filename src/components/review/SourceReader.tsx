@@ -1,13 +1,12 @@
-// SourceReader — an open source. On a laptop or large tablet it covers the whole Sources panel,
-// so the document gets every pixel of the column: the claim's certainty and the open bar on top,
-// then the document paper flush beneath, scrolled to the quote, which is highlighted and focused.
+// SourceReader — an open source. On a laptop or large tablet it covers the whole Sources panel:
+// every source on one line on top (SourceNav), so no badge leaves view, then the document paper
+// flush beneath, scrolled to the quote, which is highlighted and focused.
 // On smaller screens it opens in place inside the claim's region. Close, Escape or the bar
 // itself closes it, and the screen returns focus to the bar.
 import { ExternalLink } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { Claim, ClaimSource, Reference } from '../../api/reviewDocument'
-import { isEdited } from '../../api/reviewDocument'
-import { CertaintyHead } from './CertaintyHead'
 import { SourceBar } from './SourceBar'
 import { SourceFullText } from './SourceFullText'
 import { SourceUnavailable } from './SourceUnavailable'
@@ -21,6 +20,8 @@ export type SourceReaderProps = {
   openRequest: object
   onClose: () => void
   onHighlight: (on: boolean) => void
+  /** Every source on one line, shown in place of this source's bar from `md`. */
+  nav: ReactNode
 }
 
 const linkClass =
@@ -37,6 +38,7 @@ export function SourceReader({
   openRequest,
   onClose,
   onHighlight,
+  nav,
 }: SourceReaderProps) {
   const excerpts = source.evidence.map((e) => e.excerpt)
   const [passage, setPassage] = useState(0)
@@ -53,11 +55,14 @@ export function SourceReader({
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  // With no text to land on, focus stays on the bar that opened it (now the reader's top bar),
-  // never on <body>. With text, SourceFullText lands on the quote.
+  // With no text to land on, focus goes to this source's bar in the reader (the one-line bar
+  // from `md`, the full bar below it), never <body>. With text, SourceFullText lands on the quote.
   const unavailable = reference.availability === 'unavailable'
   useEffect(() => {
-    if (unavailable) document.getElementById(sourceBarId(claim.id, reference.id))?.focus()
+    if (!unavailable) return
+    const id = sourceBarId(claim.id, reference.id)
+    const compact = document.getElementById(`${id}-compact`)
+    ;(compact?.offsetParent ? compact : document.getElementById(id))?.focus()
   }, [unavailable, openRequest, claim.id, reference.id])
 
   return (
@@ -65,11 +70,9 @@ export function SourceReader({
       ref={ref}
       className="grid bg-surface-container-high md:absolute md:inset-y-0 md:right-0 md:z-10 md:flex md:w-(--sources-w) md:flex-col md:rounded-lg md:border-2 md:border-outline"
     >
-      {/* Below `md` the claim's band already shows this, right above. */}
-      <div className="max-md:hidden">
-        <CertaintyHead certainty={claim.certainty} edited={isEdited(claim)} />
-      </div>
-      <div className="border-outline-variant md:border-t">
+      <div className="border-b border-outline-variant max-md:hidden">{nav}</div>
+      {/* Below `md` the claim's band shows its certainty right above, and other bars stay put. */}
+      <div className="md:hidden">
         <SourceBar
           claimId={claim.id}
           reference={reference}
@@ -80,7 +83,7 @@ export function SourceReader({
           onHighlight={onHighlight}
         />
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 pb-2 type-body-small">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1 type-body-small max-md:pt-0">
         {excerpts.length > 1 ? (
           <>
             <output className="text-on-surface-variant">

@@ -12,6 +12,8 @@ const firstBar = (page: import('@playwright/test').Page) =>
     .getByRole('main')
     .getByRole('list', { name: 'Sources for claim 1' })
     .getByRole('button', { name: reviewDocumentFixture.references[0].title })
+    // While open, the claim's list holds the reader, which lists every source again.
+    .first()
     .first()
 
 test.describe('WCAG 2.2 AA — automated scan', () => {

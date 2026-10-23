@@ -24,6 +24,7 @@ import { ClaimEditBar } from './ClaimEditBar'
 import { ClaimRow } from './ClaimRow'
 import { DecisionMark } from './DecisionMark'
 import { EditedDisclaimer } from './EditedDisclaimer'
+import { SourceNav } from './SourceNav'
 import { decisionTone } from './decision'
 import { editTone, type EditState } from './editState'
 
@@ -107,7 +108,7 @@ export function ClaimList({
 
   const rows = (
     // An open source covers the panel column of this list, so the list keeps room for its text.
-    <ol aria-label="AI claims" className={cn('relative', openSource && 'md:min-h-[26rem]')}>
+    <ol aria-label="AI claims" className={cn('relative', openSource && 'md:min-h-[28rem]')}>
       {claims.map((claim, index) => (
         <ClaimRow
           key={claim.id}
@@ -126,6 +127,18 @@ export function ClaimList({
           onActiveChange={onActiveChange}
           onToggleSource={(referenceId) => onToggleSource(claim, referenceId)}
           onCloseSource={onCloseSource}
+          sourceNav={
+            openSource?.claimId === claim.id ? (
+              <SourceNav
+                claims={claims}
+                referenceById={referenceById}
+                active={active}
+                open={openSource}
+                onActiveChange={onActiveChange}
+                onToggleSource={onToggleSource}
+              />
+            ) : null
+          }
           field={
             editing && edit
               ? {
