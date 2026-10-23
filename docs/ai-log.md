@@ -176,6 +176,10 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Disagree token (Miriam's instruction, 2026-10-23): AI renamed the purple palette role from
   `contrast` (scite's "contrasting", and easy to confuse with contrast ratio) to `disagree` in
   `material.css`, the Tailwind mapping, the badge and the token contrast test. Same colours.
+- Badge key order (Miriam's instruction, 2026-10-23): she asked for GRADE first, then the
+  margin signals, then the panel one. AI checked it against legend practice (match the order
+  marks are read on screen) and reordered the key to Certainty, Reference check, Claim support,
+  Stance, the same left-to-right order as the badges on a card, with a test for the order.
 
 ## Out of scope / known gaps
 
