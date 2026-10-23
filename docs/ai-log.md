@@ -180,6 +180,8 @@ One line per commit: the piece, what the assistant produced, what the human chan
   margin signals, then the panel one. AI checked it against legend practice (match the order
   marks are read on screen) and reordered the key to Certainty, Reference check, Claim support,
   Stance, the same left-to-right order as the badges on a card, with a test for the order.
+- Docs for the stance rename and key order (Miriam's instruction, 2026-10-23): AI updated
+  `docs/research.md` and the README's badge key line. Past log lines keep the old words as history.
 
 ## Out of scope / known gaps
 
