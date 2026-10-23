@@ -240,6 +240,12 @@ One line per commit: the piece, what the assistant produced, what the human chan
   the same as the claim text, instead of 16px; below 1200px both stay 28px. AI recommended the
   size against the type scale; Miriam chose it. AI kept it upright and regular weight, advising
   against italic.
+- Light by default (Miriam's instruction, 2026-10-23): the colour scheme now opens light instead
+  of following the OS; `?scheme=dark` and `?scheme=light` still work and `?scheme=system` follows
+  the OS. Miriam asked AI to check accessibility first: WCAG 2.2 AA has no criterion requiring
+  `prefers-color-scheme`, both schemes keep their tested contrast, and forced colours still apply.
+  AI changed the default, made the e2e dark projects pass `?scheme=dark`, and added unit and
+  browser tests for the default.
 
 ## Out of scope / known gaps
 

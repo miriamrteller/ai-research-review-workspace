@@ -7,6 +7,9 @@
  *
  * Values are read from the URL (`?theme=brand&scheme=dark`) once at startup; there is no
  * switcher on the page. The browser test matrix drives them the same way.
+ *
+ * The scheme defaults to light, not the OS preference, for now (Miriam, 2026-10-23).
+ * `?scheme=system` opts back in to following the OS.
  */
 
 export const THEMES = ['material', 'brand'] as const
@@ -34,7 +37,7 @@ export function readInitialColorScheme(): ColorScheme {
   const fromUrl = new URLSearchParams(window.location.search).get('scheme')
   if (isColorScheme(fromUrl)) return fromUrl
   const fromDom = document.documentElement.dataset.colorScheme
-  return isColorScheme(fromDom) ? fromDom : 'system'
+  return isColorScheme(fromDom) ? fromDom : 'light'
 }
 
 export function applyTheme(theme: Theme): void {

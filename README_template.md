@@ -61,7 +61,8 @@ src/styles/
 `--md-sys-shape-corner-medium`, `--md-sys-elevation-level2`, `--md-sys-typescale-body-large-size`,
 `--md-sys-motion-easing-emphasized`, …), so it maps 1:1 to Material Theme Builder exports and any
 other M3 tooling. Light and dark values are declared once with `light-dark()`; the active scheme is
-the OS preference unless `data-color-scheme="light|dark"` is set on `<html>`.
+the OS preference unless `data-color-scheme="light|dark"` is set on `<html>`. The app sets
+`light` at startup unless the URL asks for `?scheme=dark` or `?scheme=system`.
 
 **Brand files** (`brand*.css`) may set **reference tokens only** — the 49 color roles and the two
 `--md-ref-typeface-*` families — inside their own `[data-theme]` scope. M3 draws exactly that line:

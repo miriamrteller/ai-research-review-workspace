@@ -68,8 +68,9 @@ The only call from the screen into server state is `useHealth`. `ApiStatus` read
 `request()` is the only function that talks HTTP. Every failure leaves it as an `ApiError` that
 already knows whether it is retryable, so `retry.ts` never inspects a raw response.
 
-Theming is CSS only. `useTheme` sets `data-theme` (`material` or `brand`) and `data-color-scheme`
-(`system`, `light`, or `dark`) on `<html>`, including the values from `?theme=` and `?scheme=`.
+Theming is CSS only. At startup `main.tsx` sets `data-theme` (`material` or `brand`) and
+`data-color-scheme` (`light` by default, or `dark`; `system` leaves it unset) on `<html>` from
+`?theme=` and `?scheme=`.
 Components do not re-render to change colour. `material.css` holds the M3 system tokens,
 `brand.css` overrides colour roles and typefaces, and `index.css` maps those variables onto
 Tailwind utilities. Tailwind's own palette, radius, shadow, and breakpoint scales are cleared, so

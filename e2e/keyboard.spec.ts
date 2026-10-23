@@ -404,6 +404,16 @@ test.describe('keyboard operability', () => {
     await expect(page.getByRole('button', { name: /^Theme:/ })).toHaveCount(0)
   })
 
+  test('opens in the light scheme even when the OS prefers dark', async ({ page, gotoApp }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await gotoApp()
+    const html = page.locator('html')
+    await expect(html).toHaveAttribute('data-color-scheme', 'light')
+    expect(await html.evaluate((el) => getComputedStyle(el).colorScheme)).toBe('light')
+    await gotoApp('/?scheme=system')
+    await expect(html).not.toHaveAttribute('data-color-scheme', /.*/)
+  })
+
   test('the API toast closes with Escape from the keyboard and focus returns to the page', async ({
     page,
     gotoApp,

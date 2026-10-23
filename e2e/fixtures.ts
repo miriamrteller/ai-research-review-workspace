@@ -6,7 +6,7 @@ import { WCAG_TAGS } from '../src/test/wcag'
 type Options = { theme: Theme }
 
 type Fixtures = {
-  /** Navigate to the app with the project's theme applied via query string. */
+  /** Navigate to the app with the project's theme (and dark scheme) applied via query string. */
   gotoApp: (path?: string) => Promise<void>
   /** axe scanner pre-scoped to the shared WCAG tag set. */
   makeAxe: () => AxeBuilder
@@ -15,10 +15,14 @@ type Fixtures = {
 export const test = base.extend<Options & Fixtures>({
   theme: ['material', { option: true }],
 
-  gotoApp: async ({ page, theme }, provide) => {
+  gotoApp: async ({ page, theme, colorScheme }, provide) => {
     await provide(async (path = '/') => {
       const url = new URL(path, 'http://placeholder')
       url.searchParams.set('theme', theme)
+      // The app defaults to light, so the a11y matrix's dark projects ask for dark by URL.
+      if (colorScheme === 'dark' && !url.searchParams.has('scheme')) {
+        url.searchParams.set('scheme', 'dark')
+      }
       await page.goto(`${url.pathname}${url.search}`)
       await page.getByRole('main').waitFor()
     })

@@ -11,8 +11,8 @@
      • Everything that is NOT a color role (shape, elevation, type, motion,
        state layers, layout) is defined here and ONLY here.
      • Light and dark values are declared once with `light-dark()`; the active
-       scheme is driven by `color-scheme` (OS preference by default,
-       forced via `data-color-scheme="light|dark"` on <html>).
+       scheme is driven by `color-scheme` (OS preference when no attribute
+       is set; the app sets light by default, see lib/theme.ts), forced via `data-color-scheme="light|dark"` on <html>).
    ========================================================================== */
 
 :root {
