@@ -6,16 +6,32 @@ import { renderWithProviders } from '../../test/render'
 import { BadgeKey } from './BadgeKey'
 import { claimSupportLabel, gradeLabel, referenceCheckLabel, stanceLabel } from './labels'
 
-/** Every word a badge can show, from the same labels the badges use. */
-const everyWord = [
-  ...Object.values(referenceCheckLabel),
-  ...Object.values(claimSupportLabel),
-  ...Object.values(stanceLabel),
-  ...Object.values(gradeLabel),
+/** One row per signal, in on-screen order: its badge words and the question it answers. */
+const signals = [
+  {
+    name: 'Certainty (GRADE)',
+    words: Object.values(gradeLabel),
+    question: 'How strong is the evidence behind this claim?',
+  },
+  {
+    name: 'Reference check',
+    words: Object.values(referenceCheckLabel),
+    question: 'Is this a real, current source?',
+  },
+  {
+    name: 'Claim support',
+    words: Object.values(claimSupportLabel),
+    question: 'Does the cited passage say what the claim says?',
+  },
+  {
+    name: 'Stance',
+    words: Object.values(stanceLabel),
+    question: 'Does the source agree with the claim?',
+  },
 ]
 
 describe('BadgeKey', () => {
-  it('opens the key from its button and reads every badge with a meaning', async () => {
+  it('opens the key from its button and reads each signal with its badges and question', async () => {
     const user = userEvent.setup()
     renderWithProviders(<BadgeKey />)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -28,26 +44,27 @@ describe('BadgeKey', () => {
       within(table)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Badge', 'Meaning'])
-    const groupNames = [
-      'Certainty (GRADE) How strong is the evidence behind this claim?',
-      'Reference check Is this a real, current source?',
-      'Claim support Does the cited passage say what the claim says?',
-      'Stance Does the source agree with the claim?',
-    ]
-    for (const name of groupNames)
-      expect(within(table).getByRole('rowheader', { name })).toBeVisible()
+    ).toEqual(['Signal', 'Values', 'Question it answers'])
     // Read in the order the badges appear on screen: certainty first, stance last.
-    const headers = groupNames.map((name) => within(table).getByRole('rowheader', { name }))
-    headers.slice(1).forEach((header, i) => {
-      expect(headers[i]?.compareDocumentPosition(header)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(
+      within(table)
+        .getAllByRole('rowheader')
+        .map((h) => h.textContent),
+    ).toEqual(signals.map((signal) => signal.name))
+
+    const bodyRows = within(table).getAllByRole('row').slice(1)
+    signals.forEach((signal, i) => {
+      const row = bodyRows[i]
+      if (!row) throw new Error(`missing row for ${signal.name}`)
+      const [values, question] = within(row).getAllByRole('cell')
+      if (!values) throw new Error(`missing values for ${signal.name}`)
+      expect(
+        within(values)
+          .getAllByRole('listitem')
+          .map((item) => item.textContent),
+      ).toEqual(signal.words)
+      expect(question).toHaveTextContent(signal.question)
     })
-    for (const word of everyWord) {
-      const row = within(key).getByRole('rowheader', { name: word }).closest('tr')
-      expect(row, word).not.toBeNull()
-      expect(within(row!).getByRole('cell').textContent).toMatch(/\S+\.$/)
-    }
-    expect(within(key).getAllByRole('rowheader')).toHaveLength(everyWord.length + groupNames.length)
   })
 
   it('names stance as Agrees, Disagrees and Neutral, apart from claim support', async () => {
@@ -55,9 +72,10 @@ describe('BadgeKey', () => {
     renderWithProviders(<BadgeKey />)
     await user.click(screen.getByRole('button', { name: 'Badge key' }))
     const key = await screen.findByRole('dialog', { name: 'Badge key' })
-    for (const word of ['Agrees', 'Disagrees', 'Neutral', 'Supported'])
-      expect(within(key).getByRole('rowheader', { name: word })).toBeVisible()
-    expect(within(key).queryByRole('rowheader', { name: 'Supporting' })).not.toBeInTheDocument()
+    const stance = within(key).getByRole('row', { name: /^Stance/ })
+    for (const word of ['Agrees', 'Disagrees', 'Neutral'])
+      expect(within(stance).getByText(word)).toBeVisible()
+    expect(within(key).queryByText('Supporting')).not.toBeInTheDocument()
   })
 
   it('closes with Escape and puts focus back on the button', async () => {

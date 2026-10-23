@@ -211,6 +211,12 @@ One line per commit: the piece, what the assistant produced, what the human chan
 - Merge of main into the chip branch (2026-10-23): badge key, laptop fit, decision bar and edit
   flow. The margin keeps main's 400px at `lg` and uses 240px from 840px; chips carry the edited
   flag in their name like the cards. AI resolved; awaiting Miriam's review.
+- Badge key as one table (Miriam's instruction and mock-up approval, 2026-10-23): she asked for
+  the demo script's signal table, with the badges themselves in place of the words and the
+  question each signal answers in place of "where to point". AI built one row per signal
+  (Signal, Values, Question it answers), showed light and dark screenshots before committing,
+  dropped the now unused per-value meanings and their types from `labels.ts`, and updated the
+  unit and keyboard tests.
 - Health toast, no top bar (Miriam's instruction, 2026-10-23): the top bar is gone. The API
   health is one Base UI toast in the bottom-left corner that updates in place: "Checking API…"
   and "Retrying n/3…" stay until there is an outcome, "API ok" closes after 6 s, "API unavailable"
