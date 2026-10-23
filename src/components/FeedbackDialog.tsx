@@ -47,7 +47,7 @@ const TOPIC_OPTIONS: { value: FeedbackTopic; label: string }[] = [
  * one stays low emphasis. Icon plus a word, never icon-only.
  */
 const fab =
-  'inline-flex min-h-14 items-center gap-3 rounded-lg bg-surface-container-high px-4 ' +
+  'inline-flex min-h-14 items-center lg:min-h-10 gap-3 rounded-lg bg-surface-container-high px-4 ' +
   'type-label-large text-primary shadow-elevation-3 hover:bg-surface-container-highest ' +
   'transition-colors duration-(--md-sys-motion-duration-short4) ease-standard'
 

@@ -56,8 +56,6 @@ export type ClaimListProps = {
   edit?: ClaimListEdit
   /** Shown at the top of the paper, beside the corner controls, before the claims. */
   header?: ReactNode
-  /** Shown at the top of the Sources panel column (the badge key). */
-  sourcesHeader?: ReactNode
   /** The decision buttons, shown as a sticky bar on the paper's bottom edge. */
   actions?: ReactNode
 }
@@ -73,7 +71,6 @@ export function ClaimList({
   onCloseSource,
   edit,
   header,
-  sourcesHeader,
   actions,
 }: ClaimListProps) {
   const decided = status === 'review' ? null : status
@@ -192,7 +189,7 @@ export function ClaimList({
         )}
       />
       {/* Top row: over the claims, the caveat and the corner (decision mark or edit controls);
-          over the panel, its name and the badge key. Stacks when narrow. */}
+          over the panel, its name. Stacks when narrow. */}
       <div className="grid gap-y-2 px-4 pt-4 pb-3 sm:px-6 md:grid-cols-[minmax(0,1fr)_var(--sources-w)] md:gap-x-6 md:px-0 md:pt-1.5 md:pb-2 lg:pt-1 lg:pb-1">
         <div className="flex flex-wrap items-start justify-end gap-x-3 gap-y-2 border-b border-outline-variant pb-3 md:mx-4 md:pb-1.5 lg:mx-5">
           {header ? <div className="min-w-0 flex-1 basis-64">{header}</div> : null}
@@ -207,15 +204,13 @@ export function ClaimList({
             />
           ) : null}
         </div>
-        {sourcesHeader ? (
-          <div className="flex items-end justify-end gap-3 md:justify-between md:self-end">
-            {/* A visual label only: each claim's sources are a list named for the claim. */}
-            <p aria-hidden="true" className="type-title-medium text-on-surface max-md:hidden">
-              Sources
-            </p>
-            {sourcesHeader}
-          </div>
-        ) : null}
+        {/* A visual label only: each claim's sources are a list named for the claim. */}
+        <p
+          aria-hidden="true"
+          className="type-title-medium text-on-surface max-md:hidden md:self-end"
+        >
+          Sources
+        </p>
       </div>
       {/* Above the claims, so it is read before any claim. */}
       {showDisclaimer ? (
